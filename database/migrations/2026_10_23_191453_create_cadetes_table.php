@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('cadetes', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 100);
+            $table->string('dni', 12)->unique();
             $table->string('apellido', 100);
+            $table->string('nombre', 100);
             $table->string('email', 150)->unique();
             $table->string('email_tutor', 150);
-            $table->string('DNI', 10)->unique();
-            $table->string('telefono', 15)->unique();
+            $table->string('telefono', 30)->unique();
             $table->unsignedTinyInteger('Año');
             $table->foreignId('estado_id')->constrained('estado_cadetes')->cascadeOnDelete();
             $table->timestamps();

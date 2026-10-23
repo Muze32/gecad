@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('cuotas', function (Blueprint $table) {
             $table->id();
-            $table->decimal('monto', 6, 2);
+            $table->decimal('monto', 8, 2);
             $table->date('fecha_pendiente');
             $table->date('fecha_vencimiento');
             $table->timestamps();

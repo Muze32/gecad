@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('nombre', 100);
             $table->string('email', 150)->unique();
             $table->string('email_tutor', 150);
-            $table->string('telefono', 30)->unique();
-            $table->unsignedTinyInteger('Año');
+            $table->string('telefono', 20)->unique();
+            $table->unsignedTinyInteger('anio');
             $table->foreignId('estado_id')->constrained('estado_cadetes')->cascadeOnDelete();
             $table->timestamps();
         });

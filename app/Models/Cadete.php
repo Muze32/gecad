@@ -19,7 +19,7 @@ class Cadete extends Model
         'dni',
         'direccion',
         'telefono',
-        'año',
-        'estado',
+        'anio',
+        'estado_id',
     ];
 }

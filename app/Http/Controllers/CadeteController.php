@@ -2,33 +2,42 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCadeteRequest;
 use App\Models\Cadete;
+use App\Models\EstadoCadete;
+use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
 use Illuminate\Http\Request;
 
 class CadeteController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $cadetes = Cadete::all();
+
+        return Inertia::render('cadetes/index', [
+            'cadetes' => $cadetes,
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $estadoCadetes = EstadoCadete::all();
+
+        return Inertia::render('cadetes/create', [
+            'estadoCadetes' => $estadoCadetes,
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreCadeteRequest $request) 
     {
-        //
+        //Valida la informacion
+        $validated = $request->validated();
+
+        //Crea el cadete
+        Cadete::create($validated);
+
+        return redirect()->route('cadetes.index');
     }
 
     /**

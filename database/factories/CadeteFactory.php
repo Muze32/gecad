@@ -16,7 +16,7 @@ class CadeteFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_tutor' => fake()->safeEmail(),
             'telefono' => fake()->phoneNumber(),
-            'año' => fake()->numberBetween(1, 3),
+            'anio' => fake()->numberBetween(1, 3),
             'estado_id' => EstadoCadete::query()->inRandomOrder()->value('id'),
         ];
     }

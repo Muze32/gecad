@@ -1,0 +1,151 @@
+import { Link, useForm } from "@inertiajs/react";
+import { FormEvent } from "react";
+
+interface Cadete {
+    id: number;
+    dni: string;
+    apellido: string;
+    nombre: string;
+    email: string;
+    email_tutor: string;
+    anio: number;
+    telefono: string;
+    estado_id: number;
+}
+
+interface EstadoCadete {
+    id: number;
+    estado: string;
+}
+
+interface Props {
+    cadete: Cadete;
+    estadoCadetes: EstadoCadete[];
+}
+
+export default function Create({ cadete, estadoCadetes }: Props) {
+    const { data, setData, put, processing, errors } = useForm({
+        dni: cadete.dni,
+        apellido: cadete.apellido,
+        nombre: cadete.nombre,
+        email: cadete.email,
+        email_tutor: cadete.email_tutor,
+        telefono: cadete.telefono,
+        anio: cadete.anio,
+        estado_id: cadete.estado_id,
+    });
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        put(`/cadetes/${cadete.id}`);
+    };
+
+    return (
+        <div>
+            <h1>Nuevo cadete</h1>
+
+            <form onSubmit={submit}>
+                <div>
+                    <label>DNI</label>
+                    <input
+                        type="text"
+                        value={data.dni}
+                        onChange={(e) => setData("dni", e.target.value)}
+                    />
+                    {errors.dni && <div>{errors.dni}</div>}
+                </div>
+
+                <div>
+                    <label>Nombre</label>
+                    <input
+                        type="text"
+                        value={data.nombre}
+                        onChange={(e) => setData("nombre", e.target.value)}
+                    />
+                    {errors.nombre && <div>{errors.nombre}</div>}
+                </div>
+
+                <div>
+                    <label>Apellido</label>
+                    <input
+                        type="text"
+                        value={data.apellido}
+                        onChange={(e) => setData("apellido", e.target.value)}
+                    />
+                    {errors.apellido && <div>{errors.apellido}</div>}
+                </div>
+
+                <div>
+                    <label>Email</label>
+                    <input
+                        type="text"
+                        value={data.email}
+                        onChange={(e) => setData("email", e.target.value)}
+                    />
+                    {errors.email && <div>{errors.email}</div>}
+                </div>
+
+                <div>
+                    <label>Email tutor</label>
+                    <input
+                        type="text"
+                        value={data.email_tutor}
+                        onChange={(e) => setData("email_tutor", e.target.value)}
+                    />
+                    {errors.email_tutor && <div>{errors.email_tutor}</div>}
+                </div>
+
+                <div>
+                    <label>Telefono</label>
+                    <input
+                        type="tel"
+                        value={data.telefono}
+                        onChange={(e) => setData("telefono", e.target.value)}
+                    />
+                    {errors.telefono && <div>{errors.telefono}</div>}
+                </div>
+
+                <div>
+                    <label>Año</label>
+                    <select
+                        value={data.anio}
+                        onChange={(e) =>
+                            setData("anio", Number(e.target.value))
+                        }
+                    >
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                    {errors.anio && <div>{errors.anio}</div>}
+                </div>
+
+                <div>
+                    <label>Estado</label>
+
+                    <select
+                        value={data.estado_id}
+                        onChange={(e) =>
+                            setData("estado_id", Number(e.target.value))
+                        }
+                    >
+                        {estadoCadetes.map((estadoCadete) => (
+                            <option
+                                value={estadoCadete.id}
+                                key={estadoCadete.id}
+                            >
+                                {estadoCadete.estado}
+                            </option>
+                        ))}
+                    </select>
+                    {errors.estado_id && <div>{errors.estado_id}</div>}
+                </div>
+
+                <button type="submit" disabled={processing}>
+                    {processing ? "Guardando..." : "Guardar"}
+                </button>
+            </form>
+            <Link href="/cadetes">Volver</Link>
+        </div>
+    );
+}

@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCadeteRequest;
+use App\Http\Requests\UpdateCadeteRequest;
 use App\Models\Cadete;
 use App\Models\EstadoCadete;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
-use Illuminate\Http\Request;
 
 class CadeteController extends Controller
 {
@@ -29,7 +29,7 @@ class CadeteController extends Controller
         ]);
     }
 
-    public function store(StoreCadeteRequest $request) 
+    public function store(StoreCadeteRequest $request): RedirectResponse
     {
         //Valida la informacion
         $validated = $request->validated();
@@ -37,38 +37,43 @@ class CadeteController extends Controller
         //Crea el cadete
         Cadete::create($validated);
 
-        return redirect()->route('cadetes.index');
+        return redirect()
+            ->route('cadetes.index')
+            ->with('success', 'Cadete creado correctamente');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Cadete $cadete)
     {
-        //
+        $estadoCadetes = EstadoCadete::all();
+
+        return Inertia::render('cadetes/edit', [
+            'cadete' => $cadete,
+            'estadoCadetes' => $estadoCadetes,
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(UpdateCadeteRequest $request, Cadete $cadete): RedirectResponse
     {
-        //
+        $validated = $request->validated();
+
+        $cadete->update($validated);
+
+        return redirect()
+            ->route('cadetes.index')
+            ->with('success', 'Cadete actualizado correctamente');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Cadete $cadete): RedirectResponse
     {
-        //
+        $cadete->delete();
+
+        return redirect()
+            ->route('cadetes.index')
+            ->with('success', 'Cadete eliminado correctamente');
     }
 }

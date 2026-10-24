@@ -9,16 +9,62 @@ use App\Models\EstadoCadete;
 use App\Models\Cuota;
 use App\Models\EstadoCuota;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CadeteController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $cadetes = Cadete::with('cuotas')->get();
+        //Obtiene los campos para filtrar los cadetes por nombre y por cuotas
+        $buscar = trim($request->input('buscar', ''));
+        $cuota = $request->input('cuota', '');
+
+        //Accede a los campos para ordenar las cadetes
+        $orden = $request->input('orden', 'nombre');
+        $direccion = $request->input('direccion', 'asc');
+
+        //Define la cantidad de cadetes por pagina
+        $porPagina = (int) $request->input('por_pagina', 5);
+        $camposPermitidos = ['dni', 'nombre', 'estado', 'anio'];
+
+        if (!in_array($orden, $camposPermitidos, true)) {
+            $orden = 'nombre';
+        }
+
+        if (!in_array($direccion, ['asc', 'desc'], true)) {
+            $direccion = 'asc';
+        }
+
+        if (!in_array($porPagina, [5, 10, 20], true)) {
+            $porPagina = 5;
+        }
+
+        $cadetes = Cadete::with('cuotas')
+            ->when($buscar !== '', function ($query) use ($buscar) {
+                $query->where('nombre', 'like', "%{$buscar}%");
+            })
+            ->when($request->filled('cuota'), function ($query) use ($cuota) {
+                $query->whereHas('cuotas', function ($q) use ($cuota) {
+                    $q->where('cuotas.id', $cuota);
+                });
+            })
+            ->orderBy($orden, $direccion)
+            ->paginate($porPagina)
+            ->withQueryString();
+
 
         return Inertia::render('cadetes/index', [
             'cadetes' => $cadetes,
+            'cuotas' => Cuota::orderBy('periodo')->get(),
+            'filtros' => [
+                'buscar' => $buscar,
+                'materia' => $cuota,
+                'orden' => $orden,
+                'direccion' => $direccion,
+                'por_pagina' => $porPagina,
+            ],
         ]);
     }
 
@@ -101,5 +147,18 @@ class CadeteController extends Controller
         return redirect()
             ->route('cadetes.index')
             ->with('success', 'Cadete eliminado correctamente');
+    }
+
+    public function ficha(Cadete $cadete)
+    {
+        $cadete->load('cuotas');
+        $fecha = date("d-m-Y");
+
+        $pdf = Pdf::loadView('cadetes.ficha', [
+            'cadete' => $cadete,
+            'fecha' => $fecha,
+        ]);
+
+        return $pdf->download('ficha-' . $cadete->id . '.pdf');
     }
 }

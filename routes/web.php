@@ -11,4 +11,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::resource('cadetes', CadeteController::class);
 
-require __DIR__.'/settings.php';
+Route::get('/cadetes/{cadete}/ficha', [CadeteController::class, 'ficha'])
+    ->name('cadetes.ficha');
+
+require __DIR__ . '/settings.php';

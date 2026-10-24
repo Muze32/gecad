@@ -1,14 +1,25 @@
 import { Link, useForm } from "@inertiajs/react";
 import { FormEvent } from "react";
 
-interface Pivot {
-    estado_id: number;
-}
-
 interface Cuota {
     id: number;
     periodo: string;
-    pivot?: Pivot;
+}
+
+interface CuotaCadete {
+    id: number;
+    estado_id: number;
+    cuota_id: number;
+}
+
+interface EstadoCadete {
+    id: number;
+    nombre: string;
+}
+
+interface EstadoCuota {
+    id: number;
+    nombre: string;
 }
 
 interface Cadete {
@@ -21,17 +32,7 @@ interface Cadete {
     anio: number;
     telefono: string;
     estado_id: number;
-    cuotas: Cuota[];
-}
-
-interface EstadoCadete {
-    id: number;
-    nombre: string;
-}
-
-interface EstadoCuota {
-    id: number;
-    nombre: string;
+    cuotas_cadete: CuotaCadete[];
 }
 
 interface Props {
@@ -56,9 +57,9 @@ export default function Create({
         telefono: cadete.telefono,
         anio: cadete.anio,
         estado_id: cadete.estado_id,
-        cuotas: cadete.cuotas.map((cuota) => ({
-            id: cuota.id,
-            estado_id: cuota.pivot!.estado_id,
+        cuotas: cadete.cuotas_cadete.map((registro) => ({
+            id: registro.cuota_id,
+            estado_id: registro.estado_id,
         })),
     });
 

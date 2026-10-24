@@ -29,6 +29,11 @@ class Cadete extends Model
             ->withTimestamps();
     }
 
+    public function cuotasCadete()
+    {
+        return $this->hasMany(CuotaCadete::class);
+    }
+
     public function estado()
     {
         return $this->belongsTo(EstadoCadete::class);

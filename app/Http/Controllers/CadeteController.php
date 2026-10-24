@@ -46,18 +46,16 @@ class CadeteController extends Controller
 
     public function show(Cadete $cadete)
     {
-        $cadete->load('cuotas');
-        $estado = $cadete->estado->nombre;
+        $cadete->load('estado', 'cuotasCadete.estado', 'cuotasCadete.cuota');
 
         return Inertia::render('cadetes/show', [
             'cadete' => $cadete,
-            'estado' => $estado,
         ]);
     }
 
     public function edit(Cadete $cadete)
     {
-        $cadete->load('cuotas');
+        $cadete->load('cuotasCadete');
 
         return Inertia::render('cadetes/edit', [
             'cadete' => $cadete,

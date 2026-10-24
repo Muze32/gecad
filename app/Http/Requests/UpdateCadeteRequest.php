@@ -32,16 +32,8 @@ class UpdateCadeteRequest extends FormRequest
                 'max:10',
                 Rule::unique('cadetes', 'dni')->ignore($cadeteId)
             ],
-            'apellido' => [
-                'required',
-                'string',
-                'max:100'
-            ],
-            'nombre' => [
-                'required',
-                'string',
-                'max:100'
-            ],
+            'apellido' => 'required|string|max:100',
+            'nombre' => 'required|string|max:100',
             'email' => [
                 'required',
                 'string',
@@ -49,29 +41,17 @@ class UpdateCadeteRequest extends FormRequest
                 'max:100',
                 Rule::unique('cadetes', 'email')->ignore($cadeteId)
             ],
-            'email_tutor' => [
-                'required',
-                'string',
-                'email',
-                'max:100'
-            ],
+            'email_tutor' => 'required|string|email|max:100',
             'telefono' => [
                 'required',
                 'string',
                 'max:20',
                 Rule::unique('cadetes', 'telefono')->ignore($cadeteId)
             ],
-            'anio' => [
-                'required',
-                'integer',
-                'min:1',
-                'max:3'
-            ],
-            'estado_id' => [
-                'required',
-                'integer',
-                'exists:estado_cadetes,id'
-            ],
+            'anio' => 'required|integer|min:1|max:3',
+            'estado_id' => 'required|integer|exists:estado_cadetes,id',
+            'cuotas' => 'array',
+            'cuotas.*' => 'integer|exists:cuotas,id'
         ];
     }
 }

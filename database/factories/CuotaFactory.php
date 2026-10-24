@@ -10,8 +10,9 @@ class CuotaFactory extends Factory
     {
         return [
             'monto' => fake()->randomFloat(2, 30000, 80000),
-            'fecha_pendiente' => fake()->dateTimeBetween('now', '2026-12-01'),
-            'fecha_vencimiento' => fake()->dateTimeBetween('2026-12-01', '2027-03-01'),
+            'periodo' => fake()->monthName(),
+            'fecha_pendiente' => fake()->dateTimeBetween('now', '+3 months'),
+            'fecha_vencimiento' => fake()->dateTimeBetween('+4 months', '+5 months'),
         ];
     }
 }

@@ -13,7 +13,14 @@ class Cuota extends Model
 
     protected $fillable = [
         'monto',
+        'periodo',
         'fecha_pendiente',
         'fecha_vencimiento',
     ];
+
+    public function cadetes()
+    {
+        return $this->belongsToMany(Cadete::class, 'cuota_cadete')
+            ->withTimestamps();
+    }
 }

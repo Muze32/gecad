@@ -1,6 +1,11 @@
 import { Link, useForm } from "@inertiajs/react";
 import { FormEvent } from "react";
 
+interface Cuota {
+    id: number;
+    mes: string;
+}
+
 interface Cadete {
     id: number;
     dni: string;
@@ -11,6 +16,7 @@ interface Cadete {
     anio: number;
     telefono: string;
     estado_id: number;
+    cuotas: Cuota[];
 }
 
 interface EstadoCadete {
@@ -21,9 +27,10 @@ interface EstadoCadete {
 interface Props {
     cadete: Cadete;
     estadoCadetes: EstadoCadete[];
+    cuotas: Cuota[];
 }
 
-export default function Create({ cadete, estadoCadetes }: Props) {
+export default function Create({ cadete, estadoCadetes, cuotas }: Props) {
     const { data, setData, put, processing, errors } = useForm({
         dni: cadete.dni,
         apellido: cadete.apellido,
@@ -33,7 +40,19 @@ export default function Create({ cadete, estadoCadetes }: Props) {
         telefono: cadete.telefono,
         anio: cadete.anio,
         estado_id: cadete.estado_id,
+        cuotas: cadete.cuotas.map((cuota) => cuota.id),
     });
+
+    const cambiarCuota = (id: number, seleccionada: boolean) => {
+        if (seleccionada) {
+            setData("cuotas", [...data.cuotas, id]);
+        } else {
+            setData(
+                "cuotas",
+                data.cuotas.filter((cuotaId) => cuotaId !== id),
+            );
+        }
+    };
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -139,6 +158,23 @@ export default function Create({ cadete, estadoCadetes }: Props) {
                         ))}
                     </select>
                     {errors.estado_id && <div>{errors.estado_id}</div>}
+                </div>
+
+                <div>
+                    <h2>Cuotas</h2>
+                    {cuotas.map((cuota) => (
+                        <label key={cuota.id}>
+                            <input
+                                type="checkbox"
+                                checked={data.cuotas.includes(cuota.id)}
+                                onChange={(e) =>
+                                    cambiarCuota(cuota.id, e.target.checked)
+                                }
+                            />
+                            {cuota.mes}
+                        </label>
+                    ))}
+                    {errors.cuotas && <div>{errors.cuotas}</div>}
                 </div>
 
                 <button type="submit" disabled={processing}>

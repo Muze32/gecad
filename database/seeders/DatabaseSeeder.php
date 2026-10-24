@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             CadeteSeeder::class,
             EstadoCuotaSeeder::class,
             CuotaSeeder::class,
+            RelacionesSeeder::class,
         ]);
     }
 }

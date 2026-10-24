@@ -22,4 +22,10 @@ class Cadete extends Model
         'anio',
         'estado_id',
     ];
+
+    public function cuotas()
+    {
+        return $this->belongsToMany(Cuota::class, 'cuota_cadete')
+            ->withTimestamps();
+    }
 }

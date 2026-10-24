@@ -1,11 +1,17 @@
 import { Link, router } from "@inertiajs/react";
 
+interface Cuota {
+    id: number;
+    mes: string;
+}
+
 interface Cadete {
     id: number;
     apellido: string;
     nombre: string;
     dni: string;
     anio: number;
+    cuotas: Cuota[];
 }
 
 interface Props {
@@ -36,6 +42,7 @@ export default function Index({ cadetes, flash }: Props) {
                         <th>Codigo</th>
                         <th>Nombre</th>
                         <th>Año</th>
+                        <th>Cuotas</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -47,9 +54,19 @@ export default function Index({ cadetes, flash }: Props) {
                             <td>{cadete.apellido + cadete.nombre}</td>
                             <td>{cadete.anio}</td>
                             <td>
+                                {cadete.cuotas
+                                    .map((cuota) => cuota.mes)
+                                    .join(", ")}
+                            </td>
+                            <td>
+                                <Link href={`/cadetes/${cadete.id}`}>
+                                    Ver cadete
+                                </Link>
+                                {" | "}
                                 <Link href={`/cadetes/${cadete.id}/edit`}>
                                     Editar cadete
                                 </Link>
+                                {" | "}
                                 <button onClick={() => eliminar(cadete.id)}>
                                     Eliminar cadete
                                 </button>

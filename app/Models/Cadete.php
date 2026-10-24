@@ -12,12 +12,11 @@ class Cadete extends Model
     protected $table = 'cadetes';
 
     protected $fillable = [
-        'nombre',
+        'dni',
         'apellido',
+        'nombre',
         'email',
         'email_tutor',
-        'dni',
-        'direccion',
         'telefono',
         'anio',
         'estado_id',
@@ -26,6 +25,12 @@ class Cadete extends Model
     public function cuotas()
     {
         return $this->belongsToMany(Cuota::class, 'cuota_cadete')
+            ->withPivot('estado_id', 'fecha_pago')
             ->withTimestamps();
+    }
+
+    public function estado()
+    {
+        return $this->belongsTo(EstadoCadete::class);
     }
 }

@@ -2,7 +2,7 @@ import { Link, router } from "@inertiajs/react";
 
 interface Cuota {
     id: number;
-    mes: string;
+    periodo: string;
 }
 
 interface Cadete {
@@ -55,11 +55,11 @@ export default function Index({ cadetes, flash }: Props) {
                             <td>{cadete.anio}</td>
                             <td>
                                 {cadete.cuotas
-                                    .map((cuota) => cuota.mes)
+                                    .map((cuota) => cuota.periodo)
                                     .join(", ")}
                             </td>
                             <td>
-                                <Link href={`/cadetes/${cadete.id}`}>
+                                <Link href={`/cadetes/${cadete.id}  `}>
                                     Ver cadete
                                 </Link>
                                 {" | "}

@@ -2,7 +2,7 @@ import { Link } from "@inertiajs/react";
 
 interface Cuota {
     id: number;
-    mes: string;
+    periodo: string;
 }
 
 interface Cadete {
@@ -34,7 +34,7 @@ export default function Show({ cadete, estado }: Props) {
             <ul>
                 {cadete.cuotas.map((cuota) => (
                     <li key={cuota.id}>
-                        {cuota.mes}
+                        {cuota.periodo}
                     </li>
                 ))}
             </ul>

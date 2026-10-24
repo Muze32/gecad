@@ -14,6 +14,7 @@ class RelacionesSeeder extends Seeder
         $cuota1 = Cuota::where('id', 1)->firstOrFail();
         $cuota2 = Cuota::where('id', 2)->firstOrFail();
         $cuota3 = Cuota::where('id', 3)->firstOrFail();
+        $cuota4 = Cuota::where('id', 4)->firstOrFail();
 
         $cadete1 = Cadete::where('id', 1)->firstOrFail();
         $cadete2 = Cadete::where('id', 2)->firstOrFail();
@@ -54,6 +55,12 @@ class RelacionesSeeder extends Seeder
             $cadete4->id => [
                 'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
             ],
+        ]);
+
+        $cuota4->cadetes()->attach([
+            $cadete1->id => [
+                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
+            ]
         ]);
     }
 }

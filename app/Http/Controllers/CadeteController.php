@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateCadeteRequest;
 use App\Models\Cadete;
 use App\Models\EstadoCadete;
 use App\Models\Cuota;
+use App\Models\EstadoCuota;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
@@ -46,8 +47,7 @@ class CadeteController extends Controller
     public function show(Cadete $cadete)
     {
         $cadete->load('cuotas');
-        $estado = EstadoCadete::where('id', $cadete->estado_id)
-            ->value('estado');
+        $estado = $cadete->estado->nombre;
 
         return Inertia::render('cadetes/show', [
             'cadete' => $cadete,
@@ -63,6 +63,7 @@ class CadeteController extends Controller
             'cadete' => $cadete,
             'estadoCadetes' => EstadoCadete::all(),
             'cuotas' => Cuota::all(),
+            'estadoCuotas' => EstadoCuota::all(),
         ]);
     }
 
@@ -81,7 +82,14 @@ class CadeteController extends Controller
             'estado_id' => $validated['estado_id'],
         ]);
 
-        $cadete->cuotas()->sync($validated['cuotas'] ?? []);
+        //Convierte cuotas en un array medieante el cual sync pueda trabajar
+        $cuotas = collect($validated['cuotas'] ?? [])
+            ->mapWithKeys(fn($cuota) => [
+                $cuota['id'] => ['estado_id' => $cuota['estado_id']],
+            ])
+            ->all();
+
+        $cadete->cuotas()->sync($cuotas);
 
         return redirect()
             ->route('cadetes.index')

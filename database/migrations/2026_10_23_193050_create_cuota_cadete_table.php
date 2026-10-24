@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('cuota_id')->constrained('cuotas');
             $table->foreignId('cadete_id')->constrained('cadetes');
-            $table->foreignId('estado_id')->constrained('estado_cuotas');
+            $table->foreignId('estado_id')->default(2)->constrained('estado_cuotas'); 
+            $table->date('fecha_pago')->nullable();
             $table->timestamps();
-
             $table->unique(['cadete_id', 'cuota_id']);
         });
     }

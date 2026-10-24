@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 
 interface EstadoCadete {
     id: number;
-    estado: string;
+    nombre: string;
 }
 
 interface Props {
@@ -117,7 +117,7 @@ export default function Create({ estadoCadetes }: Props) {
                                 value={estadoCadete.id}
                                 key={estadoCadete.id}
                             >
-                                {estadoCadete.estado}
+                                {estadoCadete.nombre}
                             </option>
                         ))}
                     </select>

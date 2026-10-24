@@ -51,7 +51,8 @@ class UpdateCadeteRequest extends FormRequest
             'anio' => 'required|integer|min:1|max:3',
             'estado_id' => 'required|integer|exists:estado_cadetes,id',
             'cuotas' => 'array',
-            'cuotas.*' => 'integer|exists:cuotas,id'
+            'cuotas.*.id' => 'required|integer|exists:cuotas,id',
+            'cuotas.*.estado_id' => 'required|integer|exists:estado_cuotas,id',
         ];
     }
 }

@@ -1,9 +1,14 @@
 import { Link, useForm } from "@inertiajs/react";
 import { FormEvent } from "react";
 
+interface Pivot {
+    estado_id: number;
+}
+
 interface Cuota {
     id: number;
-    mes: string;
+    periodo: string;
+    pivot?: Pivot;
 }
 
 interface Cadete {
@@ -21,16 +26,27 @@ interface Cadete {
 
 interface EstadoCadete {
     id: number;
-    estado: string;
+    nombre: string;
+}
+
+interface EstadoCuota {
+    id: number;
+    nombre: string;
 }
 
 interface Props {
     cadete: Cadete;
     estadoCadetes: EstadoCadete[];
     cuotas: Cuota[];
+    estadoCuotas: EstadoCuota[];
 }
 
-export default function Create({ cadete, estadoCadetes, cuotas }: Props) {
+export default function Create({
+    cadete,
+    estadoCadetes,
+    cuotas,
+    estadoCuotas,
+}: Props) {
     const { data, setData, put, processing, errors } = useForm({
         dni: cadete.dni,
         apellido: cadete.apellido,
@@ -40,18 +56,27 @@ export default function Create({ cadete, estadoCadetes, cuotas }: Props) {
         telefono: cadete.telefono,
         anio: cadete.anio,
         estado_id: cadete.estado_id,
-        cuotas: cadete.cuotas.map((cuota) => cuota.id),
+        cuotas: cadete.cuotas.map((cuota) => ({
+            id: cuota.id,
+            estado_id: cuota.pivot!.estado_id,
+        })),
     });
 
-    const cambiarCuota = (id: number, seleccionada: boolean) => {
-        if (seleccionada) {
-            setData("cuotas", [...data.cuotas, id]);
-        } else {
-            setData(
-                "cuotas",
-                data.cuotas.filter((cuotaId) => cuotaId !== id),
-            );
-        }
+    const getEstadoCuota = (id: number): number => {
+        return data.cuotas.find((cuota) => cuota.id === id)!.estado_id;
+    };
+
+    const cambiarCuota = (id: number, estado_id: number) => {
+        setData(
+            "cuotas",
+            data.cuotas.map((cuota) => {
+                if (cuota.id === id) {
+                    return { ...cuota, estado_id };
+                }
+
+                return cuota;
+            }),
+        );
     };
 
     const submit = (e: FormEvent) => {
@@ -61,7 +86,7 @@ export default function Create({ cadete, estadoCadetes, cuotas }: Props) {
 
     return (
         <div>
-            <h1>Nuevo cadete</h1>
+            <h1>Editar cadete</h1>
 
             <form onSubmit={submit}>
                 <div>
@@ -153,7 +178,7 @@ export default function Create({ cadete, estadoCadetes, cuotas }: Props) {
                                 value={estadoCadete.id}
                                 key={estadoCadete.id}
                             >
-                                {estadoCadete.estado}
+                                {estadoCadete.nombre}
                             </option>
                         ))}
                     </select>
@@ -163,16 +188,27 @@ export default function Create({ cadete, estadoCadetes, cuotas }: Props) {
                 <div>
                     <h2>Cuotas</h2>
                     {cuotas.map((cuota) => (
-                        <label key={cuota.id}>
-                            <input
-                                type="checkbox"
-                                checked={data.cuotas.includes(cuota.id)}
+                        <div key={cuota.id}>
+                            <label>{cuota.periodo}</label>
+                            <select
+                                value={getEstadoCuota(cuota.id)}
                                 onChange={(e) =>
-                                    cambiarCuota(cuota.id, e.target.checked)
+                                    cambiarCuota(
+                                        cuota.id,
+                                        Number(e.target.value),
+                                    )
                                 }
-                            />
-                            {cuota.mes}
-                        </label>
+                            >
+                                {estadoCuotas.map((estadoCuota) => (
+                                    <option
+                                        value={estadoCuota.id}
+                                        key={estadoCuota.id}
+                                    >
+                                        {estadoCuota.nombre}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     ))}
                     {errors.cuotas && <div>{errors.cuotas}</div>}
                 </div>

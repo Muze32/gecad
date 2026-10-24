@@ -14,6 +14,7 @@ class Cuota extends Model
     protected $fillable = [
         'monto',
         'periodo',
+        'anio',
         'fecha_pendiente',
         'fecha_vencimiento',
     ];
@@ -21,6 +22,7 @@ class Cuota extends Model
     public function cadetes()
     {
         return $this->belongsToMany(Cadete::class, 'cuota_cadete')
+            ->withPivot('estado_id', 'fecha_pago')
             ->withTimestamps();
     }
 }

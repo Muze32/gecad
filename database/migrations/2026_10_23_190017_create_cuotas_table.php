@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->decimal('monto', 8, 2);
             $table->string('periodo', 10);
+            $table->unsignedTinyInteger('anio');
             $table->date('fecha_pendiente');
             $table->date('fecha_vencimiento');
             $table->timestamps();

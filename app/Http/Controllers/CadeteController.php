@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Exports\CadetesExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CadeteController extends Controller
 {
@@ -60,7 +62,7 @@ class CadeteController extends Controller
             'cuotas' => Cuota::orderBy('periodo')->get(),
             'filtros' => [
                 'buscar' => $buscar,
-                'materia' => $cuota,
+                'cuota' => $cuota,
                 'orden' => $orden,
                 'direccion' => $direccion,
                 'por_pagina' => $porPagina,
@@ -161,4 +163,32 @@ class CadeteController extends Controller
 
         return $pdf->download('ficha-' . $cadete->id . '.pdf');
     }
-}
+
+    public function export(Request $request)
+    {
+        $buscar = trim($request->input('buscar', ''));
+        $cuota = $request->input('cuota', '');
+        $orden = $request->input('orden', 'nombre');
+        $direccion = $request->input('direccion', 'asc');
+        $camposPermitidos = ['codigo', 'nombre', 'estado'];
+
+        if (!in_array($orden, $camposPermitidos, true)) {
+            $orden = 'nombre';
+        }
+
+        if (!in_array($direccion, ['asc', 'desc'], true)) {
+            $direccion = 'asc';
+        }
+
+        $filtros = [
+            'buscar' => $buscar,
+            'cuota' => $cuota,
+            'orden' => $orden,
+            'direccion' => $direccion,
+        ];
+
+        return Excel::download(
+            new CadetesExport($filtros),
+            'reporte_cadetes.xlsx'
+        );
+    }}

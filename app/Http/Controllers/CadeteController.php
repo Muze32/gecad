@@ -29,7 +29,7 @@ class CadeteController extends Controller
 
         //Define la cantidad de cadetes por pagina
         $porPagina = (int) $request->input('por_pagina', 5);
-        $camposPermitidos = ['dni', 'nombre', 'estado', 'anio'];
+        $camposPermitidos = ['dni', 'nombre', 'estado_id', 'anio'];
 
         if (!in_array($orden, $camposPermitidos, true)) {
             $orden = 'nombre';
@@ -43,7 +43,7 @@ class CadeteController extends Controller
             $porPagina = 5;
         }
 
-        $cadetes = Cadete::with('cuotas')
+        $cadetes = Cadete::with('cuotas', 'estado')
             ->when($buscar !== '', function ($query) use ($buscar) {
                 $query->where('nombre', 'like', "%{$buscar}%");
             })
@@ -59,7 +59,7 @@ class CadeteController extends Controller
 
         return Inertia::render('cadetes/index', [
             'cadetes' => $cadetes,
-            'cuotas' => Cuota::orderBy('periodo')->get(),
+            'cuotas' => Cuota::all(),
             'filtros' => [
                 'buscar' => $buscar,
                 'cuota' => $cuota,

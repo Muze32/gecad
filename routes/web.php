@@ -2,10 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CadeteController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\PermissionController;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });
 
@@ -15,6 +18,13 @@ Route::get('/cadetes/export', [
 ])->name('cadetes.export');
 
 Route::resource('cadetes', CadeteController::class);
+Route::resource('roles', RoleController::class);
+Route::resource('users', UserController::class);
+
+
+// Exceptuamos create, show y edit
+//porque se gestionan dinámicamente en el index con formularios reactivos en línea.
+Route::resource('permissions', PermissionController::class)->except(['show', 'edit', 'create']);
 
 Route::get('/cadetes/{cadete}/ficha', [CadeteController::class, 'ficha'])
     ->name('cadetes.ficha');

@@ -1,0 +1,246 @@
+import { Head, Link, useForm } from "@inertiajs/react";
+import { type FormEvent } from "react";
+import { ArrowLeft, UserPlus } from "lucide-react";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+interface EstadoCadete {
+    id: number;
+    nombre: string;
+}
+
+interface Props {
+    estadoCadetes: EstadoCadete[];
+}
+
+export default function Create({ estadoCadetes }: Props) {
+    const { data, setData, post, processing, errors } = useForm({
+        dni: "",
+        apellido: "",
+        nombre: "",
+        email: "",
+        email_tutor: "",
+        telefono: "",
+        anio: 1,
+        estado_id: estadoCadetes[0].id,
+    });
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        post("/profesores");
+    };
+
+    return (
+        <>
+            <Head title="Nuevo Cadete" />
+
+            <div className="flex-1 space-y-6 p-8 pt-6 max-w-2xl mx-auto">
+                <div className="flex items-center gap-4">
+                    <Button variant="outline" size="icon" asChild>
+                        <Link href="/cadetes">
+                            <ArrowLeft className="h-4 w-4" />
+                        </Link>
+                    </Button>
+                    <div>
+                        <h2 className="text-3xl font-bold tracking-tight">
+                            Nuevo Cadete
+                        </h2>
+                        <p className="text-muted-foreground">
+                            Registrar un nuevo cadete en el sistema.
+                        </p>
+                    </div>
+                </div>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <UserPlus className="h-5 w-5 text-muted-foreground" />
+                            Datos del cadete
+                        </CardTitle>
+                        <CardDescription>
+                            Complete los campos obligatorios para dar el alta.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={submit} className="space-y-4">
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-medium">
+                                    DNI
+                                </label>
+                                <input
+                                    type="text"
+                                    value={data.dni}
+                                    placeholder="Ej: 38123456"
+                                    onChange={(e) =>
+                                        setData("dni", e.target.value)
+                                    }
+                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                />
+                                {errors.dni && (
+                                    <p className="text-xs text-red-400">
+                                        {errors.dni}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Apellido
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={data.apellido}
+                                        placeholder="Ej: Gomez"
+                                        onChange={(e) =>
+                                            setData("apellido", e.target.value)
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.apellido && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.apellido}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Nombre
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={data.nombre}
+                                        placeholder="Ej: Juan Manuel"
+                                        onChange={(e) =>
+                                            setData("nombre", e.target.value)
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.nombre && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.nombre}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-medium">
+                                    Correo Electrónico
+                                </label>
+                                <input
+                                    type="email"
+                                    value={data.email}
+                                    placeholder="nombre@universidad.edu.ar"
+                                    onChange={(e) =>
+                                        setData("email", e.target.value)
+                                    }
+                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                />
+                                {errors.email && (
+                                    <p className="text-xs text-red-400">
+                                        {errors.email}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-medium">
+                                    Correo Electrónico tutor
+                                </label>
+                                <input
+                                    type="email"
+                                    value={data.email_tutor}
+                                    placeholder="nombre@universidad.edu.ar"
+                                    onChange={(e) =>
+                                        setData("email_tutor", e.target.value)
+                                    }
+                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                />
+                                {errors.email && (
+                                    <p className="text-xs text-red-400">
+                                        {errors.email_tutor}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-medium">
+                                    Numero de telefono
+                                </label>
+                                <input
+                                    type="tel"
+                                    value={data.telefono}
+                                    placeholder="nombre@universidad.edu.ar"
+                                    onChange={(e) =>
+                                        setData("telefono", e.target.value)
+                                    }
+                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                />
+                                {errors.email && (
+                                    <p className="text-xs text-red-400">
+                                        {errors.telefono}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="flex items-center gap-2 pt-2">
+                                <input
+                                    id="estado"
+                                    type="checkbox"
+                                    checked={Boolean(data.estado_id)}
+                                    onChange={(e) =>
+                                        setData(
+                                            "estado_id",
+                                            Number(e.target.checked),
+                                        )
+                                    }
+                                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-blue-600 focus:ring-blue-500"
+                                />
+                                <label
+                                    htmlFor="estado"
+                                    className="text-sm font-medium cursor-pointer"
+                                >
+                                    Cadete al día
+                                </label>
+                            </div>
+
+                            <div>
+                                <label>Año</label>
+                                <select
+                                    value={data.anio}
+                                    onChange={(e) =>
+                                        setData("anio", Number(e.target.value))
+                                    }
+                                >
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                </select>
+                                {errors.anio && <div>{errors.anio}</div>}
+                            </div>
+
+                            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+                                <Button variant="outline" type="button" asChild>
+                                    <Link href="/cadetes">Cancelar</Link>
+                                </Button>
+                                <Button type="submit" disabled={processing}>
+                                    {processing
+                                        ? "Guardando..."
+                                        : "Guardar Cadete"}
+                                </Button>
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
+            </div>
+        </>
+    );
+}

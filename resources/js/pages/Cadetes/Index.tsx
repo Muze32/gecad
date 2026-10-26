@@ -1,6 +1,6 @@
 import { Link, router } from "@inertiajs/react";
 import { useState, type FormEvent } from "react";
-//import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
     ChevronLeft,
@@ -104,7 +104,7 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
     const [orden, setOrden] = useState(filtros.orden ?? "nombre");
     const [direccion, setDireccion] = useState(filtros.direccion ?? "asc");
     const [porPagina, setPorPagina] = useState(filtros.por_pagina ?? 5);
-    //const { can } = useAuth();
+    const { can } = useAuth();
 
     // 1. Declaramos estados controlados para el modal y la carga del backend
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -189,7 +189,7 @@ gap-4 mb-6"
                     </p>
                 </div>
 
-                {
+                {can("crear cadetes") && (
                     <Button
                         asChild
                         className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
@@ -199,7 +199,7 @@ gap-4 mb-6"
                             Nuevo cadete
                         </Link>
                     </Button>
-                }
+                )}
             </div>
 
             {/* SECCIÓN DE FILTROS */}
@@ -437,7 +437,7 @@ uppercase tracking-wider cursor-pointer select-none"
                                         <TableCell className="px-6 py-4 text-right whitespace-nowrap">
                                             <div className="flex items-center justify-end gap-1.5">
                                                 {/* Botón Ver */}
-                                                {
+                                                {can("ver cadetes") && (
                                                     <Button
                                                         asChild
                                                         variant="ghost"
@@ -452,10 +452,10 @@ uppercase tracking-wider cursor-pointer select-none"
                                                             Ver
                                                         </Link>
                                                     </Button>
-                                                }
+                                                )}
 
                                                 {/* Botón Editar */}
-                                                {
+                                                {can("editar cadetes") && (
                                                     <Button
                                                         asChild
                                                         variant="ghost"
@@ -470,10 +470,10 @@ uppercase tracking-wider cursor-pointer select-none"
                                                             Editar
                                                         </Link>
                                                     </Button>
-                                                }
+                                                )}
 
                                                 {/* Botón Eliminar */}
-                                                {
+                                                {can("eliminar cadetes") && (
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
@@ -488,7 +488,7 @@ uppercase tracking-wider cursor-pointer select-none"
                                                         <Trash2 className="w-4 h-4 mr-1.5" />
                                                         Eliminar
                                                     </Button>
-                                                }
+                                                )}
                                                 {/* Agregar PDF */}
                                             </div>
                                         </TableCell>

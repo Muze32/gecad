@@ -10,6 +10,7 @@ use App\Models\Cuota;
 use App\Models\EstadoCuota;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\CadetesExport;
@@ -17,6 +18,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class CadeteController extends Controller
 {
+    #[Middleware('permission:listar cadetes')]
     public function index(Request $request)
     {
         //Obtiene los campos para filtrar los cadetes por nombre y por cuotas
@@ -57,7 +59,7 @@ class CadeteController extends Controller
             ->withQueryString();
 
 
-        return Inertia::render('cadetes/index', [
+        return Inertia::render('Cadetes/Index', [
             'cadetes' => $cadetes,
             'cuotas' => Cuota::all(),
             'filtros' => [
@@ -70,14 +72,18 @@ class CadeteController extends Controller
         ]);
     }
 
+    #[Middleware('permission:crear cadetes')]
+
     public function create()
     {
         $estadoCadetes = EstadoCadete::all();
 
-        return Inertia::render('cadetes/create', [
+        return Inertia::render('Cadetes/Create', [
             'estadoCadetes' => $estadoCadetes,
         ]);
     }
+
+    #[Middleware('permission:crear cadetes')]
 
     public function store(StoreCadeteRequest $request): RedirectResponse
     {
@@ -92,26 +98,31 @@ class CadeteController extends Controller
             ->with('success', 'Cadete creado correctamente');
     }
 
+    #[Middleware('permission:ver cadetes')]
+
     public function show(Cadete $cadete)
     {
         $cadete->load('estado', 'cuotasCadete.estado', 'cuotasCadete.cuota');
 
-        return Inertia::render('cadetes/show', [
+        return Inertia::render('Cadetes/Show', [
             'cadete' => $cadete,
         ]);
     }
 
+    #[Middleware('permission:editar cadetes')]
     public function edit(Cadete $cadete)
     {
         $cadete->load('cuotasCadete');
 
-        return Inertia::render('cadetes/edit', [
+        return Inertia::render('Cadetes/Edit', [
             'cadete' => $cadete,
             'estadoCadetes' => EstadoCadete::all(),
             'cuotas' => Cuota::all(),
             'estadoCuotas' => EstadoCuota::all(),
         ]);
     }
+
+    #[Middleware('permission:editar cadetes')]
 
     public function update(UpdateCadeteRequest $request, Cadete $cadete): RedirectResponse
     {
@@ -142,6 +153,7 @@ class CadeteController extends Controller
             ->with('success', 'Cadete actualizado correctamente');
     }
 
+    #[Middleware('permission:eliminar cadetes')]
     public function destroy(Cadete $cadete): RedirectResponse
     {
         $cadete->delete();
@@ -151,6 +163,7 @@ class CadeteController extends Controller
             ->with('success', 'Cadete eliminado correctamente');
     }
 
+    #[Middleware('permission:descargar reportes')]
     public function ficha(Cadete $cadete)
     {
         $cadete->load('cuotas');
@@ -164,6 +177,7 @@ class CadeteController extends Controller
         return $pdf->download('ficha-' . $cadete->id . '.pdf');
     }
 
+    #[Middleware('permission:descargar reportes')]
     public function export(Request $request)
     {
         $buscar = trim($request->input('buscar', ''));
@@ -191,4 +205,5 @@ class CadeteController extends Controller
             new CadetesExport($filtros),
             'reporte_cadetes.xlsx'
         );
-    }}
+    }
+}

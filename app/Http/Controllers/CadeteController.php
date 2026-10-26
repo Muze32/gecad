@@ -14,48 +14,29 @@ use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\CadetesExport;
+use App\Http\Requests\CreateCadeteRequest;
+use App\Models\Tutor;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CadeteController extends Controller
 {
     #[Middleware('permission:listar cadetes')]
-    public function index(Request $request)
+    public function index(CreateCadeteRequest $request)
     {
         //Obtiene los campos para filtrar los cadetes por nombre y por cuotas
-        $buscar = trim($request->input('buscar', ''));
-        $cuota = $request->input('cuota', '');
-
-        //Accede a los campos para ordenar las cadetes
-        $orden = $request->input('orden', 'nombre');
-        $direccion = $request->input('direccion', 'asc');
-
-        //Define la cantidad de cadetes por pagina
-        $porPagina = (int) $request->input('por_pagina', 5);
-        $camposPermitidos = ['dni', 'nombre', 'estado_id', 'anio'];
-
-        if (!in_array($orden, $camposPermitidos, true)) {
-            $orden = 'nombre';
-        }
-
-        if (!in_array($direccion, ['asc', 'desc'], true)) {
-            $direccion = 'asc';
-        }
-
-        if (!in_array($porPagina, [5, 10, 20], true)) {
-            $porPagina = 5;
-        }
+        $validated = $request->validated();
 
         $cadetes = Cadete::with('cuotas', 'estado')
-            ->when($buscar !== '', function ($query) use ($buscar) {
-                $query->where('nombre', 'like', "%{$buscar}%");
+            ->when($validated['buscar'] !== '', function ($query) use ($validated) {
+                $query->where('nombre', 'like', "%{$validated['buscar']}%");
             })
-            ->when($request->filled('cuota'), function ($query) use ($cuota) {
-                $query->whereHas('cuotas', function ($q) use ($cuota) {
-                    $q->where('cuotas.id', $cuota);
+            ->when($validated['cuotaId'] ?? null, function ($query) use ($validated) {
+                $query->whereHas('cuotas', function ($q) use ($validated) {
+                    $q->where('cuotas.id', $validated['cuotaId']);
                 });
             })
-            ->orderBy($orden, $direccion)
-            ->paginate($porPagina)
+            ->orderBy($validated['orden'], $validated['direccion'])
+            ->paginate($validated['porPagina'])
             ->withQueryString();
 
 
@@ -63,23 +44,23 @@ class CadeteController extends Controller
             'cadetes' => $cadetes,
             'cuotas' => Cuota::all(),
             'filtros' => [
-                'buscar' => $buscar,
-                'cuota' => $cuota,
-                'orden' => $orden,
-                'direccion' => $direccion,
-                'por_pagina' => $porPagina,
+                'buscar' => $validated['buscar'],
+                'cuotaId' => $validated['cuotaId'] ?? null,
+                'orden' => $validated['orden'],
+                'direccion' => $validated['direccion'],
+                'porPagina' => $validated['porPagina'],
             ],
         ]);
     }
 
     #[Middleware('permission:crear cadetes')]
-
     public function create()
     {
-        $estadoCadetes = EstadoCadete::all();
+        $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
 
         return Inertia::render('Cadetes/Create', [
-            'estadoCadetes' => $estadoCadetes,
+            'estadoCadetes' => EstadoCadete::all(),
+            'tutores' => $tutores,
         ]);
     }
 
@@ -194,7 +175,7 @@ class CadeteController extends Controller
             $direccion = 'asc';
         }
 
-        $filtros = [
+        $validated = [
             'buscar' => $buscar,
             'cuota' => $cuota,
             'orden' => $orden,
@@ -202,7 +183,7 @@ class CadeteController extends Controller
         ];
 
         return Excel::download(
-            new CadetesExport($filtros),
+            new CadetesExport($validated),
             'reporte_cadetes.xlsx'
         );
     }

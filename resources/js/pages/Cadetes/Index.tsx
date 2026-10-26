@@ -83,10 +83,10 @@ interface CadetesPaginados {
 
 interface Filtros {
     buscar: string;
-    cuota: string;
+    cuotaId: string;
     orden: string;
     direccion: string;
-    por_pagina: string;
+    porPagina: string;
 }
 
 interface Props {
@@ -100,10 +100,10 @@ interface Props {
 
 export default function Index({ cadetes, cuotas, filtros }: Props) {
     const [buscar, setBuscar] = useState(filtros.buscar ?? "");
-    const [cuota, setCuota] = useState(filtros.cuota ?? "");
+    const [cuotaId, setCuotaId] = useState(filtros.cuotaId ?? "");
     const [orden, setOrden] = useState(filtros.orden ?? "nombre");
     const [direccion, setDireccion] = useState(filtros.direccion ?? "asc");
-    const [porPagina, setPorPagina] = useState(filtros.por_pagina ?? 5);
+    const [porPagina, setPorPagina] = useState(filtros.porPagina ?? 5);
     const { can } = useAuth();
 
     // 1. Declaramos estados controlados para el modal y la carga del backend
@@ -133,10 +133,10 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
 
         router.get("/cadetes", {
             buscar,
-            cuota,
+            cuotaId,
             orden,
             direccion,
-            por_pagina: porPagina,
+            porPagina: porPagina,
         });
     };
 
@@ -152,19 +152,19 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
 
         router.get("/cadetes", {
             buscar,
-            cuota,
+            cuotaId,
             orden: campo,
             direccion: nuevaDireccion,
-            por_pagina: porPagina,
+            porPagina: porPagina,
         });
     };
 
     const handleExportExcel = () => {
         //Creamos la query string basándonosen los filtros actuales de la vista
-        //Ignoramos 'por_pagina porque el Excel debe bajar todas las filas filtradas, no solo 5 o 10
+        //Ignoramos 'porPagina porque el Excel debe bajar todas las filas filtradas, no solo 5 o 10
         const params = new URLSearchParams({
             buscar: filtros.buscar || "",
-            cuota: filtros.cuota || "",
+            cuota: filtros.cuotaId || "",
             orden: filtros.orden || "nombre",
             direccion: filtros.direccion || "asc",
         }).toString();
@@ -231,9 +231,9 @@ gap-4 mb-6"
                             Filtrar por cuota
                         </label>
                         <Select
-                            value={cuota}
+                            value={cuotaId}
                             onValueChange={(value) =>
-                                setCuota(value === "all" ? "" : value)
+                                setCuotaId(value === "all" ? "" : value)
                             }
                         >
                             <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
@@ -394,17 +394,17 @@ uppercase tracking-wider cursor-pointer select-none"
                                         className="transition-colors"
                                     >
                                         {/* Código */}
-                                        <TableCell className="px-6 py-4 font-mono text-xs text-muted-foreground">
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
                                             {cadete.dni}
                                         </TableCell>
 
                                         {/* Nombre */}
-                                        <TableCell className="px-6 py-4 font-medium text-foreground">
+                                        <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
                                             {cadete.nombre}
                                         </TableCell>
 
                                         {/* cuotas */}
-                                        <TableCell className="px-6 py-4 text-sm text-muted-foreground max-w-[250px] truncate">
+                                        <TableCell className="px-6 py-4 text-sm max-w-[250px] truncate text-slate-600 hover:text-slate-900">
                                             {cadete.cuotas
                                                 .map((cuota) => cuota.periodo)
                                                 .join(",")}
@@ -482,7 +482,7 @@ uppercase tracking-wider cursor-pointer select-none"
                                                                 cadete.id,
                                                             )
                                                         }
-                                                        className="h-8 text-red-600 hover:text-red-900 hover:bg-red-50"
+                                                        className="h-8 cursor-pointer text-red-600 hover:text-red-900 hover:bg-red-50"
                                                         title="Eliminar cadete"
                                                     >
                                                         <Trash2 className="w-4 h-4 mr-1.5" />
@@ -505,15 +505,15 @@ uppercase tracking-wider cursor-pointer select-none"
                 {/* Información de Registros */}
                 <p className="text-sm text-muted-foreground text-center sm:text-left">
                     Mostrando{" "}
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-slate-600">
                         {cadetes.from ?? 0}
                     </span>{" "}
                     a{" "}
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-slate-600">
                         {cadetes.to ?? 0}
                     </span>{" "}
                     de{" "}
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-slate-600">
                         {cadetes.total}
                     </span>
                     cadetes
@@ -537,11 +537,11 @@ uppercase tracking-wider cursor-pointer select-none"
                     {/* Indicador de Página Actual */}
                     <span className="text-sm text-muted-foreground bg-gray-100/80 border border-gray-200/60 px-3 py-1.5 rounded-lg font-medium">
                         Página{" "}
-                        <span className="text-foreground font-semibold">
+                        <span className="text-slate-600 font-semibold">
                             {cadetes.current_page}
                         </span>{" "}
                         de{" "}
-                        <span className="text-foreground font-semibold">
+                        <span className="text-slate-600 font-semibold">
                             {cadetes.last_page}
                         </span>
                     </span>

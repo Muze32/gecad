@@ -7,19 +7,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCadeteRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
@@ -27,10 +19,12 @@ class StoreCadeteRequest extends FormRequest
             'apellido' => ['required', 'string', 'max:100'],
             'nombre' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:100', 'unique:cadetes,email'],
-            'email_tutor' => ['required', 'string', 'email', 'max:100'],
             'telefono' => ['required', 'string', 'max:20', 'unique:cadetes,telefono'],
+            'direccion_real' => ['required', 'string', 'max:255'],
+            'direccion_cursado' => ['required', 'string', 'max:255'],
             'anio' => ['required', 'integer', 'min:1', 'max:3'],
             'estado_id' => ['required', 'integer', 'exists:estado_cadetes,id'],
+            'tutor_id' => ['required', 'integer', 'exists:tutores,id'],
         ];
     }
 }

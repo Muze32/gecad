@@ -16,10 +16,12 @@ class Cadete extends Model
         'apellido',
         'nombre',
         'email',
-        'email_tutor',
         'telefono',
+        'direccion_cursado',
+        'direccion_real',
         'anio',
         'estado_id',
+        'tutor_id',
     ];
 
     public function cuotas()

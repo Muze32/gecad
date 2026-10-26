@@ -9,6 +9,20 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+
+interface Tutor {
+    id: number;
+    apellido: string;
+    nombre: string;
+}
 
 interface EstadoCadete {
     id: number;
@@ -17,23 +31,26 @@ interface EstadoCadete {
 
 interface Props {
     estadoCadetes: EstadoCadete[];
+    tutores: Tutor[];
 }
 
-export default function Create({ estadoCadetes }: Props) {
+export default function Create({ estadoCadetes, tutores }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         dni: "",
         apellido: "",
         nombre: "",
         email: "",
-        email_tutor: "",
         telefono: "",
+        direccion_real: "",
+        direccion_cursado: "",
         anio: 1,
         estado_id: estadoCadetes[0].id,
+        tutor_id: tutores[0].id,
     });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        post("/profesores");
+        post("/cadetes");
     };
 
     return (
@@ -69,6 +86,7 @@ export default function Create({ estadoCadetes }: Props) {
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="space-y-4">
+                            {/*DNI */}
                             <div className="space-y-1.5">
                                 <label className="text-sm font-medium">
                                     DNI
@@ -89,6 +107,7 @@ export default function Create({ estadoCadetes }: Props) {
                                 )}
                             </div>
 
+                            {/*Apellido y nombre*/}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                     <label className="text-sm font-medium">
@@ -131,100 +150,184 @@ export default function Create({ estadoCadetes }: Props) {
                                 </div>
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium">
-                                    Correo Electrónico
-                                </label>
-                                <input
-                                    type="email"
-                                    value={data.email}
-                                    placeholder="nombre@universidad.edu.ar"
-                                    onChange={(e) =>
-                                        setData("email", e.target.value)
-                                    }
-                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                />
-                                {errors.email && (
-                                    <p className="text-xs text-red-400">
-                                        {errors.email}
-                                    </p>
-                                )}
+                            {/*Correo y telefono*/}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Correo Electrónico
+                                    </label>
+                                    <input
+                                        type="email"
+                                        value={data.email}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData("email", e.target.value)
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.email}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Numero de telefono
+                                    </label>
+                                    <input
+                                        type="tel"
+                                        value={data.telefono}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData("telefono", e.target.value)
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.telefono}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium">
-                                    Correo Electrónico tutor
-                                </label>
-                                <input
-                                    type="email"
-                                    value={data.email_tutor}
-                                    placeholder="nombre@universidad.edu.ar"
-                                    onChange={(e) =>
-                                        setData("email_tutor", e.target.value)
-                                    }
-                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                />
-                                {errors.email && (
-                                    <p className="text-xs text-red-400">
-                                        {errors.email_tutor}
-                                    </p>
-                                )}
+                            {/*Direcciones*/}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {/*Direcion durante el cursado */}
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Direccion
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={data.direccion_real}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData(
+                                                "direccion_real",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.direccion_real}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/*Direccion durante el cursado*/}
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Direccion durante el cursado
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={data.direccion_cursado}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData(
+                                                "direccion_cursado",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.direccion_cursado}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium">
-                                    Numero de telefono
-                                </label>
-                                <input
-                                    type="tel"
-                                    value={data.telefono}
-                                    placeholder="nombre@universidad.edu.ar"
-                                    onChange={(e) =>
-                                        setData("telefono", e.target.value)
-                                    }
-                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                />
-                                {errors.email && (
-                                    <p className="text-xs text-red-400">
-                                        {errors.telefono}
-                                    </p>
-                                )}
-                            </div>
+                            {/*Selects */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {/*Estado del cadete*/}
+                                <div className="space-y-2">
+                                    <Label>Estado del cadete</Label>
 
-                            <div className="flex items-center gap-2 pt-2">
-                                <input
-                                    id="estado"
-                                    type="checkbox"
-                                    checked={Boolean(data.estado_id)}
-                                    onChange={(e) =>
-                                        setData(
-                                            "estado_id",
-                                            Number(e.target.checked),
-                                        )
-                                    }
-                                    className="h-4 w-4 rounded border-zinc-700 bg-zinc-900 text-blue-600 focus:ring-blue-500"
-                                />
-                                <label
-                                    htmlFor="estado"
-                                    className="text-sm font-medium cursor-pointer"
-                                >
-                                    Cadete al día
-                                </label>
-                            </div>
+                                    <Select
+                                        value={String(data.estado_id)}
+                                        onValueChange={(estado_id) =>
+                                            setData(
+                                                "estado_id",
+                                                Number(estado_id),
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger className="h-10">
+                                            <SelectValue placeholder="Seleccionar estado" />
+                                        </SelectTrigger>
 
-                            <div>
-                                <label>Año</label>
-                                <select
-                                    value={data.anio}
-                                    onChange={(e) =>
-                                        setData("anio", Number(e.target.value))
-                                    }
-                                >
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                </select>
-                                {errors.anio && <div>{errors.anio}</div>}
+                                        <SelectContent>
+                                            {estadoCadetes.map((estado) => (
+                                                <SelectItem
+                                                    value={String(estado.id)}
+                                                    key={estado.id}
+                                                >
+                                                    {estado.nombre}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {/*Año*/}
+                                <div className="space-y-2">
+                                    <Label>Año</Label>
+
+                                    <Select
+                                        value={String(data.anio)}
+                                        onValueChange={(anio) =>
+                                            setData("anio", Number(anio))
+                                        }
+                                    >
+                                        <SelectTrigger className="h-10">
+                                            <SelectValue placeholder="Seleccionar año" />
+                                        </SelectTrigger>
+
+                                        <SelectContent>
+                                            <SelectItem value="1">1</SelectItem>
+                                            <SelectItem value="2">2</SelectItem>
+                                            <SelectItem value="3">3</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {/*Tutor*/}
+                                <div className="space-y-2">
+                                    <Label>Tutor del cadete</Label>
+
+                                    <Select
+                                        value={String(data.tutor_id)}
+                                        onValueChange={(tutor_id) =>
+                                            setData(
+                                                "tutor_id",
+                                                Number(tutor_id),
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger className="h-10">
+                                            <SelectValue placeholder="Seleccionar tutor"/>
+                                        </SelectTrigger>
+
+                                        <SelectContent>
+                                            {tutores.map((tutor) => (
+                                                <SelectItem
+                                                    value={String(tutor.id)}
+                                                    key={tutor.id}
+                                                >
+                                                    {tutor.apellido}{" "}
+                                                    {tutor.nombre}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
 
                             <div className="flex justify-end gap-3 pt-4 border-t border-border">

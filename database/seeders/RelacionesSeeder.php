@@ -11,56 +11,20 @@ class RelacionesSeeder extends Seeder
 {
     public function run(): void
     {
-        $cuota1 = Cuota::where('id', 1)->firstOrFail();
-        $cuota2 = Cuota::where('id', 2)->firstOrFail();
-        $cuota3 = Cuota::where('id', 3)->firstOrFail();
-        $cuota4 = Cuota::where('id', 4)->firstOrFail();
+        $cuotasPorAnio = Cuota::all()->groupBy('anio');
+        $estados = EstadoCuota::pluck('id');
 
-        $cadete1 = Cadete::where('id', 1)->firstOrFail();
-        $cadete2 = Cadete::where('id', 2)->firstOrFail();
-        $cadete3 = Cadete::where('id', 3)->firstOrFail();
-        $cadete4 = Cadete::where('id', 4)->firstOrFail();
+        //Asigna a cada cadete todas las cuotas de su respectivo año
+        foreach (Cadete::all() as $cadete) {
+            $cuotas = $cuotasPorAnio->get($cadete->anio, collect());
 
-        $cuota1->cadetes()->attach([
-            $cadete1->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-            $cadete2->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-        ]);
-
-        $cuota2->cadetes()->attach([
-            $cadete1->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-            $cadete3->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-            $cadete4->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-        ]);
-
-        $cuota3->cadetes()->attach([
-            $cadete1->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-            $cadete2->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-            $cadete3->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-            $cadete4->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ],
-        ]);
-
-        $cuota4->cadetes()->attach([
-            $cadete1->id => [
-                'estado_id' => EstadoCuota::query()->inRandomOrder()->value('id')
-            ]
-        ]);
+            foreach ($cuotas as $cuota) {
+                $cuota->cadetes()->attach([
+                    $cadete->id => [
+                        'estado_id' => $estados->random(),
+                    ],
+                ]);
+            }
+        }
     }
 }

@@ -12,6 +12,6 @@ class CuotaSeeder extends Seeder
      */
     public function run(): void
     {
-        Cuota::factory()->count(4)->create();
+        Cuota::factory()->count(36)->create();
     }
 }

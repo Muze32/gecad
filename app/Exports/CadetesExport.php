@@ -32,13 +32,16 @@ class CadetesExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
     public function query(): Builder
     {
         // Reutilizamos la lógica de Eloquent sin ejecutar .get() o .paginate()
-        return Cadete::with('cuotas')
+        return Cadete::with('cuotas', 'estado')
             ->when(($this->filters['buscar'] ?? '') !== '', function ($query) {
                 $query->where('nombre', 'like', "%{$this->filters['buscar']}%");
             })
-            ->when(!empty($this->filters['cuota']), function ($query) {
+            ->when(!empty($this->filters['anio']), function ($query) {
+                $query->where('anio', $this->filters['anio']);
+            })
+            ->when(!empty($this->filters['cuotaId']), function ($query) {
                 $query->whereHas('cuotas', function ($q) {
-                    $q->where('cuotas.id', $this->filters['cuota']);
+                    $q->where('cuotas.id', $this->filters['cuotaId']);
                 });
             })
             ->orderBy($this->filters['orden'], $this->filters['direccion']);
@@ -48,8 +51,8 @@ class CadetesExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
     public function headings(): array
     {
         return [
+            'Apellido y nombres',
             'DNI',
-            'Nombre del cadete',
             'Año',
             'Cuotas Asignadas'
         ];
@@ -61,9 +64,11 @@ class CadetesExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
     {
         //Transformamos la colección de cuotas a un string separado por comas
         $cuotasString = $Cadete->cuotas->pluck('periodo')->implode(', ');
+        $nombreCompleto = $Cadete->apellido . " " . $Cadete->nombre;
+
         return [
+            $nombreCompleto,
             $Cadete->dni,
-            $Cadete->nombre,
             $Cadete->anio,
             $cuotasString,
         ];
@@ -104,8 +109,6 @@ class CadetesExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
                         ],
                     ],
                 ]);
-
-
             },
         ];
     }

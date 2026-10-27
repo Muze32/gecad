@@ -30,7 +30,6 @@ import {
     TableCell,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ArrowUp, ArrowUpDown, ArrowDown } from "lucide-react";
 import {
     AlertDialog,
     AlertDialogContent,
@@ -46,7 +45,8 @@ import CadeteHead from "@/components/CadeteHead";
 
 interface Cuota {
     id: number;
-    periodo: string;
+    anio: number;
+    fecha_vencimiento: string;
 }
 
 interface Estado {
@@ -178,6 +178,17 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
         window.location.href = `/cadetes/export?${params}`;
     };
 
+    const formatearFecha = (fechaString: string): string => {
+        const fecha = new Date(fechaString);
+
+        return new Intl.DateTimeFormat("es-AR", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "UTC",
+        }).format(fecha);
+    };
+
     return (
         <div className="max-w-6xl mx-auto p-6 bg-gray-50 min-h-screen">
             {/* Encabezado Principal */}
@@ -231,6 +242,7 @@ gap-4 mb-6"
                     </div>
 
                     {/* Filtro: Selector de cuota */}
+                    {/*TODO: Cambiar el formato de las fechas a probablemente: Marzo - 1er año */}
                     <div className="w-full md:w-40">
                         <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
                             Filtrar por cuota
@@ -248,7 +260,8 @@ gap-4 mb-6"
                                         key={cuota.id}
                                         value={String(cuota.id)}
                                     >
-                                        {cuota.periodo}
+                                        {cuota.fecha_vencimiento} - {cuota.anio}
+                                        °er año
                                     </SelectItem>
                                 ))}
                             </SelectContent>
@@ -394,7 +407,10 @@ gap-4 mb-6"
                                         {/* cuotas */}
                                         <TableCell className="px-6 py-4 text-sm max-w-[250px] truncate text-slate-600 hover:text-slate-900">
                                             {cadete.cuotas
-                                                .map((cuota) => cuota.periodo)
+                                                .map(
+                                                    (cuota) =>
+                                                        cuota.fecha_vencimiento,
+                                                )
                                                 .join(",")}
                                         </TableCell>
 

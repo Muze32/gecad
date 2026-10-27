@@ -20,7 +20,8 @@ import { Label } from "@/components/ui/label";
 
 interface Cuota {
     id: number;
-    periodo: string;
+    anio:number;
+    fecha_vencimiento: string;
 }
 
 interface Estado {
@@ -119,6 +120,17 @@ export default function Edit({
             : [...data.cuotas, { id, estado_id }];
 
         setData("cuotas", nuevasCuotas);
+    };
+
+    const formatearFecha = (fechaString: string): string => {
+        const fecha = new Date(fechaString);
+
+        return new Intl.DateTimeFormat("es-AR", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "UTC",
+        }).format(fecha);
     };
 
     const submit = (e: FormEvent) => {
@@ -407,7 +419,7 @@ export default function Edit({
                             <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                                 {cuotas.map((cuota) => (
                                     <span key={cuota.id}>
-                                        <Label>{cuota.periodo}</Label>
+                                        <Label>{formatearFecha(cuota.fecha_vencimiento)} - {cuota.anio}°er año</Label>
 
                                         <Select
                                             value={getEstadoCuota(cuota.id)}

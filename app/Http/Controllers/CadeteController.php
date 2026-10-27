@@ -9,12 +9,12 @@ use App\Models\EstadoCadete;
 use App\Models\Cuota;
 use App\Models\EstadoCuota;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\CadetesExport;
 use App\Http\Requests\IndexCadeteRequest;
+use App\Http\Requests\ExportCadeteRequest;
 use App\Models\Tutor;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -64,7 +64,7 @@ class CadeteController extends Controller
         return Inertia::render('Cadetes/Create', [
             'estadoCadetes' => EstadoCadete::all(),
             'estadoCuotas' => EstadoCuota::all(),
-            'cuotas' => Cuota::all(),
+            'cuotas' => Cuota::orderBy('anio')->orderBy('fecha_vencimiento')->get(),
             'tutores' => $tutores,
         ]);
     }
@@ -132,7 +132,7 @@ class CadeteController extends Controller
         return Inertia::render('Cadetes/Edit', [
             'cadete' => $cadete,
             'estadoCadetes' => EstadoCadete::all(),
-            'cuotas' => Cuota::all(),
+            'cuotas' => Cuota::where('anio', $cadete->anio)->get(),
             'estadoCuotas' => EstadoCuota::all(),
             'tutores' => $tutores,
         ]);
@@ -195,28 +195,9 @@ class CadeteController extends Controller
     }
 
     #[Middleware('permission:descargar reportes')]
-    public function export(Request $request)
+    public function export(ExportCadeteRequest $request)
     {
-        $buscar = trim($request->input('buscar', ''));
-        $cuota = $request->input('cuota', '');
-        $orden = $request->input('orden', 'nombre');
-        $direccion = $request->input('direccion', 'asc');
-        $camposPermitidos = ['codigo', 'nombre', 'estado'];
-
-        if (!in_array($orden, $camposPermitidos, true)) {
-            $orden = 'nombre';
-        }
-
-        if (!in_array($direccion, ['asc', 'desc'], true)) {
-            $direccion = 'asc';
-        }
-
-        $validated = [
-            'buscar' => $buscar,
-            'cuota' => $cuota,
-            'orden' => $orden,
-            'direccion' => $direccion,
-        ];
+        $validated = $request->validated();
 
         return Excel::download(
             new CadetesExport($validated),

@@ -10,7 +10,7 @@ class EstadoCuotaSeeder extends Seeder
     public function run(): void
     {
         EstadoCuota::create(['nombre' => 'Pagada']);
-        EstadoCuota::create(['nombre' => 'Pendiente']);
         EstadoCuota::create(['nombre' => 'Vencida']);
+        EstadoCuota::create(['nombre' => 'Pendiente']);
     }
 }

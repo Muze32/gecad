@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { type FormEvent } from "react";
-import { ArrowLeft, UserCheck } from "lucide-react";
+import { ArrowLeft, UserPlus } from "lucide-react";
 import {
     Card,
     CardContent,
@@ -9,10 +9,29 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 
 interface Cuota {
     id: number;
     periodo: string;
+}
+
+interface Estado {
+    id: number;
+    nombre: string;
+}
+
+interface Tutor {
+    id: number;
+    apellido: string;
+    nombre: string;
 }
 
 interface CuotaCadete {
@@ -21,34 +40,27 @@ interface CuotaCadete {
     cuota_id: number;
 }
 
-interface EstadoCadete {
-    id: number;
-    nombre: string;
-}
-
-interface EstadoCuota {
-    id: number;
-    nombre: string;
-}
-
 interface Cadete {
     id: number;
     dni: string;
     apellido: string;
     nombre: string;
     email: string;
-    email_tutor: string;
-    anio: number;
     telefono: string;
+    direccion_cursado: string;
+    direccion_real: string;
+    anio: number;
     estado_id: number;
+    tutor_id: number;
     cuotas_cadete: CuotaCadete[];
 }
 
 interface Props {
     cadete: Cadete;
-    estadoCadetes: EstadoCadete[];
+    estadoCadetes: Estado[];
     cuotas: Cuota[];
-    estadoCuotas: EstadoCuota[];
+    estadoCuotas: Estado[];
+    tutores: Tutor[];
 }
 
 export default function Edit({
@@ -56,40 +68,57 @@ export default function Edit({
     estadoCadetes,
     cuotas,
     estadoCuotas,
+    tutores,
 }: Props) {
+    const idPendiente = estadoCuotas.find(
+        (estado) => estado.nombre === "Pendiente",
+    )!.id;
+
+    const setupCuota = (cuota: Cuota) => {
+        const estadoCuota = cadete.cuotas_cadete.find(
+            (registro) => registro.cuota_id === cuota.id,
+        );
+
+        if (estadoCuota) {
+            return { id: cuota.id, estado_id: estadoCuota.estado_id };
+        } else {
+            return { id: cuota.id, estado_id: idPendiente };
+        }
+    };
+
     const { data, setData, put, processing, errors } = useForm({
         dni: cadete.dni,
         apellido: cadete.apellido,
         nombre: cadete.nombre,
         email: cadete.email,
-        email_tutor: cadete.email_tutor,
         telefono: cadete.telefono,
+        direccion_cursado: cadete.direccion_cursado,
+        direccion_real: cadete.direccion_real,
         anio: cadete.anio,
         estado_id: cadete.estado_id,
-        cuotas: cadete.cuotas_cadete.map((registro) => ({
-            id: registro.cuota_id,
-            estado_id: registro.estado_id,
-        })),
+        tutor_id: cadete.tutor_id,
+        cuotas: cuotas.map((cuota) => setupCuota(cuota)),
     });
 
-    /*FIXME: Al mostrar todas las cuotas en algunas no es posible definir el estado 
-    accediendo a la relacion CuotaEstado. Actualmente esta hardcodeado para funcionar
-    */
-    const getEstadoCuota = (id: number) => {
-        return data.cuotas.find((cuota) => cuota.id === id)?.estado_id ?? "Pendiente";
+    const getEstadoCuota = (id: number): string => {
+        //Devuelve el estado de una cuota, si no lo encuentra devuelve el ultimo id de estadoCuotas, es decir, no asignada
+        const estado =
+            data.cuotas.find((cuota) => cuota.id === id)?.estado_id ??
+            idPendiente;
+
+        return String(estado);
     };
 
-    const cambiarCuota = (id: number, estado_id: number) => {
-        setData(
-            "cuotas",
-            data.cuotas.map((cuota) => {
-                if (cuota.id === id) {
-                    return { ...cuota, estado_id };
-                }
+    const cambiarCuota = (id: number, estado_id: number): void => {
+        const existe = data.cuotas.some((cuota) => cuota.id === id);
 
-                return cuota;
-            }),
-        );
+        const nuevasCuotas = existe
+            ? data.cuotas.map((cuota) =>
+                  cuota.id === id ? { ...cuota, estado_id } : cuota,
+              )
+            : [...data.cuotas, { id, estado_id }];
+
+        setData("cuotas", nuevasCuotas);
     };
 
     const submit = (e: FormEvent) => {
@@ -99,7 +128,7 @@ export default function Edit({
 
     return (
         <>
-            <Head title={`Editar ${cadete.apellido}`} />
+            <Head title="Editar Cadete" />
 
             <div className="flex-1 space-y-6 p-8 pt-6 max-w-2xl mx-auto">
                 <div className="flex items-center gap-4">
@@ -110,11 +139,10 @@ export default function Edit({
                     </Button>
                     <div>
                         <h2 className="text-3xl font-bold tracking-tight">
-                            Editar cadete
+                            Editar Cadete
                         </h2>
                         <p className="text-muted-foreground">
-                            Modificando datos de {cadete.apellido},{" "}
-                            {cadete.nombre}
+                            Editar un cadete en el sistema.
                         </p>
                     </div>
                 </div>
@@ -122,15 +150,16 @@ export default function Edit({
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <UserCheck className="h-5 w-5 text-muted-foreground" />
-                            Actualización de Datos
+                            <UserPlus className="h-5 w-5 text-muted-foreground" />
+                            Datos del cadete
                         </CardTitle>
                         <CardDescription>
-                            Actualice los campos requeridos del cadete.
+                            Complete los campos obligatorios para dar el alta.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="space-y-4">
+                            {/*DNI */}
                             <div className="space-y-1.5">
                                 <label className="text-sm font-medium">
                                     DNI
@@ -138,6 +167,7 @@ export default function Edit({
                                 <input
                                     type="text"
                                     value={data.dni}
+                                    placeholder="Ej: 38123456"
                                     onChange={(e) =>
                                         setData("dni", e.target.value)
                                     }
@@ -150,6 +180,7 @@ export default function Edit({
                                 )}
                             </div>
 
+                            {/*Apellido y nombre*/}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                     <label className="text-sm font-medium">
@@ -158,6 +189,7 @@ export default function Edit({
                                     <input
                                         type="text"
                                         value={data.apellido}
+                                        placeholder="Ej: Gomez"
                                         onChange={(e) =>
                                             setData("apellido", e.target.value)
                                         }
@@ -177,6 +209,7 @@ export default function Edit({
                                     <input
                                         type="text"
                                         value={data.nombre}
+                                        placeholder="Ej: Juan Manuel"
                                         onChange={(e) =>
                                             setData("nombre", e.target.value)
                                         }
@@ -190,130 +223,220 @@ export default function Edit({
                                 </div>
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium">
-                                    Correo Electrónico
-                                </label>
-                                <input
-                                    type="email"
-                                    value={data.email}
-                                    onChange={(e) =>
-                                        setData("email", e.target.value)
-                                    }
-                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                />
-                                {errors.email && (
-                                    <p className="text-xs text-red-400">
-                                        {errors.email}
-                                    </p>
-                                )}
+                            {/*Correo y telefono*/}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Correo Electrónico
+                                    </label>
+                                    <input
+                                        type="email"
+                                        value={data.email}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData("email", e.target.value)
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.email}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Numero de telefono
+                                    </label>
+                                    <input
+                                        type="tel"
+                                        value={data.telefono}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData("telefono", e.target.value)
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.telefono}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium">
-                                    Correo Electrónico tutor
-                                </label>
-                                <input
-                                    type="email"
-                                    value={data.email_tutor}
-                                    onChange={(e) =>
-                                        setData("email_tutor", e.target.value)
-                                    }
-                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                />
-                                {errors.email_tutor && (
-                                    <p className="text-xs text-red-400">
-                                        {errors.email_tutor}
-                                    </p>
-                                )}
+                            {/*Direcciones*/}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {/*Direcion durante el cursado */}
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Direccion
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={data.direccion_real}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData(
+                                                "direccion_real",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.direccion_real}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/*Direccion durante el cursado*/}
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium">
+                                        Direccion durante el cursado
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={data.direccion_cursado}
+                                        placeholder="nombre@universidad.edu.ar"
+                                        onChange={(e) =>
+                                            setData(
+                                                "direccion_cursado",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-xs text-red-400">
+                                            {errors.direccion_cursado}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium">
-                                    Telefono
-                                </label>
-                                <input
-                                    type="tel"
-                                    value={data.telefono}
-                                    onChange={(e) =>
-                                        setData("telefono", e.target.value)
-                                    }
-                                    className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                />
-                                {errors.telefono && (
-                                    <p className="text-xs text-red-400">
-                                        {errors.telefono}
-                                    </p>
-                                )}
+                            {/*Selects */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {/*Estado del cadete*/}
+                                <div className="space-y-2">
+                                    <Label>Estado del cadete</Label>
+
+                                    <Select
+                                        value={String(data.estado_id)}
+                                        onValueChange={(estado_id) =>
+                                            setData(
+                                                "estado_id",
+                                                Number(estado_id),
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger className="h-10">
+                                            <SelectValue placeholder="Seleccionar estado" />
+                                        </SelectTrigger>
+
+                                        <SelectContent>
+                                            {estadoCadetes.map((estado) => (
+                                                <SelectItem
+                                                    value={String(estado.id)}
+                                                    key={estado.id}
+                                                >
+                                                    {estado.nombre}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {/*Año*/}
+                                <div className="space-y-2">
+                                    <Label>Año del cadete</Label>
+
+                                    <Select
+                                        value={String(data.anio)}
+                                        onValueChange={(anio) =>
+                                            setData("anio", Number(anio))
+                                        }
+                                    >
+                                        <SelectTrigger className="h-10">
+                                            <SelectValue placeholder="Seleccionar año" />
+                                        </SelectTrigger>
+
+                                        <SelectContent>
+                                            <SelectItem value="1">1</SelectItem>
+                                            <SelectItem value="2">2</SelectItem>
+                                            <SelectItem value="3">3</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {/*Tutor*/}
+                                <div className="space-y-2">
+                                    <Label>Tutor del cadete</Label>
+
+                                    <Select
+                                        value={String(data.tutor_id)}
+                                        onValueChange={(tutor_id) =>
+                                            setData(
+                                                "tutor_id",
+                                                Number(tutor_id),
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger className="h-10">
+                                            <SelectValue placeholder="Seleccionar tutor" />
+                                        </SelectTrigger>
+
+                                        <SelectContent>
+                                            {tutores.map((tutor) => (
+                                                <SelectItem
+                                                    key={tutor.id}
+                                                    value={String(tutor.id)}
+                                                >
+                                                    {tutor.apellido}{" "}
+                                                    {tutor.nombre}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
 
-                            <div>
-                                <label>Año</label>
-                                <select
-                                    value={data.anio}
-                                    onChange={(e) =>
-                                        setData("anio", Number(e.target.value))
-                                    }
-                                >
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                </select>
-                                {errors.anio && <div>{errors.anio}</div>}
-                            </div>
-
-                            <div>
-                                <label>Estado</label>
-
-                                <select
-                                    value={data.estado_id}
-                                    onChange={(e) =>
-                                        setData(
-                                            "estado_id",
-                                            Number(e.target.value),
-                                        )
-                                    }
-                                >
-                                    {estadoCadetes.map((estadoCadete) => (
-                                        <option
-                                            value={estadoCadete.id}
-                                            key={estadoCadete.id}
-                                        >
-                                            {estadoCadete.nombre}
-                                        </option>
-                                    ))}
-                                </select>
-                                {errors.estado_id && (
-                                    <div>{errors.estado_id}</div>
-                                )}
-                            </div>
-
-                            <div>
-                                <h2>Cuotas</h2>
+                            {/*Cuotas */}
+                            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                                 {cuotas.map((cuota) => (
-                                    <div key={cuota.id}>
-                                        <label>{cuota.periodo}</label>
-                                        <select
+                                    <span key={cuota.id}>
+                                        <Label>{cuota.periodo}</Label>
+
+                                        <Select
                                             value={getEstadoCuota(cuota.id)}
-                                            onChange={(e) =>
+                                            onValueChange={(estado_id) =>
                                                 cambiarCuota(
                                                     cuota.id,
-                                                    Number(e.target.value),
+                                                    Number(estado_id),
                                                 )
                                             }
                                         >
-                                            {estadoCuotas.map((estadoCuota) => (
-                                                <option
-                                                    value={estadoCuota.id}
-                                                    key={estadoCuota.id}
-                                                >
-                                                    {estadoCuota.nombre}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
+                                            <SelectTrigger className="h-10">
+                                                <SelectValue placeholder="Seleccionar estado" />
+                                            </SelectTrigger>
+
+                                            <SelectContent>
+                                                {estadoCuotas.map((estado) => (
+                                                    <SelectItem
+                                                        key={estado.id}
+                                                        value={String(
+                                                            estado.id,
+                                                        )}
+                                                    >
+                                                        {estado.nombre}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </span>
                                 ))}
-                                {errors.cuotas && <div>{errors.cuotas}</div>}
                             </div>
 
                             <div className="flex justify-end gap-3 pt-4 border-t border-border">
@@ -322,8 +445,8 @@ export default function Edit({
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing
-                                        ? "Actualizando..."
-                                        : "Actualizar cadete"}
+                                        ? "Guardando..."
+                                        : "Guardar Cadete"}
                                 </Button>
                             </div>
                         </form>

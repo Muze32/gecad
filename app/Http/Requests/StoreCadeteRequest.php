@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCadeteRequest extends FormRequest
@@ -25,6 +24,9 @@ class StoreCadeteRequest extends FormRequest
             'anio' => ['required', 'integer', 'min:1', 'max:3'],
             'estado_id' => ['required', 'integer', 'exists:estado_cadetes,id'],
             'tutor_id' => ['required', 'integer', 'exists:tutores,id'],
+            'cuotas' => 'array',
+            'cuotas.*.id' => 'required|integer|exists:cuotas,id',
+            'cuotas.*.estado_id' => 'required|integer|exists:estado_cuotas,id',
         ];
     }
 }

@@ -2,28 +2,20 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Override;
 
 class UpdateCadeteRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-        $cadeteId = $this->route('cadete')?->id ?? $this->route('carrera');
+        $cadeteId = $this->route('cadete')?->id ?? $this->route('cadete');
 
         return [
             'dni' => [
@@ -32,8 +24,8 @@ class UpdateCadeteRequest extends FormRequest
                 'max:10',
                 Rule::unique('cadetes', 'dni')->ignore($cadeteId)
             ],
-            'apellido' => 'required|string|max:100',
-            'nombre' => 'required|string|max:100',
+            'apellido' => ['required', 'string', 'max:100'],
+            'nombre' => ['required', 'string', 'max:100'],
             'email' => [
                 'required',
                 'string',
@@ -41,15 +33,17 @@ class UpdateCadeteRequest extends FormRequest
                 'max:100',
                 Rule::unique('cadetes', 'email')->ignore($cadeteId)
             ],
-            'email_tutor' => 'required|string|email|max:100',
             'telefono' => [
                 'required',
                 'string',
                 'max:20',
                 Rule::unique('cadetes', 'telefono')->ignore($cadeteId)
             ],
-            'anio' => 'required|integer|min:1|max:3',
-            'estado_id' => 'required|integer|exists:estado_cadetes,id',
+            'direccion_real' => ['required', 'string', 'max:255'],
+            'direccion_cursado' => ['required', 'string', 'max:255'],
+            'anio' => ['required', 'integer', 'min:1', 'max:3'],
+            'estado_id' => ['required', 'integer', 'exists:estado_cadetes,id'],
+            'tutor_id' => ['required', 'integer', 'exists:tutores,id'],
             'cuotas' => 'array',
             'cuotas.*.id' => 'required|integer|exists:cuotas,id',
             'cuotas.*.estado_id' => 'required|integer|exists:estado_cuotas,id',

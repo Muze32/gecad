@@ -18,6 +18,16 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 
+interface Cuota {
+    id: number;
+    periodo: string;
+}
+
+interface Estado {
+    id: number;
+    nombre: string;
+}
+
 interface Tutor {
     id: number;
     apellido: string;
@@ -31,10 +41,21 @@ interface EstadoCadete {
 
 interface Props {
     estadoCadetes: EstadoCadete[];
+    estadoCuotas: Estado[];
+    cuotas: Cuota[];
     tutores: Tutor[];
 }
 
-export default function Create({ estadoCadetes, tutores }: Props) {
+export default function Create({
+    estadoCadetes,
+    estadoCuotas,
+    cuotas,
+    tutores,
+}: Props) {
+    const idPendiente = estadoCuotas.find(
+        (estado) => estado.nombre === "Pendiente",
+    )!.id;
+
     const { data, setData, post, processing, errors } = useForm({
         dni: "",
         apellido: "",
@@ -46,7 +67,25 @@ export default function Create({ estadoCadetes, tutores }: Props) {
         anio: 1,
         estado_id: estadoCadetes[0].id,
         tutor_id: tutores[0].id,
+        cuotas: cuotas.map((cuota) => ({
+            id: cuota.id,
+            estado_id: idPendiente,
+        })),
     });
+
+    const getEstadoCuota = (id: number): string => {
+        const estado = data.cuotas.find((cuota) => cuota.id === id)!.estado_id;
+
+        return String(estado);
+    };
+
+    const cambiarCuota = (id: number, estado_id: number): void => {
+        const nuevasCuotas = data.cuotas.map((cuota) =>
+            cuota.id === id ? { ...cuota, estado_id } : cuota,
+        );
+
+        setData("cuotas", nuevasCuotas);
+    };
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -312,7 +351,7 @@ export default function Create({ estadoCadetes, tutores }: Props) {
                                         }
                                     >
                                         <SelectTrigger className="h-10">
-                                            <SelectValue placeholder="Seleccionar tutor"/>
+                                            <SelectValue placeholder="Seleccionar tutor" />
                                         </SelectTrigger>
 
                                         <SelectContent>
@@ -328,6 +367,42 @@ export default function Create({ estadoCadetes, tutores }: Props) {
                                         </SelectContent>
                                     </Select>
                                 </div>
+                            </div>
+
+                            {/*Cuotas */}
+                            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+                                {cuotas.map((cuota) => (
+                                    <span key={cuota.id}>
+                                        <Label>{cuota.periodo}</Label>
+
+                                        <Select
+                                            value={getEstadoCuota(cuota.id)}
+                                            onValueChange={(estado_id) =>
+                                                cambiarCuota(
+                                                    cuota.id,
+                                                    Number(estado_id),
+                                                )
+                                            }
+                                        >
+                                            <SelectTrigger className="h-10">
+                                                <SelectValue placeholder="Seleccionar estado" />
+                                            </SelectTrigger>
+
+                                            <SelectContent>
+                                                {estadoCuotas.map((estado) => (
+                                                    <SelectItem
+                                                        key={estado.id}
+                                                        value={String(
+                                                            estado.id,
+                                                        )}
+                                                    >
+                                                        {estado.nombre}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </span>
+                                ))}
                             </div>
 
                             <div className="flex justify-end gap-3 pt-4 border-t border-border">

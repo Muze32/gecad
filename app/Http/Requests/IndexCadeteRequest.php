@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
-class CreateCadeteRequest extends FormRequest
+class IndexCadeteRequest extends FormRequest
 {
     public function authorize(): bool
     {

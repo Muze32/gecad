@@ -14,14 +14,14 @@ use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\CadetesExport;
-use App\Http\Requests\CreateCadeteRequest;
+use App\Http\Requests\IndexCadeteRequest;
 use App\Models\Tutor;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CadeteController extends Controller
 {
     #[Middleware('permission:listar cadetes')]
-    public function index(CreateCadeteRequest $request)
+    public function index(IndexCadeteRequest $request)
     {
         //Obtiene los campos para filtrar los cadetes por nombre y por cuotas
         $validated = $request->validated();
@@ -60,19 +60,50 @@ class CadeteController extends Controller
 
         return Inertia::render('Cadetes/Create', [
             'estadoCadetes' => EstadoCadete::all(),
+            'estadoCuotas' => EstadoCuota::all(),
+            'cuotas' => Cuota::all(),
             'tutores' => $tutores,
         ]);
     }
 
-    #[Middleware('permission:crear cadetes')]
+    private function updateCuotasCadete(Cadete $cadete, array $cuotasValidadas): void
+    {
+        $cuotas = collect($cuotasValidadas ?? [])
+            ->mapWithKeys(fn($cuota) => [
+                $cuota['id'] => ['estado_id' => $cuota['estado_id']],
+            ])
+            ->all();
 
+        $cadete->cuotas()->sync($cuotas);
+    }
+
+    private function createCadete(array $validated): Cadete
+    {
+        return Cadete::create([
+            'dni' => $validated['dni'],
+            'apellido' => $validated['apellido'],
+            'nombre' => $validated['nombre'],
+            'email' => $validated['email'],
+            'telefono' => $validated['telefono'],
+            'direccion_cursado' => $validated['direccion_cursado'],
+            'direccion_real' => $validated['direccion_real'],
+            'anio' => $validated['anio'],
+            'estado_id' => $validated['estado_id'],
+            'tutor_id' => $validated['tutor_id'],
+        ]);
+    }
+
+    #[Middleware('permission:crear cadetes')]
     public function store(StoreCadeteRequest $request): RedirectResponse
     {
         //Valida la informacion
         $validated = $request->validated();
 
-        //Crea el cadete
-        Cadete::create($validated);
+        //Crea el cadete con la informacion validada
+        $nuevoCadete = $this->createCadete($validated);
+
+        //Actualiza las cuotas del cadete
+        $this->updateCuotasCadete($nuevoCadete, $validated['cuotas']);
 
         return redirect()
             ->route('cadetes.index')
@@ -80,7 +111,6 @@ class CadeteController extends Controller
     }
 
     #[Middleware('permission:ver cadetes')]
-
     public function show(Cadete $cadete)
     {
         $cadete->load('estado', 'cuotasCadete.estado', 'cuotasCadete.cuota');
@@ -94,40 +124,43 @@ class CadeteController extends Controller
     public function edit(Cadete $cadete)
     {
         $cadete->load('cuotasCadete');
+        $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
 
         return Inertia::render('Cadetes/Edit', [
             'cadete' => $cadete,
             'estadoCadetes' => EstadoCadete::all(),
             'cuotas' => Cuota::all(),
             'estadoCuotas' => EstadoCuota::all(),
+            'tutores' => $tutores,
         ]);
     }
 
-    #[Middleware('permission:editar cadetes')]
-
-    public function update(UpdateCadeteRequest $request, Cadete $cadete): RedirectResponse
+    private function updateCadete(Cadete $cadete, array $validated)
     {
-        $validated = $request->validated();
-
         $cadete->update([
             'dni' => $validated['dni'],
             'apellido' => $validated['apellido'],
             'nombre' => $validated['nombre'],
             'email' => $validated['email'],
-            'email_tutor' => $validated['email_tutor'],
             'telefono' => $validated['telefono'],
+            'direccion_cursado' => $validated['direccion_cursado'],
+            'direccion_real' => $validated['direccion_real'],
             'anio' => $validated['anio'],
             'estado_id' => $validated['estado_id'],
+            'tutor_id' => $validated['tutor_id'],
         ]);
+    }
 
-        //Convierte cuotas en un array medieante el cual sync pueda trabajar
-        $cuotas = collect($validated['cuotas'] ?? [])
-            ->mapWithKeys(fn($cuota) => [
-                $cuota['id'] => ['estado_id' => $cuota['estado_id']],
-            ])
-            ->all();
+    #[Middleware('permission:editar cadetes')]
+    public function update(UpdateCadeteRequest $request, Cadete $cadete): RedirectResponse
+    {
+        $validated = $request->validated();
 
-        $cadete->cuotas()->sync($cuotas);
+        //Actualiza el cadete con los datos validados
+        $this->updateCadete($cadete, $validated);
+
+        //Actualiza las cuotas del cadete
+        $this->updateCuotasCadete($cadete, $validated['cuotas']);
 
         return redirect()
             ->route('cadetes.index')

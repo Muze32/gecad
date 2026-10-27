@@ -42,6 +42,7 @@ import {
     AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import FlashMessage from "@/components/FlashMessage";
+import CadeteHead from "@/components/CadeteHead";
 
 interface Cuota {
     id: number;
@@ -84,6 +85,7 @@ interface CadetesPaginados {
 interface Filtros {
     buscar: string;
     cuotaId: string;
+    anio: string;
     orden: string;
     direccion: string;
     porPagina: string;
@@ -100,7 +102,8 @@ interface Props {
 
 export default function Index({ cadetes, cuotas, filtros }: Props) {
     const [buscar, setBuscar] = useState(filtros.buscar ?? "");
-    const [cuotaId, setCuotaId] = useState(filtros.cuotaId ?? "");
+    const [cuotaId, setCuotaId] = useState(filtros.cuotaId || "all");
+    const [anio, setAnio] = useState(filtros.anio || "all");
     const [orden, setOrden] = useState(filtros.orden ?? "nombre");
     const [direccion, setDireccion] = useState(filtros.direccion ?? "asc");
     const [porPagina, setPorPagina] = useState(filtros.porPagina ?? 5);
@@ -133,7 +136,8 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
 
         router.get("/cadetes", {
             buscar,
-            cuotaId,
+            cuotaId: cuotaId === "all" ? "" : cuotaId,
+            anio: anio === "all" ? "" : anio,
             orden,
             direccion,
             porPagina: porPagina,
@@ -152,7 +156,8 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
 
         router.get("/cadetes", {
             buscar,
-            cuotaId,
+            cuotaId: cuotaId === "all" ? "" : cuotaId,
+            anio: anio === "all" ? "" : anio,
             orden: campo,
             direccion: nuevaDireccion,
             porPagina: porPagina,
@@ -226,16 +231,11 @@ gap-4 mb-6"
                     </div>
 
                     {/* Filtro: Selector de cuota */}
-                    <div className="w-full md:w-64">
+                    <div className="w-full md:w-40">
                         <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
                             Filtrar por cuota
                         </label>
-                        <Select
-                            value={cuotaId}
-                            onValueChange={(value) =>
-                                setCuotaId(value === "all" ? "" : value)
-                            }
-                        >
+                        <Select value={cuotaId} onValueChange={setCuotaId}>
                             <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
                                 <SelectValue placeholder="Todas las cuotas" />
                             </SelectTrigger>
@@ -251,6 +251,26 @@ gap-4 mb-6"
                                         {cuota.periodo}
                                     </SelectItem>
                                 ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* Filtro: Selector de cadetes por año */}
+                    <div className="w-full md:w-40">
+                        <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                            Filtrar por año
+                        </label>
+                        <Select value={anio} onValueChange={setAnio}>
+                            <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
+                                <SelectValue placeholder="Todos los años" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Todos los años
+                                </SelectItem>
+                                <SelectItem value="1">1</SelectItem>
+                                <SelectItem value="2">2 </SelectItem>
+                                <SelectItem value="3">3 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -298,81 +318,49 @@ gap-4 mb-6"
                     <Table>
                         <TableHeader className="bg-gray-50">
                             <TableRow>
-                                <TableHead
-                                    onClick={() => ordenarPor("dni")}
-                                    className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                                >
-                                    <div className="flex items-center gap-1.5">
-                                        <span>DNI</span>
-                                        {/* Evaluamos qué icono mostrar según el estado actual */}
-                                        {orden !== "dni" ? (
-                                            // Si no se está ordenando por este campo, mostramos el icono neutral
-                                            <ArrowUpDown className="w-3.5 h-3.5 text-gray-400" />
-                                        ) : direccion === "asc" ? (
-                                            // Si está en ascendente, flecha arriba en un color más oscuro/activo
-                                            <ArrowUp className="w-3.5 h-3.5 text-gray-700 font-bold" />
-                                        ) : (
-                                            // Si está en descendente, flecha abajo activa
-                                            <ArrowDown className="w-3.5 h-3.5 text-gray-700 font-bold" />
-                                        )}
-                                    </div>
-                                </TableHead>
+                                <CadeteHead
+                                    campo="dni"
+                                    orden={orden}
+                                    direccion={direccion}
+                                    ordenarPor={ordenarPor}
+                                    texto="DNI"
+                                ></CadeteHead>
 
-                                <TableHead
-                                    onClick={() => ordenarPor("nombre")}
-                                    className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                                >
-                                    <div className="flex items-center gap-1.5">
-                                        <span>Nombre</span>
-                                        {/* Evaluamos qué icono mostrar según el estado actual */}
-                                        {orden !== "nombre" ? (
-                                            // Si no se está ordenando por este campo, mostramos el icono neutral
-                                            <ArrowUpDown className="w-3.5 h-3.5 text-gray-400" />
-                                        ) : direccion === "asc" ? (
-                                            // Si está en ascendente, flecha arriba en un color más oscuro/activo
-                                            <ArrowUp className="w-3.5 h-3.5 text-gray-700 font-bold" />
-                                        ) : (
-                                            // Si está en descendente, flecha abajo activa
-                                            <ArrowDown className="w-3.5 h-3.5 text-gray-700 font-bold" />
-                                        )}
-                                    </div>
-                                </TableHead>
+                                <CadeteHead
+                                    campo="nombre"
+                                    orden={orden}
+                                    direccion={direccion}
+                                    ordenarPor={ordenarPor}
+                                    texto="apellido y nombre"
+                                ></CadeteHead>
 
-                                <TableHead
-                                    className="px-6 py-3.5 text-xs font-semibold text-gray-500
-uppercase tracking-wider cursor-pointer select-none"
-                                >
+                                <TableHead className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none">
                                     <div className="flex items-center gap-1.5">
                                         <span>Cuotas</span>
                                     </div>
                                 </TableHead>
 
-                                <TableHead
-                                    onClick={() => ordenarPor("estado_id")}
-                                    className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                                >
-                                    <div className="flex items-center gap-1.5">
-                                        <span>Estado</span>
-                                        {/* Evaluamos qué icono mostrar según el estado actual */}
-                                        {orden !== "estado" ? (
-                                            // Si no se está ordenando por este campo, mostramos el icono neutral
-                                            <ArrowUpDown className="w-3.5 h-3.5 text-gray-400" />
-                                        ) : direccion === "asc" ? (
-                                            // Si está en ascendente, flecha arriba en un color más oscuro/activo
-                                            <ArrowUp className="w-3.5 h-3.5 text-gray-700 font-bold" />
-                                        ) : (
-                                            // Si está en descendente, flecha abajo activa
-                                            <ArrowDown className="w-3.5 h-3.5 text-gray-700 font-bold" />
-                                        )}
-                                    </div>
-                                </TableHead>
+                                <CadeteHead
+                                    campo="anio"
+                                    orden={orden}
+                                    direccion={direccion}
+                                    ordenarPor={ordenarPor}
+                                    texto="Año"
+                                ></CadeteHead>
+
+                                <CadeteHead
+                                    campo="estado_id"
+                                    orden={orden}
+                                    direccion={direccion}
+                                    ordenarPor={ordenarPor}
+                                    texto="estado"
+                                ></CadeteHead>
 
                                 <TableHead className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none">
                                     <div className="flex justify-center items-center gap-1.5">
                                         <span>Acciones</span>
                                     </div>
                                 </TableHead>
-                                {/* ... demás cabeceras ... */}
                             </TableRow>
                         </TableHeader>
 
@@ -393,14 +381,14 @@ uppercase tracking-wider cursor-pointer select-none"
                                         key={cadete.id}
                                         className="transition-colors"
                                     >
-                                        {/* Código */}
+                                        {/* DNI */}
                                         <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
                                             {cadete.dni}
                                         </TableCell>
 
                                         {/* Nombre */}
                                         <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
-                                            {cadete.nombre}
+                                            {cadete.apellido}, {cadete.nombre}
                                         </TableCell>
 
                                         {/* cuotas */}
@@ -408,6 +396,11 @@ uppercase tracking-wider cursor-pointer select-none"
                                             {cadete.cuotas
                                                 .map((cuota) => cuota.periodo)
                                                 .join(",")}
+                                        </TableCell>
+
+                                        {/* DNI */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
+                                            {cadete.anio}
                                         </TableCell>
 
                                         {/* Estado */}

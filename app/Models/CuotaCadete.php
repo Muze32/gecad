@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\EstadoCadete;
 use Illuminate\Database\Eloquent\Model;
 
 class CuotaCadete extends Model

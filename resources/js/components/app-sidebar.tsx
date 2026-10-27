@@ -38,7 +38,7 @@ const mainNavItems: NavItem[] = [
         permission: "listar usuarios",
     },
     {
-        title: "cadetes",
+        title: "Cadetes",
         href: "/cadetes",
         icon: GraduationCap,
         permission: "listar cadetes",

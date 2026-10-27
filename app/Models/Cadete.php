@@ -40,4 +40,9 @@ class Cadete extends Model
     {
         return $this->belongsTo(EstadoCadete::class);
     }
+
+    public function tutor()
+    {
+        return $this->belongsTo(Tutor::class);
+    }
 }

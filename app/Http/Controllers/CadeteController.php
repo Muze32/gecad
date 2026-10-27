@@ -30,7 +30,10 @@ class CadeteController extends Controller
             ->when($validated['buscar'] !== '', function ($query) use ($validated) {
                 $query->where('nombre', 'like', "%{$validated['buscar']}%");
             })
-            ->when($validated['cuotaId'] ?? null, function ($query) use ($validated) {
+            ->when($request->filled('anio'), function ($query) use ($validated) {
+                $query->where('anio', $validated['anio']);
+            })
+            ->when($request->filled('cuotaId'), function ($query) use ($validated) {
                 $query->whereHas('cuotas', function ($q) use ($validated) {
                     $q->where('cuotas.id', $validated['cuotaId']);
                 });
@@ -39,13 +42,13 @@ class CadeteController extends Controller
             ->paginate($validated['porPagina'])
             ->withQueryString();
 
-
         return Inertia::render('Cadetes/Index', [
             'cadetes' => $cadetes,
             'cuotas' => Cuota::all(),
             'filtros' => [
                 'buscar' => $validated['buscar'],
-                'cuotaId' => $validated['cuotaId'] ?? null,
+                'cuotaId' => $validated['cuotaId'],
+                'anio' => $validated['anio'],
                 'orden' => $validated['orden'],
                 'direccion' => $validated['direccion'],
                 'porPagina' => $validated['porPagina'],
@@ -113,7 +116,7 @@ class CadeteController extends Controller
     #[Middleware('permission:ver cadetes')]
     public function show(Cadete $cadete)
     {
-        $cadete->load('estado', 'cuotasCadete.estado', 'cuotasCadete.cuota');
+        $cadete->load('estado', 'tutor', 'cuotasCadete.estado', 'cuotasCadete.cuota');
 
         return Inertia::render('Cadetes/Show', [
             'cadete' => $cadete,

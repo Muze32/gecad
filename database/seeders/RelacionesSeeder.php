@@ -11,7 +11,7 @@ class RelacionesSeeder extends Seeder
 {
     public function run(): void
     {
-        $cuotasPorAnio = Cuota::all()->groupBy('anio');
+        $cuotasPorAnio = Cuota::all()->groupBy('anio_cursado');
         $estados = EstadoCuota::pluck('id');
 
         //Asigna a cada cadete todas las cuotas de su respectivo año

@@ -44,7 +44,7 @@ class CadeteController extends Controller
 
         return Inertia::render('Cadetes/Index', [
             'cadetes' => $cadetes,
-            'cuotas' => Cuota::all(),
+            'cuotas' =>  Cuota::orderBy('anio')->orderBy('fecha_vencimiento')->get(),
             'filtros' => [
                 'buscar' => $validated['buscar'],
                 'cuotaId' => $validated['cuotaId'],

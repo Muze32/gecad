@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 
 interface Cuota {
     id: number;
-    anio: number;
+    anio_cursado: number;
     fecha_vencimiento: string;
 }
 
@@ -88,15 +88,18 @@ export default function Create({
         setData("cuotas", nuevasCuotas);
     };
 
+    const capitalizeFirstLetter = (val: string): string => {
+        return val.charAt(0).toUpperCase() + val.slice(1);
+    };
+
     const formatearFecha = (fechaString: string): string => {
         const fecha = new Date(fechaString);
 
-        return new Intl.DateTimeFormat("es-AR", {
+        const monthString = new Intl.DateTimeFormat("es-AR", {
             month: "long",
-            day: "numeric",
-            year: "numeric",
-            timeZone: "UTC",
         }).format(fecha);
+
+        return capitalizeFirstLetter(monthString);
     };
 
     const submit = (e: FormEvent) => {
@@ -385,7 +388,7 @@ export default function Create({
                             <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                                 {cuotas.map((cuota) => (
                                     <span key={cuota.id}>
-                                        <Label>{formatearFecha(cuota.fecha_vencimiento)} - {cuota.anio}°er año</Label>
+                                        <Label>{formatearFecha(cuota.fecha_vencimiento)} - {cuota.anio_cursado}°er año</Label>
 
                                         <Select
                                             value={getEstadoCuota(cuota.id)}

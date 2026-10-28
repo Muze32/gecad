@@ -13,9 +13,9 @@ class Cuota extends Model
 
     protected $fillable = [
         'monto',
-        'periodo',
+        'mes',
         'anio',
-        'fecha_pendiente',
+        'anio_cursado',
         'fecha_vencimiento',
     ];
 

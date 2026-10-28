@@ -45,7 +45,7 @@ import CadeteHead from "@/components/CadeteHead";
 
 interface Cuota {
     id: number;
-    anio: number;
+    anio_cursado: number;
     fecha_vencimiento: string;
 }
 
@@ -178,15 +178,18 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
         window.location.href = `/cadetes/export?${params}`;
     };
 
+    const capitalizeFirstLetter = (val: string): string => {
+        return val.charAt(0).toUpperCase() + val.slice(1);
+    };
+
     const formatearFecha = (fechaString: string): string => {
         const fecha = new Date(fechaString);
 
-        return new Intl.DateTimeFormat("es-AR", {
+        const monthString = new Intl.DateTimeFormat("es-AR", {
             month: "long",
-            day: "numeric",
-            year: "numeric",
-            timeZone: "UTC",
         }).format(fecha);
+
+        return capitalizeFirstLetter(monthString);
     };
 
     return (
@@ -242,7 +245,6 @@ gap-4 mb-6"
                     </div>
 
                     {/* Filtro: Selector de cuota */}
-                    {/*TODO: Cambiar el formato de las fechas a probablemente: Marzo - 1er año */}
                     <div className="w-full md:w-40">
                         <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
                             Filtrar por cuota
@@ -260,7 +262,10 @@ gap-4 mb-6"
                                         key={cuota.id}
                                         value={String(cuota.id)}
                                     >
-                                        {cuota.fecha_vencimiento} - {cuota.anio}
+                                        {formatearFecha(
+                                            cuota.fecha_vencimiento,
+                                        )}{" "}
+                                        - {cuota.anio_cursado}
                                         °er año
                                     </SelectItem>
                                 ))}

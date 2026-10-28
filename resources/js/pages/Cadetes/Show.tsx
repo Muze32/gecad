@@ -11,7 +11,7 @@ import { ArrowLeft, User } from "lucide-react";
 
 interface Cuota {
     id: number;
-    anio:number;
+    anio_cursado:number;
     fecha_vencimiento: string;
 }
 
@@ -50,15 +50,18 @@ interface Props {
 }
 
 export default function Show({ cadete }: Props) {
+    const capitalizeFirstLetter = (val: string): string => {
+        return val.charAt(0).toUpperCase() + val.slice(1);
+    };
+
     const formatearFecha = (fechaString: string): string => {
         const fecha = new Date(fechaString);
 
-        return new Intl.DateTimeFormat("es-AR", {
+        const monthString = new Intl.DateTimeFormat("es-AR", {
             month: "long",
-            day: "numeric",
-            year: "numeric",
-            timeZone: "UTC",
         }).format(fecha);
+
+        return capitalizeFirstLetter(monthString);
     };
 
     return (
@@ -174,7 +177,7 @@ export default function Show({ cadete }: Props) {
                             <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                                 {cadete.cuotas_cadete.map((registro) => (
                                     <span key={registro.id}>
-                                        <h2>{formatearFecha(registro.cuota.fecha_vencimiento)} - {registro.cuota.anio}°er año</h2>
+                                        <h2>{formatearFecha(registro.cuota.fecha_vencimiento)} - {registro.cuota.anio_cursado}°er año</h2>
                                         <p>{registro.estado.nombre}</p>
                                     </span>
                                 ))}

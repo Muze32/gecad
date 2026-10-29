@@ -43,12 +43,6 @@ import {
 import FlashMessage from "@/components/FlashMessage";
 import CadeteHead from "@/components/CadeteHead";
 
-interface Cuota {
-    id: number;
-    anio_cursado: number;
-    fecha_vencimiento: string;
-}
-
 interface Estado {
     nombre: string;
 }
@@ -60,7 +54,6 @@ interface Cadete {
     dni: string;
     anio: number;
     estado: Estado;
-    cuotas: Cuota[];
 }
 
 interface LinkPaginacion {
@@ -83,7 +76,9 @@ interface CadetesPaginados {
 }
 
 interface Filtros {
-    buscar: string;
+    dni: string;
+    apellido: string;
+    nombre: string;
     cuotaId: string;
     anio: string;
     orden: string;
@@ -93,16 +88,16 @@ interface Filtros {
 
 interface Props {
     cadetes: CadetesPaginados;
-    cuotas: Cuota[];
     filtros: Filtros;
     flash?: {
         success?: string;
     };
 }
 
-export default function Index({ cadetes, cuotas, filtros }: Props) {
-    const [buscar, setBuscar] = useState(filtros.buscar ?? "");
-    const [cuotaId, setCuotaId] = useState(filtros.cuotaId || "all");
+export default function Index({ cadetes, filtros }: Props) {
+    const [dni, setDni] = useState(filtros.dni ?? "");
+    const [apellido, setApellido] = useState(filtros.apellido ?? "");
+    const [nombre, setNombre] = useState(filtros.nombre ?? "");
     const [anio, setAnio] = useState(filtros.anio || "all");
     const [orden, setOrden] = useState(filtros.orden ?? "nombre");
     const [direccion, setDireccion] = useState(filtros.direccion ?? "asc");
@@ -135,8 +130,9 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
         e.preventDefault();
 
         router.get("/cadetes", {
-            buscar,
-            cuotaId: cuotaId === "all" ? "" : cuotaId,
+            dni,
+            apellido,
+            nombre,
             anio: anio === "all" ? "" : anio,
             orden,
             direccion,
@@ -155,8 +151,9 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
         setDireccion(nuevaDireccion);
 
         router.get("/cadetes", {
-            buscar,
-            cuotaId: cuotaId === "all" ? "" : cuotaId,
+            dni,
+            apellido,
+            nombre,
             anio: anio === "all" ? "" : anio,
             orden: campo,
             direccion: nuevaDireccion,
@@ -168,28 +165,16 @@ export default function Index({ cadetes, cuotas, filtros }: Props) {
         //Creamos la query string basándonosen los filtros actuales de la vista
         //Ignoramos 'porPagina porque el Excel debe bajar todas las filas filtradas, no solo 5 o 10
         const params = new URLSearchParams({
-            buscar: filtros.buscar || "",
-            cuota: filtros.cuotaId || "",
+            dni: filtros.dni || "",
+            apellido: filtros.apellido || "",
+            nombre: filtros.nombre || "",
+            anio: filtros.anio || "",
             orden: filtros.orden || "nombre",
             direccion: filtros.direccion || "asc",
         }).toString();
 
         //Redirección nativa para iniciar la descarga del binario
         window.location.href = `/cadetes/export?${params}`;
-    };
-
-    const capitalizeFirstLetter = (val: string): string => {
-        return val.charAt(0).toUpperCase() + val.slice(1);
-    };
-
-    const formatearFecha = (fechaString: string): string => {
-        const fecha = new Date(fechaString);
-
-        const monthString = new Intl.DateTimeFormat("es-AR", {
-            month: "long",
-        }).format(fecha);
-
-        return capitalizeFirstLetter(monthString);
     };
 
     return (
@@ -223,107 +208,131 @@ gap-4 mb-6"
 
             {/* SECCIÓN DE FILTROS */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
-                <form
-                    onSubmit={aplicarFiltros}
-                    className="flex flex-col md:flex-row items-end gap-4"
-                >
-                    {/* Filtro: Texto Libre */}
-                    <div className="w-full md:flex-1">
-                        <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                            Buscar por término
-                        </label>
-                        <div className="relative">
-                            <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-gray-400 pointer-events-none" />
-                            <Input
-                                type="text"
-                                value={buscar}
-                                onChange={(e) => setBuscar(e.target.value)}
-                                placeholder="Escribe el nombre o código..."
-                                className="pl-9 bg-gray-50 text-gray-900 border-gray-300 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
-                            />
+                <form onSubmit={aplicarFiltros} className="flex flex-col gap-4">
+                    {/* Filtros: Texto Libre */}
+                    <div className="flex flex-col md:flex-row items-end gap-4">
+                        {/* Filtro: Buscar por DNI */}
+                        <div className="w-full md:flex-1">
+                            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                                Buscar por DNI
+                            </label>
+                            <div className="relative">
+                                <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-gray-400 pointer-events-none" />
+                                <Input
+                                    type="text"
+                                    value={dni}
+                                    onChange={(e) => setDni(e.target.value)}
+                                    placeholder="Escribe el DNI del cadete"
+                                    className="pl-9 bg-gray-50 text-gray-900 border-gray-300 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Filtro: Apellido */}
+                        <div className="w-full md:flex-1">
+                            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                                Buscar por apellido
+                            </label>
+                            <div className="relative">
+                                <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-gray-400 pointer-events-none" />
+                                <Input
+                                    type="text"
+                                    value={apellido}
+                                    onChange={(e) =>
+                                        setApellido(e.target.value)
+                                    }
+                                    placeholder="Escribe el apellido del cadete..."
+                                    className="pl-9 bg-gray-50 text-gray-900 border-gray-300 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Filtro: Nombre */}
+                        <div className="w-full md:flex-1">
+                            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                                Buscar por nombre
+                            </label>
+                            <div className="relative">
+                                <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-gray-400 pointer-events-none" />
+                                <Input
+                                    type="text"
+                                    value={nombre}
+                                    onChange={(e) => setNombre(e.target.value)}
+                                    placeholder="Escribe el nombre del cadete..."
+                                    className="pl-9 bg-gray-50 text-gray-900 border-gray-300 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    {/* Filtro: Selector de cuota */}
-                    <div className="w-full md:w-40">
-                        <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                            Filtrar por cuota
-                        </label>
-                        <Select value={cuotaId} onValueChange={setCuotaId}>
-                            <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
-                                <SelectValue placeholder="Todas las cuotas" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">
-                                    Todas las cuotas
-                                </SelectItem>
-                                {cuotas.map((cuota) => (
-                                    <SelectItem
-                                        key={cuota.id}
-                                        value={String(cuota.id)}
-                                    >
-                                        {formatearFecha(
-                                            cuota.fecha_vencimiento,
-                                        )}{" "}
-                                        - {cuota.anio_cursado}
-                                        °er año
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                    <div className="flex flex-col md:flex-row items-end">
+                        {/*Selectores */}
+                        <div className="flex grow gap-4">
+                            {/* Filtro: Selector de cadetes por año */}
+                            <div className="w-full md:w-40">
+                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                                    Filtrar por año
+                                </label>
+                                <Select value={anio} onValueChange={setAnio}>
+                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
+                                        <SelectValue placeholder="Todos los años" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todos los años
+                                        </SelectItem>
+                                        <SelectItem value="1">1</SelectItem>
+                                        <SelectItem value="2">2 </SelectItem>
+                                        <SelectItem value="3">3 </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-                    {/* Filtro: Selector de cadetes por año */}
-                    <div className="w-full md:w-40">
-                        <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                            Filtrar por año
-                        </label>
-                        <Select value={anio} onValueChange={setAnio}>
-                            <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
-                                <SelectValue placeholder="Todos los años" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">
-                                    Todos los años
-                                </SelectItem>
-                                <SelectItem value="1">1</SelectItem>
-                                <SelectItem value="2">2 </SelectItem>
-                                <SelectItem value="3">3 </SelectItem>
-                            </SelectContent>
-                        </Select>
+                            {/* Filtro: Selector de Filas por Página */}
+                            <div className="w-full md:w-32">
+                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                                    Mostrar
+                                </label>
+                                <Select
+                                    value={String(porPagina)}
+                                    onValueChange={(value) =>
+                                        setPorPagina(value)
+                                    }
+                                >
+                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="5">
+                                            5 filas
+                                        </SelectItem>
+                                        <SelectItem value="10">
+                                            10 filas
+                                        </SelectItem>
+                                        <SelectItem value="20">
+                                            20 filas
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        <div className="flex gap-4">
+                            {/* Botón Exportar */}
+                            <div className="w-full md:w-auto flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    onClick={handleExportExcel}
+                                    className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white shadow"
+                                >
+                                    <FileSpreadsheet className="w-4 h-4 mr-2" />
+                                    Exportar a Excel
+                                </Button>
+                            </div>
+                        </div>
                     </div>
-
-                    {/* Filtro: Selector de Filas por Página */}
-                    <div className="w-full md:w-32">
-                        <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                            Mostrar
-                        </label>
-                        <Select
-                            value={String(porPagina)}
-                            onValueChange={(value) => setPorPagina(value)}
-                        >
-                            <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="5">5 filas</SelectItem>
-                                <SelectItem value="10">10 filas</SelectItem>
-                                <SelectItem value="20">20 filas</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    {/* Botón Exportar */}
-                    <div className="w-full md:w-auto flex items-center gap-2">
-                        <Button
-                            type="button"
-                            onClick={handleExportExcel}
-                            className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white shadow"
-                        >
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            Exportar a Excel
-                        </Button>
-                    </div>
+                    <button type="submit" className="text-black">
+                        Submit
+                    </button>
                 </form>
             </div>
 
@@ -351,12 +360,6 @@ gap-4 mb-6"
                                     ordenarPor={ordenarPor}
                                     texto="apellido y nombre"
                                 ></CadeteHead>
-
-                                <TableHead className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none">
-                                    <div className="flex items-center gap-1.5">
-                                        <span>Cuotas</span>
-                                    </div>
-                                </TableHead>
 
                                 <CadeteHead
                                     campo="anio"
@@ -407,16 +410,6 @@ gap-4 mb-6"
                                         {/* Nombre */}
                                         <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
                                             {cadete.apellido}, {cadete.nombre}
-                                        </TableCell>
-
-                                        {/* cuotas */}
-                                        <TableCell className="px-6 py-4 text-sm max-w-[250px] truncate text-slate-600 hover:text-slate-900">
-                                            {cadete.cuotas
-                                                .map(
-                                                    (cuota) =>
-                                                        cuota.fecha_vencimiento,
-                                                )
-                                                .join(",")}
                                         </TableCell>
 
                                         {/* DNI */}

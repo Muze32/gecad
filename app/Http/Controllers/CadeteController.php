@@ -27,16 +27,17 @@ class CadeteController extends Controller
         $validated = $request->validated();
 
         $cadetes = Cadete::with('cuotas', 'estado')
-            ->when($validated['buscar'] !== '', function ($query) use ($validated) {
-                $query->where('nombre', 'like', "%{$validated['buscar']}%");
+            ->when($validated['dni'] !== '', function ($query) use ($validated) {
+                $query->where('dni', 'like', "{$validated['dni']}%");
+            })
+            ->when($validated['apellido'] !== '', function ($query) use ($validated) {
+                $query->where('apellido', 'like', "%{$validated['apellido']}%");
+            })
+            ->when($validated['nombre'] !== '', function ($query) use ($validated) {
+                $query->where('nombre', 'like', "%{$validated['nombre']}%");
             })
             ->when($request->filled('anio'), function ($query) use ($validated) {
                 $query->where('anio', $validated['anio']);
-            })
-            ->when($request->filled('cuotaId'), function ($query) use ($validated) {
-                $query->whereHas('cuotas', function ($q) use ($validated) {
-                    $q->where('cuotas.id', $validated['cuotaId']);
-                });
             })
             ->orderBy($validated['orden'], $validated['direccion'])
             ->paginate($validated['porPagina'])
@@ -44,10 +45,10 @@ class CadeteController extends Controller
 
         return Inertia::render('Cadetes/Index', [
             'cadetes' => $cadetes,
-            'cuotas' =>  Cuota::orderBy('anio')->orderBy('fecha_vencimiento')->get(),
             'filtros' => [
-                'buscar' => $validated['buscar'],
-                'cuotaId' => $validated['cuotaId'],
+                'dni' => $validated['dni'],
+                'apellido' => $validated['apellido'],
+                'nombre' => $validated['nombre'],
                 'anio' => $validated['anio'],
                 'orden' => $validated['orden'],
                 'direccion' => $validated['direccion'],
@@ -64,7 +65,7 @@ class CadeteController extends Controller
         return Inertia::render('Cadetes/Create', [
             'estadoCadetes' => EstadoCadete::all(),
             'estadoCuotas' => EstadoCuota::all(),
-            'cuotas' => Cuota::orderBy('anio')->orderBy('fecha_vencimiento')->get(),
+            'cuotas' => Cuota::orderBy('anio_cursado')->orderBy('fecha_vencimiento')->get(),
             'tutores' => $tutores,
         ]);
     }

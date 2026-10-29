@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 
 interface Cuota {
     id: number;
-    anio_cursado:number;
+    anio_cursado: number;
     fecha_vencimiento: string;
 }
 
@@ -80,11 +80,9 @@ export default function Edit({
             (registro) => registro.cuota_id === cuota.id,
         );
 
-        if (estadoCuota) {
-            return { id: cuota.id, estado_id: estadoCuota.estado_id };
-        } else {
-            return { id: cuota.id, estado_id: idPendiente };
-        }
+        return estadoCuota
+            ? { id: cuota.id, estado_id: estadoCuota.estado_id }
+            : { id: cuota.id, estado_id: idPendiente };
     };
 
     const { data, setData, put, processing, errors } = useForm({
@@ -421,7 +419,12 @@ export default function Edit({
                             <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                                 {cuotas.map((cuota) => (
                                     <span key={cuota.id}>
-                                        <Label>{formatearFecha(cuota.fecha_vencimiento)} - {cuota.anio_cursado}°er año</Label>
+                                        <Label>
+                                            {formatearFecha(
+                                                cuota.fecha_vencimiento,
+                                            )}{" "}
+                                            - {cuota.anio_cursado}°er año
+                                        </Label>
 
                                         <Select
                                             value={getEstadoCuota(cuota.id)}

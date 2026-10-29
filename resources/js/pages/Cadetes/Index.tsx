@@ -286,32 +286,6 @@ gap-4 mb-6"
                                 </Select>
                             </div>
 
-                            {/* Filtro: Selector de Filas por Página */}
-                            <div className="w-full md:w-32">
-                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                                    Mostrar
-                                </label>
-                                <Select
-                                    value={String(porPagina)}
-                                    onValueChange={setPorPagina}
-                                >
-                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="5">
-                                            5 filas
-                                        </SelectItem>
-                                        <SelectItem value="10">
-                                            10 filas
-                                        </SelectItem>
-                                        <SelectItem value="20">
-                                            20 filas
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
                             {/* Filtro: Selector de cadetes por año de cursado */}
                             <div className="w-full md:w-40">
                                 <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
@@ -336,6 +310,32 @@ gap-4 mb-6"
                                                 {estado.nombre}
                                             </SelectItem>
                                         ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Filtro: Selector de Filas por Página */}
+                            <div className="w-full md:w-32">
+                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                                    Mostrar
+                                </label>
+                                <Select
+                                    value={String(porPagina)}
+                                    onValueChange={setPorPagina}
+                                >
+                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="5">
+                                            5 filas
+                                        </SelectItem>
+                                        <SelectItem value="10">
+                                            10 filas
+                                        </SelectItem>
+                                        <SelectItem value="20">
+                                            20 filas
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>

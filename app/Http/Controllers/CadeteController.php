@@ -204,7 +204,7 @@ class CadeteController extends Controller
     public function export(ExportCadeteRequest $request)
     {
         $validated = $request->validated();
-
+        
         return Excel::download(
             new CadetesExport($validated),
             'reporte_cadetes.xlsx'

@@ -13,12 +13,13 @@ class ExportCadeteRequest extends FormRequest
     }
 
     #[Override]
-    protected function prepareForValidation()
+    protected function prepareForValidation(): void
     {
         $camposPermitidos = ['dni', 'nombre', 'anio', 'estado_id'];
 
-        $buscar = $this->input('buscar', '');
-        $cuotaId = $this->input('cuotaId', '');
+        $dni = $this->input('dni', '');
+        $apellido = $this->input('apellido', '');
+        $nombre = $this->input('nombre', '');
         $anio = $this->input('anio', '');
         $orden = $this->input('orden', 'nombre');
         $direccion = $this->input('direccion', 'asc');
@@ -32,8 +33,9 @@ class ExportCadeteRequest extends FormRequest
         }
 
         $this->merge([
-            'buscar' => $buscar,
-            'cuotaId' => $cuotaId,
+            'dni' => $dni,
+            'apellido' => $apellido,
+            'nombre' => $nombre,
             'anio' => $anio,
             'orden' => $orden,
             'direccion' => $direccion,
@@ -43,11 +45,11 @@ class ExportCadeteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'buscar' => ['nullable', 'string', 'max:255'],
+            'dni' => ['nullable', 'string', 'max:12'],
+            'apellido' => ['nullable', 'string', 'max:255'],
+            'nombre' => ['nullable', 'string', 'max:255'],
             'anio' => ['nullable', 'integer', 'min:1', 'max:3'],
-            'cuotaId' => ['nullable', 'integer', 'exists:cuotas,id'],
             'orden' => ['nullable', 'string', 'in:dni,nombre,anio,estado_id'],
             'direccion' => ['required', 'string', 'in:asc,desc'],
         ];
-    }
-}
+    }}

@@ -9,6 +9,6 @@ class CadeteSeeder extends Seeder
 {
     public function run(): void
     {
-        Cadete::factory()->count(20)->create();
+        Cadete::factory()->count(100)->create();
     }
 }

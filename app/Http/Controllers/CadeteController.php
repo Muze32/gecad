@@ -39,17 +39,22 @@ class CadeteController extends Controller
             ->when($request->filled('anio'), function ($query) use ($validated) {
                 $query->where('anio', $validated['anio']);
             })
+            ->when($request->filled('estadoId'), function ($query) use ($validated) {
+                $query->where('estado_id', $validated['estadoId']);
+            })
             ->orderBy($validated['orden'], $validated['direccion'])
             ->paginate($validated['porPagina'])
             ->withQueryString();
 
         return Inertia::render('Cadetes/Index', [
             'cadetes' => $cadetes,
+            'estados' => EstadoCadete::all(),
             'filtros' => [
                 'dni' => $validated['dni'],
                 'apellido' => $validated['apellido'],
                 'nombre' => $validated['nombre'],
                 'anio' => $validated['anio'],
+                'estadoId' => $validated['estadoId'],
                 'orden' => $validated['orden'],
                 'direccion' => $validated['direccion'],
                 'porPagina' => $validated['porPagina'],

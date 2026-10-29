@@ -5,13 +5,10 @@ import { Button } from "@/components/ui/button";
 import {
     ChevronLeft,
     ChevronRight,
-    Eye,
     FileSpreadsheet,
     Loader2,
-    Pencil,
     Plus,
     Search,
-    Trash2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,15 +18,7 @@ import {
     SelectContent,
     SelectItem,
 } from "@/components/ui/select";
-import {
-    Table,
-    TableHeader,
-    TableRow,
-    TableHead,
-    TableBody,
-    TableCell,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+
 import {
     AlertDialog,
     AlertDialogContent,
@@ -40,8 +29,7 @@ import {
     AlertDialogCancel,
     AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import FlashMessage from "@/components/FlashMessage";
-import CadeteHead from "@/components/CadeteHead";
+import CadeteTable from "@/components/CadeteTable";
 
 interface Estado {
     nombre: string;
@@ -81,24 +69,32 @@ interface Filtros {
     nombre: string;
     cuotaId: string;
     anio: string;
+    estadoId: string;
     orden: string;
     direccion: string;
     porPagina: string;
 }
 
+interface Estado {
+    id: number;
+    nombre: string;
+}
+
 interface Props {
     cadetes: CadetesPaginados;
+    estados: Estado[];
     filtros: Filtros;
     flash?: {
         success?: string;
     };
 }
 
-export default function Index({ cadetes, filtros }: Props) {
+export default function Index({ cadetes, estados, filtros }: Props) {
     const [dni, setDni] = useState(filtros.dni ?? "");
     const [apellido, setApellido] = useState(filtros.apellido ?? "");
     const [nombre, setNombre] = useState(filtros.nombre ?? "");
     const [anio, setAnio] = useState(filtros.anio || "all");
+    const [estadoId, setEstadoId] = useState(filtros.estadoId || "all");
     const [orden, setOrden] = useState(filtros.orden ?? "nombre");
     const [direccion, setDireccion] = useState(filtros.direccion ?? "asc");
     const [porPagina, setPorPagina] = useState(filtros.porPagina ?? 5);
@@ -134,6 +130,7 @@ export default function Index({ cadetes, filtros }: Props) {
             apellido,
             nombre,
             anio: anio === "all" ? "" : anio,
+            estadoId: estadoId === "all" ? "" : estadoId,
             orden,
             direccion,
             porPagina: porPagina,
@@ -155,6 +152,7 @@ export default function Index({ cadetes, filtros }: Props) {
             apellido,
             nombre,
             anio: anio === "all" ? "" : anio,
+            estadoId: estadoId === "all" ? "" : estadoId,
             orden: campo,
             direccion: nuevaDireccion,
             porPagina: porPagina,
@@ -295,9 +293,7 @@ gap-4 mb-6"
                                 </label>
                                 <Select
                                     value={String(porPagina)}
-                                    onValueChange={(value) =>
-                                        setPorPagina(value)
-                                    }
+                                    onValueChange={setPorPagina}
                                 >
                                     <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
                                         <SelectValue />
@@ -312,6 +308,34 @@ gap-4 mb-6"
                                         <SelectItem value="20">
                                             20 filas
                                         </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Filtro: Selector de cadetes por año de cursado */}
+                            <div className="w-full md:w-40">
+                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
+                                    Filtrar por estado
+                                </label>
+                                <Select
+                                    value={String(estadoId)}
+                                    onValueChange={setEstadoId}
+                                >
+                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Cualquier estado
+                                        </SelectItem>
+                                        {estados.map((estado) => (
+                                            <SelectItem
+                                                key={estado.id}
+                                                value={String(estado.id)}
+                                            >
+                                                {estado.nombre}
+                                            </SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -338,174 +362,13 @@ gap-4 mb-6"
 
             {/* Reemplazo estructural de la tabla */}
             {/* Contenedor de la Tabla */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div className="overflow-x-auto">
-                    <FlashMessage />
-
-                    <Table>
-                        <TableHeader className="bg-gray-50">
-                            <TableRow>
-                                <CadeteHead
-                                    campo="dni"
-                                    orden={orden}
-                                    direccion={direccion}
-                                    ordenarPor={ordenarPor}
-                                    texto="DNI"
-                                ></CadeteHead>
-
-                                <CadeteHead
-                                    campo="nombre"
-                                    orden={orden}
-                                    direccion={direccion}
-                                    ordenarPor={ordenarPor}
-                                    texto="apellido y nombre"
-                                ></CadeteHead>
-
-                                <CadeteHead
-                                    campo="anio"
-                                    orden={orden}
-                                    direccion={direccion}
-                                    ordenarPor={ordenarPor}
-                                    texto="Año"
-                                ></CadeteHead>
-
-                                <CadeteHead
-                                    campo="estado_id"
-                                    orden={orden}
-                                    direccion={direccion}
-                                    ordenarPor={ordenarPor}
-                                    texto="estado"
-                                ></CadeteHead>
-
-                                <TableHead className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none">
-                                    <div className="flex justify-center items-center gap-1.5">
-                                        <span>Acciones</span>
-                                    </div>
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-
-                        <TableBody>
-                            {cadetes.data.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={5}
-                                        className="h-24 text-center text-sm text-muted-foreground"
-                                    >
-                                        No hay cadetes registrados en este
-                                        momento.
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                cadetes.data.map((cadete) => (
-                                    <TableRow
-                                        key={cadete.id}
-                                        className="transition-colors"
-                                    >
-                                        {/* DNI */}
-                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                            {cadete.dni}
-                                        </TableCell>
-
-                                        {/* Nombre */}
-                                        <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
-                                            {cadete.apellido}, {cadete.nombre}
-                                        </TableCell>
-
-                                        {/* DNI */}
-                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                            {cadete.anio}
-                                        </TableCell>
-
-                                        {/* Estado */}
-                                        <TableCell className="px-6 py-4">
-                                            {/*BUG:En badge en lugar de link iba success pero la consola tira error. Averiguar.*/}
-
-                                            <Badge
-                                                variant={
-                                                    cadete.estado.nombre
-                                                        ? "outline"
-                                                        : "destructive"
-                                                }
-                                                className={`gap-1.5 font-medium shadow-none ${cadete.estado.nombre ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50" : "bg-red-50 text-red-700 border-red-200 hover:bg-red-50"}`}
-                                            >
-                                                <span
-                                                    className={`w-1.5 h-1.5 rounded-full ${
-                                                        cadete.estado.nombre
-                                                            ? "bg-emerald-500"
-                                                            : "bg-red-500"
-                                                    }`}
-                                                />
-                                                {cadete.estado.nombre}
-                                            </Badge>
-                                        </TableCell>
-
-                                        {/* Acciones */}
-                                        <TableCell className="px-6 py-4 text-right whitespace-nowrap">
-                                            <div className="flex items-center justify-end gap-1.5">
-                                                {/* Botón Ver */}
-                                                {can("ver cadetes") && (
-                                                    <Button
-                                                        asChild
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-8 text-slate-600 hover:text-slate-900"
-                                                        title="Ver detalles de la cadete"
-                                                    >
-                                                        <Link
-                                                            href={`/cadetes/${cadete.id}`}
-                                                        >
-                                                            <Eye className="w-4 h-4 mr-1.5" />
-                                                            Ver
-                                                        </Link>
-                                                    </Button>
-                                                )}
-
-                                                {/* Botón Editar */}
-                                                {can("editar cadetes") && (
-                                                    <Button
-                                                        asChild
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-8 text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50"
-                                                        title="Editar cadete"
-                                                    >
-                                                        <Link
-                                                            href={`/cadetes/${cadete.id}/edit`}
-                                                        >
-                                                            <Pencil className="w-4 h-4 mr-1.5" />
-                                                            Editar
-                                                        </Link>
-                                                    </Button>
-                                                )}
-
-                                                {/* Botón Eliminar */}
-                                                {can("eliminar cadetes") && (
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            handleEliminar(
-                                                                cadete.id,
-                                                            )
-                                                        }
-                                                        className="h-8 cursor-pointer text-red-600 hover:text-red-900 hover:bg-red-50"
-                                                        title="Eliminar cadete"
-                                                    >
-                                                        <Trash2 className="w-4 h-4 mr-1.5" />
-                                                        Eliminar
-                                                    </Button>
-                                                )}
-                                                {/* Agregar PDF */}
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
+            <CadeteTable
+                cadetes={cadetes.data}
+                orden={filtros.orden}
+                direccion={filtros.direccion}
+                ordenarPor={ordenarPor}
+                handleEliminar={handleEliminar}
+            ></CadeteTable>
 
             {/* PIE DE PÁGINA: CONTROL DE PAGINACIÓN ESTILIZADO */}
             <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">

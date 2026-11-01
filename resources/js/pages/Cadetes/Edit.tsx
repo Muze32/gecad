@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link, useForm, router } from "@inertiajs/react";
 import { type FormEvent } from "react";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import {
@@ -17,11 +17,12 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import EditCuotasTable from "@/components/EditCuotasTable";
 
 interface Cuota {
     id: number;
-    anio_cursado: number;
-    fecha_vencimiento: string;
+    mes: number;
+    monto: number;
 }
 
 interface Estado {
@@ -37,8 +38,11 @@ interface Tutor {
 
 interface CuotaCadete {
     id: number;
-    estado_id: number;
     cuota_id: number;
+    cuota: Cuota;
+    estado_id: number;
+    estado: Estado;
+    fecha_pago: string | null;
 }
 
 interface Cadete {
@@ -58,31 +62,32 @@ interface Cadete {
 
 interface Props {
     cadete: Cadete;
-    estadoCadetes: Estado[];
-    cuotas: Cuota[];
+    anio_cursado: number;
     estadoCuotas: Estado[];
+    estadoCadetes: Estado[];
     tutores: Tutor[];
+    cuotas: Cuota[];
 }
 
 export default function Edit({
     cadete,
-    estadoCadetes,
-    cuotas,
+    anio_cursado,
     estadoCuotas,
+    estadoCadetes,
     tutores,
+    cuotas,
 }: Props) {
-    const idPendiente = estadoCuotas.find(
-        (estado) => estado.nombre === "Pendiente",
-    )!.id;
-
-    const setupCuota = (cuota: Cuota) => {
-        const estadoCuota = cadete.cuotas_cadete.find(
-            (registro) => registro.cuota_id === cuota.id,
+    const cambiarAnio = (anio: string): void => {
+        router.get(
+            `/cadetes/${cadete.id}/edit`,
+            {
+                anio_cursado: Number(anio),
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
         );
-
-        return estadoCuota
-            ? { id: cuota.id, estado_id: estadoCuota.estado_id }
-            : { id: cuota.id, estado_id: idPendiente };
     };
 
     const { data, setData, put, processing, errors } = useForm({
@@ -96,14 +101,15 @@ export default function Edit({
         anio: cadete.anio,
         estado_id: cadete.estado_id,
         tutor_id: cadete.tutor_id,
-        cuotas: cuotas.map((cuota) => setupCuota(cuota)),
+        cuotas: cadete.cuotas_cadete.map((registro) => ({
+            id: registro.cuota_id,
+            estado_id: registro.estado_id,
+        })),
     });
 
     const getEstadoCuota = (id: number): string => {
-        //Devuelve el estado de una cuota, si no lo encuentra devuelve el ultimo id de estadoCuotas, es decir, no asignada
         const estado =
-            data.cuotas.find((cuota) => cuota.id === id)?.estado_id ??
-            idPendiente;
+            data.cuotas.find((cuota) => cuota.id === id)?.estado_id ?? 3;
 
         return String(estado);
     };
@@ -120,19 +126,6 @@ export default function Edit({
         setData("cuotas", nuevasCuotas);
     };
 
-    const capitalizeFirstLetter = (val: string): string => {
-        return val.charAt(0).toUpperCase() + val.slice(1);
-    };
-
-    const formatearFecha = (fechaString: string): string => {
-        const fecha = new Date(fechaString);
-
-        const monthString = new Intl.DateTimeFormat("es-AR", {
-            month: "long",
-        }).format(fecha);
-
-        return capitalizeFirstLetter(monthString);
-    };
     const submit = (e: FormEvent) => {
         e.preventDefault();
         put(`/cadetes/${cadete.id}`);
@@ -142,7 +135,7 @@ export default function Edit({
         <>
             <Head title="Editar Cadete" />
 
-            <div className="flex-1 space-y-6 p-8 pt-6 max-w-2xl mx-auto">
+            <div className="flex-1 space-y-6 p-8 pt-6 max-w-5xl mx-auto">
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" asChild>
                         <Link href="/cadetes">
@@ -159,18 +152,20 @@ export default function Edit({
                     </div>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <UserPlus className="h-5 w-5 text-muted-foreground" />
-                            Datos del cadete
-                        </CardTitle>
-                        <CardDescription>
-                            Complete los campos obligatorios para dar el alta.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={submit} className="space-y-4">
+                {/* El formulario abarca toda la tarjeta de datos y la tabla de cuotas para enviar todo junto */}
+                <form onSubmit={submit} className="space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <UserPlus className="h-5 w-5 text-muted-foreground" />
+                                Datos del cadete
+                            </CardTitle>
+                            <CardDescription>
+                                Complete los campos obligatorios para
+                                actualizar.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
                             {/*DNI */}
                             <div className="space-y-1.5">
                                 <label className="text-sm font-medium">
@@ -259,18 +254,19 @@ export default function Edit({
 
                                 <div className="space-y-1.5">
                                     <label className="text-sm font-medium">
-                                        Numero de telefono
+                                        Número de teléfono
                                     </label>
                                     <input
                                         type="tel"
                                         value={data.telefono}
-                                        placeholder="nombre@universidad.edu.ar"
+                                        placeholder="Ej: 3871234567"
                                         onChange={(e) =>
                                             setData("telefono", e.target.value)
                                         }
                                         className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                     />
-                                    {errors.email && (
+                                    {/* Corregido el error que mostraba errors.email aquí */}
+                                    {errors.telefono && (
                                         <p className="text-xs text-red-400">
                                             {errors.telefono}
                                         </p>
@@ -280,15 +276,14 @@ export default function Edit({
 
                             {/*Direcciones*/}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {/*Direcion durante el cursado */}
                                 <div className="space-y-1.5">
                                     <label className="text-sm font-medium">
-                                        Direccion
+                                        Dirección real
                                     </label>
                                     <input
                                         type="text"
                                         value={data.direccion_real}
-                                        placeholder="nombre@universidad.edu.ar"
+                                        placeholder="Calle Falsa 123"
                                         onChange={(e) =>
                                             setData(
                                                 "direccion_real",
@@ -297,22 +292,21 @@ export default function Edit({
                                         }
                                         className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                     />
-                                    {errors.email && (
+                                    {errors.direccion_real && (
                                         <p className="text-xs text-red-400">
                                             {errors.direccion_real}
                                         </p>
                                     )}
                                 </div>
 
-                                {/*Direccion durante el cursado*/}
                                 <div className="space-y-1.5">
                                     <label className="text-sm font-medium">
-                                        Direccion durante el cursado
+                                        Dirección durante el cursado
                                     </label>
                                     <input
                                         type="text"
                                         value={data.direccion_cursado}
-                                        placeholder="nombre@universidad.edu.ar"
+                                        placeholder="Calle Universitaria 456"
                                         onChange={(e) =>
                                             setData(
                                                 "direccion_cursado",
@@ -321,7 +315,7 @@ export default function Edit({
                                         }
                                         className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                     />
-                                    {errors.email && (
+                                    {errors.direccion_cursado && (
                                         <p className="text-xs text-red-400">
                                             {errors.direccion_cursado}
                                         </p>
@@ -330,11 +324,10 @@ export default function Edit({
                             </div>
 
                             {/*Selects */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                                 {/*Estado del cadete*/}
                                 <div className="space-y-2">
                                     <Label>Estado del cadete</Label>
-
                                     <Select
                                         value={String(data.estado_id)}
                                         onValueChange={(estado_id) =>
@@ -347,7 +340,6 @@ export default function Edit({
                                         <SelectTrigger className="h-10">
                                             <SelectValue placeholder="Seleccionar estado" />
                                         </SelectTrigger>
-
                                         <SelectContent>
                                             {estadoCadetes.map((estado) => (
                                                 <SelectItem
@@ -364,7 +356,6 @@ export default function Edit({
                                 {/*Año*/}
                                 <div className="space-y-2">
                                     <Label>Año del cadete</Label>
-
                                     <Select
                                         value={String(data.anio)}
                                         onValueChange={(anio) =>
@@ -374,7 +365,6 @@ export default function Edit({
                                         <SelectTrigger className="h-10">
                                             <SelectValue placeholder="Seleccionar año" />
                                         </SelectTrigger>
-
                                         <SelectContent>
                                             <SelectItem value="1">1</SelectItem>
                                             <SelectItem value="2">2</SelectItem>
@@ -386,7 +376,6 @@ export default function Edit({
                                 {/*Tutor*/}
                                 <div className="space-y-2">
                                     <Label>Tutor del cadete</Label>
-
                                     <Select
                                         value={String(data.tutor_id)}
                                         onValueChange={(tutor_id) =>
@@ -399,7 +388,6 @@ export default function Edit({
                                         <SelectTrigger className="h-10">
                                             <SelectValue placeholder="Seleccionar tutor" />
                                         </SelectTrigger>
-
                                         <SelectContent>
                                             {tutores.map((tutor) => (
                                                 <SelectItem
@@ -414,61 +402,59 @@ export default function Edit({
                                     </Select>
                                 </div>
                             </div>
+                        </CardContent>
+                    </Card>
 
-                            {/*Cuotas */}
-                            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-                                {cuotas.map((cuota) => (
-                                    <span key={cuota.id}>
-                                        <Label>
-                                            {formatearFecha(
-                                                cuota.fecha_vencimiento,
-                                            )}{" "}
-                                            - {cuota.anio_cursado}°er año
-                                        </Label>
+                    {/* Filtro: Selector de cadetes por año de cursado (fuera de la tarjeta principal pero dentro del form si quieres que viajen los datos de cuotas modificadas) */}
+                    <div className="w-full md:w-40">
+                        <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                            Filtrar por año
+                        </label>
+                        <Select
+                            value={String(anio_cursado)}
+                            onValueChange={cambiarAnio}
+                        >
+                            <SelectTrigger className="w-full bg-gray-50 border-gray-300">
+                                <SelectValue placeholder="Seleccionar año" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {Array.from(
+                                    { length: cadete.anio },
+                                    (_, index) => {
+                                        const anio = index + 1;
+                                        return (
+                                            <SelectItem
+                                                key={anio}
+                                                value={String(anio)}
+                                            >
+                                                {anio}º año
+                                            </SelectItem>
+                                        );
+                                    },
+                                )}
+                            </SelectContent>
+                        </Select>
+                    </div>
 
-                                        <Select
-                                            value={getEstadoCuota(cuota.id)}
-                                            onValueChange={(estado_id) =>
-                                                cambiarCuota(
-                                                    cuota.id,
-                                                    Number(estado_id),
-                                                )
-                                            }
-                                        >
-                                            <SelectTrigger className="h-10">
-                                                <SelectValue placeholder="Seleccionar estado" />
-                                            </SelectTrigger>
+                    {/* Tabla de cuotas */}
+                    <EditCuotasTable
+                        cuotasCadete={cadete.cuotas_cadete}
+                        estadoCuotas={estadoCuotas}
+                        getEstadoCuota={getEstadoCuota}
+                        cambiarCuota={cambiarCuota}
+                        cuotasGenericas={cuotas}
+                    />
 
-                                            <SelectContent>
-                                                {estadoCuotas.map((estado) => (
-                                                    <SelectItem
-                                                        key={estado.id}
-                                                        value={String(
-                                                            estado.id,
-                                                        )}
-                                                    >
-                                                        {estado.nombre}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </span>
-                                ))}
-                            </div>
-
-                            <div className="flex justify-end gap-3 pt-4 border-t border-border">
-                                <Button variant="outline" type="button" asChild>
-                                    <Link href="/cadetes">Cancelar</Link>
-                                </Button>
-                                <Button type="submit" disabled={processing}>
-                                    {processing
-                                        ? "Guardando..."
-                                        : "Guardar Cadete"}
-                                </Button>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                    {/* Botones de acción ahora están DENTRO del form */}
+                    <div className="flex justify-end gap-3 pt-4 border-t border-border">
+                        <Button variant="outline" type="button" asChild>
+                            <Link href="/cadetes">Cancelar</Link>
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing ? "Guardando..." : "Guardar Cadete"}
+                        </Button>
+                    </div>
+                </form>
             </div>
         </>
     );

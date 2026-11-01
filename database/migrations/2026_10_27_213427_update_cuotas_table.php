@@ -9,7 +9,6 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    /*TODO: validar que no se puedan ingresar dos cuotas del mismo año y mismo periodo/mes */
     public function up(): void
     {
         Schema::table('cuotas', function (Blueprint $table) {

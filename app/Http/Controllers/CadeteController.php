@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCadeteRequest;
 use App\Http\Requests\UpdateCadeteRequest;
+use Illuminate\Http\Request;
 use App\Models\Cadete;
 use App\Models\EstadoCadete;
 use App\Models\Cuota;
@@ -119,28 +120,67 @@ class CadeteController extends Controller
             ->with('success', 'Cadete creado correctamente');
     }
 
-    #[Middleware('permission:ver cadetes')]
-    public function show(Cadete $cadete)
+    private function loadCadeteRelations(Cadete $cadete, int $anio_cursado): void
     {
-        $cadete->load('estado', 'tutor', 'cuotasCadete.estado', 'cuotasCadete.cuota');
+        $cadete->load([
+            'cuotasCadete' => function ($query) use ($anio_cursado) {
+                $query->whereHas('cuota', function ($query) use ($anio_cursado) {
+                    $query->where('anio_cursado', $anio_cursado)
+                        ->where('anio', 2026);
+                })->orderBy(
+                    Cuota::select('mes')
+                        ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
+                );
+            },
+            'cuotasCadete.estado',
+            'cuotasCadete.cuota',
+            'estado',
+            'tutor',
+        ]);
+    }
+
+    #[Middleware('permission:ver cadetes')]
+    public function show(Request $request, Cadete $cadete)
+    {
+        $anio_cursado = (int) $request->input('anio_cursado', $cadete->anio);
+
+        if (!in_array($anio_cursado, [1, 2, 3], true)) {
+            $anio_cursado = $cadete->anio;
+        }
+
+        $this->loadCadeteRelations($cadete, $anio_cursado);
 
         return Inertia::render('Cadetes/Show', [
             'cadete' => $cadete,
+            'anio_cursado' => $anio_cursado,
         ]);
     }
 
     #[Middleware('permission:editar cadetes')]
-    public function edit(Cadete $cadete)
+    public function edit(Request $request, Cadete $cadete)
     {
-        $cadete->load('cuotasCadete');
+        $anio_cursado = (int) $request->input('anio_cursado', $cadete->anio);
+
+        if (!in_array($anio_cursado, [1, 2, 3], true)) {
+            $anio_cursado = $cadete->anio;
+        }
+
+        $this->loadCadeteRelations($cadete, $anio_cursado);
+
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
+
+        //Carga las cuotas en caso de que el cadete no tenga registros de ese anio
+        $cuotas = Cuota::query()->where('anio_cursado', $anio_cursado)
+            ->where('anio', 2026)
+            ->orderBy('mes');
 
         return Inertia::render('Cadetes/Edit', [
             'cadete' => $cadete,
-            'estadoCadetes' => EstadoCadete::all(),
-            'cuotas' => Cuota::where('anio', $cadete->anio)->get(),
+            'anio_cursado' => $anio_cursado,
             'estadoCuotas' => EstadoCuota::all(),
+            'estadoCadetes' => EstadoCadete::all(),
             'tutores' => $tutores,
+            'cuotas' => $cuotas,
         ]);
     }
 
@@ -204,7 +244,7 @@ class CadeteController extends Controller
     public function export(ExportCadeteRequest $request)
     {
         $validated = $request->validated();
-        
+
         return Excel::download(
             new CadetesExport($validated),
             'reporte_cadetes.xlsx'

@@ -1,4 +1,4 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head, Link, router } from "@inertiajs/react";
 import {
     Card,
     CardContent,
@@ -8,11 +8,23 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, User } from "lucide-react";
+import ViewCuotasTable from "@/components/ViewCuotasTable";
+import {
+    Select,
+    SelectTrigger,
+    SelectValue,
+    SelectContent,
+    SelectItem,
+} from "@/components/ui/select";
 
 interface Cuota {
     id: number;
-    anio_cursado:number;
-    fecha_vencimiento: string;
+    mes: number;
+    monto: number;
+}
+
+interface Estado {
+    nombre: string;
 }
 
 interface Tutor {
@@ -20,13 +32,11 @@ interface Tutor {
     nombre: string;
 }
 
-interface Estado {
-    nombre: string;
-}
-
 interface CuotaCadete {
     id: number;
+    estado_id: number;
     estado: Estado;
+    cuota_id: number;
     cuota: Cuota;
 }
 
@@ -47,28 +57,24 @@ interface Cadete {
 
 interface Props {
     cadete: Cadete;
+    anio_cursado: number;
 }
 
-export default function Show({ cadete }: Props) {
-    const capitalizeFirstLetter = (val: string): string => {
-        return val.charAt(0).toUpperCase() + val.slice(1);
-    };
-
-    const formatearFecha = (fechaString: string): string => {
-        const fecha = new Date(fechaString);
-
-        const monthString = new Intl.DateTimeFormat("es-AR", {
-            month: "long",
-        }).format(fecha);
-
-        return capitalizeFirstLetter(monthString);
+export default function Show({ cadete, anio_cursado }: Props) {
+    const cambiarAnio = (anio: string): void => {
+        router.get(`/cadetes/${cadete.id}`, {
+            anio_cursado: Number(anio),
+        }, {
+            preserveState: true,   // Mantiene el estado de React sin reiniciar componentes innecesariamente
+            preserveScroll: true,  // Evita que la página salte hacia arriba al cambiar de año
+        });
     };
 
     return (
         <>
             <Head title="Visualizar cadete" />
 
-            <div className="flex-1 space-y-6 p-8 pt-6 max-w-2xl mx-auto">
+            <div className="flex-1 space-y-6 p-8 pt-6 max-w-5xl mx-auto">
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" asChild>
                         <Link href="/cadetes">
@@ -171,20 +177,35 @@ export default function Show({ cadete }: Props) {
                                 </p>
                             </div>
                         </div>
-
-                        {/*Cuotas del cadete */}
-                        {cadete.cuotas_cadete && (
-                            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-                                {cadete.cuotas_cadete.map((registro) => (
-                                    <span key={registro.id}>
-                                        <h2>{formatearFecha(registro.cuota.fecha_vencimiento)} - {registro.cuota.anio_cursado}°er año</h2>
-                                        <p>{registro.estado.nombre}</p>
-                                    </span>
-                                ))}
-                            </div>
-                        )}
                     </CardContent>
                 </Card>
+
+                {/* Filtro: Selector de cadetes por año de cursado*/}
+                <div className="w-full md:w-40">
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Filtrar por año
+                    </label>
+                    <Select value={String(anio_cursado)} onValueChange={cambiarAnio}>
+                        <SelectTrigger className="w-full bg-gray-50 border-gray-300">
+                            <SelectValue placeholder="Seleccionar año" />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            {Array.from({ length: cadete.anio }, (_, index) => {
+                                const anio = index + 1;
+                                return (
+                                    <SelectItem key={anio} value={String(anio)}>
+                                        {anio}º año
+                                    </SelectItem>
+                                );
+                            })}
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                {/* Reemplazo estructural de la tabla */}
+                {/* Contenedor de la Tabla */}
+                <ViewCuotasTable cuotasCadete={cadete.cuotas_cadete}></ViewCuotasTable>
             </div>
         </>
     );

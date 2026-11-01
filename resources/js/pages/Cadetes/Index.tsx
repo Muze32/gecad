@@ -344,6 +344,13 @@ gap-4 mb-6"
                             {/* Botón Exportar */}
                             <div className="w-full md:w-auto flex items-center gap-2">
                                 <Button
+                                    type="submit"
+                                    className="w-full md:w-auto bg-cyan-600 hover:bg-cyan-500 text-white shadow"
+                                >
+                                    <Search className="w-4 h-4 mr-2" />
+                                    Buscar
+                                </Button>
+                                <Button
                                     type="button"
                                     onClick={handleExportExcel}
                                     className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white shadow"
@@ -354,9 +361,6 @@ gap-4 mb-6"
                             </div>
                         </div>
                     </div>
-                    <button type="submit" className="text-black">
-                        Submit
-                    </button>
                 </form>
             </div>
 

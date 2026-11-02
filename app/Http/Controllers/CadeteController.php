@@ -120,6 +120,37 @@ class CadeteController extends Controller
             ->with('success', 'Cadete creado correctamente');
     }
 
+    #[Middleware('permission:editar cadetes')]
+    public function generate(Request $request, Cadete $cadete): RedirectResponse
+    {
+        $anio_cursado = (int) $request->input('anio_cursado', $cadete->anio);
+
+        if (!in_array($anio_cursado, [1, 2, 3], true)) {
+            $anio_cursado = $cadete->anio;
+        }
+
+        $idPendiente = EstadoCuota::where('nombre', 'Pendiente')->value('id');
+
+        $cuotas = Cuota::query()
+            ->where('anio', 2026)
+            ->where('anio_cursado', $anio_cursado)
+            ->orderBy('mes')
+            ->get();
+
+
+        //TODO: Con attach deberia de funcionar porque este metodo se llama si no hay ninguna cuota asociada a dicho anio. Meditar
+        foreach ($cuotas as $cuota) {
+            $cadete->cuotas()->syncWithoutDetaching([
+                $cuota->id => [
+                    'estado_id' => $idPendiente,
+                ]
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Cuotas generadas correctamente');
+    }
+
     private function loadCadeteRelations(Cadete $cadete): void
     {
         $cadete->load([
@@ -167,7 +198,7 @@ class CadeteController extends Controller
         $this->loadCadeteRelations($cadete);
 
         // 2. Y tus cuotas del cadete agrupadas igual que antes
-        $cuotasAgrupadas = $cadete->cuotasCadete()
+        $cuotasCadeteAgrupadas = $cadete->cuotasCadete()
             ->with(['cuota', 'estado'])
             ->get()
             ->groupBy(function ($cuotaCadete) {
@@ -176,21 +207,14 @@ class CadeteController extends Controller
 
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
 
-        //Carga las cuotas en caso de que el cadete no tenga registros de ese anio
-        $cuotas = Cuota::query()
-            ->where('anio', 2026)
-            ->orderBy('mes')
-            ->get()
-            ->groupBy('anio_cursado');
-
         return Inertia::render('Cadetes/Edit', [
             'cadete' => $cadete,
-            'anio_cursado', $anio_cursado,
+            'anio_cursado',
+            $anio_cursado,
             'estadoCuotas' => EstadoCuota::all(),
             'estadoCadetes' => EstadoCadete::all(),
             'tutores' => $tutores,
-            'cuotasAgrupadas' => $cuotas,
-            'cuotasCadeteAgrupadas' => $cuotasAgrupadas,
+            'cuotasCadeteAgrupadas' => $cuotasCadeteAgrupadas,
         ]);
     }
 

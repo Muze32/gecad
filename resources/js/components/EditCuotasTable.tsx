@@ -41,7 +41,7 @@ interface Props {
     estadoCuotas: Estado[];
     getEstadoCuota: (id: number) => string;
     cambiarCuota: (id: number, estado_id: number) => void;
-    cuotasGenericas: Cuota[];
+    handleGenerarCuotas: () => void;
 }
 
 /*TODO: Props debe de contener cuotas para mostrar datos default (si se cambia el anio de un cadete
@@ -53,7 +53,7 @@ export default function EditCuotasTable({
     estadoCuotas,
     getEstadoCuota,
     cambiarCuota,
-    cuotasGenericas,
+    handleGenerarCuotas,
 }: Props) {
     const months = [
         "Enero",
@@ -69,6 +69,10 @@ export default function EditCuotasTable({
         "Noviembre",
         "Diciembre",
     ];
+
+    if (cuotasCadete.length === 0) {
+        handleGenerarCuotas();
+    }
 
     const cols = ["ID", "Mes", "Monto", "Estado", "Fecha pago"];
 
@@ -97,6 +101,7 @@ export default function EditCuotasTable({
                         {/*TODO: Mostrar un mensaje de que el cadete no tiene cuotas asignadas y preguntar si se las quiere
                         generar. En caso de que si, agregar dichas cuotas y recargar la misma pagina, mostrando
                         las nuevas cuotas con informacion generica */}
+
                         {cuotasCadete.length === 0 ? (
                             <TableRow>
                                 <TableCell

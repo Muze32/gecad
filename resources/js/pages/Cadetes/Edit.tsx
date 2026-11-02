@@ -1,6 +1,6 @@
 import { Head, Link, useForm, router } from "@inertiajs/react";
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import { ArrowLeft, Loader2, UserPlus } from "lucide-react";
 import {
     Card,
     CardContent,
@@ -18,6 +18,16 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import EditCuotasTable from "@/components/EditCuotasTable";
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogDescription,
+    AlertDialogTitle,
+    AlertDialogFooter,
+    AlertDialogCancel,
+    AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 
 interface Cuota {
     id: number;
@@ -66,7 +76,6 @@ interface Props {
     estadoCuotas: Estado[];
     estadoCadetes: Estado[];
     tutores: Tutor[];
-    cuotasAgrupadas: Record<string, Cuota[]>;
     cuotasCadeteAgrupadas: Record<string, CuotaCadete[]>;
 }
 
@@ -76,15 +85,14 @@ export default function Edit({
     estadoCuotas,
     estadoCadetes,
     tutores,
-    cuotasAgrupadas,
     cuotasCadeteAgrupadas,
 }: Props) {
     const [anioCursado, setAnioCursado] = useState<string>(
         anio_cursado ? String(anio_cursado) : String(cadete.anio),
     );
 
-    const cuotas = cuotasAgrupadas[anioCursado] ?? [];
     const cuotasCadete = cuotasCadeteAgrupadas[anioCursado] ?? [];
+    const idPendiente = estadoCuotas.length;
 
     const { data, setData, put, processing, errors } = useForm({
         dni: cadete.dni,
@@ -105,7 +113,8 @@ export default function Edit({
 
     const getEstadoCuota = (id: number): string => {
         const estado =
-            data.cuotas.find((cuota) => cuota.id === id)?.estado_id ?? 3;
+            data.cuotas.find((cuota) => cuota.id === id)?.estado_id ??
+            idPendiente;
 
         return String(estado);
     };
@@ -120,6 +129,31 @@ export default function Edit({
             : [...data.cuotas, { id, estado_id }];
 
         setData("cuotas", nuevasCuotas);
+    };
+
+    // 1. Declaramos estados controlados para el modal y la carga del backend
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDeleting, setIsCreating] = useState(false);
+
+    const handleCrearCuotasFaltantes = () => {
+        setIsModalOpen(true); // Abre el modal de Shadcn de forma controlada
+    };
+
+    const crearCuotasFaltantes = () => {
+        setIsCreating(true); // Activamos spinner de carga
+
+        router.put(
+            `/cadetes/${cadete.id}/generate`,
+            { anio_cursado: anioCursado }, // Enviamos el año activo en el selector
+            {
+                onSuccess: () => {
+                    setIsModalOpen(false); // Cierra el modal al tener éxito
+                },
+                onFinish: () => {
+                    setIsCreating(false); // Apaga el spinner pase lo que pase
+                },
+            },
+        );
     };
 
     const submit = (e: FormEvent) => {
@@ -438,7 +472,7 @@ export default function Edit({
                         estadoCuotas={estadoCuotas}
                         getEstadoCuota={getEstadoCuota}
                         cambiarCuota={cambiarCuota}
-                        cuotasGenericas={cuotas}
+                        handleGenerarCuotas={handleCrearCuotasFaltantes}
                     />
 
                     {/* Botones de acción ahora están DENTRO del form */}
@@ -451,6 +485,44 @@ export default function Edit({
                         </Button>
                     </div>
                 </form>
+
+                <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>
+                                ¿Generar cuotas faltantes?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                                El cadete actual no cuenta con las cuotas del
+                                año seleccionado, se recomienda crear dichas
+                                cuotas.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={isDeleting}>
+                                Volver
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                                disabled={isDeleting}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    crearCuotasFaltantes();
+                                }}
+                                className="bg-emerald-600 hover:bg-emerald-500"
+                            >
+                                {isDeleting ? (
+                                    <div className="flex items-center gap-2">
+                                        <Loader2 className="w-4 h-4 animate-spin" />{" "}
+                                        Generando cuotas...
+                                    </div>
+                                ) : (
+                                    "Sí, generar cuotas faltantes"
+                                )}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </>
     );

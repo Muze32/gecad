@@ -17,6 +17,11 @@ Route::get('/cadetes/export', [
     'export'
 ])->name('cadetes.export');
 
+Route::put('/cadetes/{cadete}/generate', [
+    CadeteController::class,
+    'generate'
+])->name('cadetes.generate');
+
 Route::resource('cadetes', CadeteController::class);
 Route::resource('roles', RoleController::class);
 Route::resource('users', UserController::class);

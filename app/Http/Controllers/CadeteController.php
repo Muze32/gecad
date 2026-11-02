@@ -120,20 +120,19 @@ class CadeteController extends Controller
             ->with('success', 'Cadete creado correctamente');
     }
 
-    private function loadCadeteRelations(Cadete $cadete, int $anio_cursado): void
+    private function loadCadeteRelations(Cadete $cadete): void
     {
         $cadete->load([
-            'cuotasCadete' => function ($query) use ($anio_cursado) {
-                $query->whereHas('cuota', function ($query) use ($anio_cursado) {
-                    $query->where('anio_cursado', $anio_cursado)
-                        ->where('anio', 2026);
+            'cuotasCadete' => function ($query) {
+                $query->whereHas('cuota', function ($query) {
+                    $query->where('anio', 2026);
                 })->orderBy(
                     Cuota::select('mes')
                         ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
                 );
             },
-            'cuotasCadete.estado',
             'cuotasCadete.cuota',
+            'cuotasCadete.estado',
             'estado',
             'tutor',
         ]);
@@ -148,7 +147,7 @@ class CadeteController extends Controller
             $anio_cursado = $cadete->anio;
         }
 
-        $this->loadCadeteRelations($cadete, $anio_cursado);
+        $this->loadCadeteRelations($cadete);
 
         return Inertia::render('Cadetes/Show', [
             'cadete' => $cadete,
@@ -165,22 +164,33 @@ class CadeteController extends Controller
             $anio_cursado = $cadete->anio;
         }
 
-        $this->loadCadeteRelations($cadete, $anio_cursado);
+        $this->loadCadeteRelations($cadete);
+
+        // 2. Y tus cuotas del cadete agrupadas igual que antes
+        $cuotasAgrupadas = $cadete->cuotasCadete()
+            ->with(['cuota', 'estado'])
+            ->get()
+            ->groupBy(function ($cuotaCadete) {
+                return $cuotaCadete->cuota->anio_cursado;
+            });
 
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
 
         //Carga las cuotas en caso de que el cadete no tenga registros de ese anio
-        $cuotas = Cuota::query()->where('anio_cursado', $anio_cursado)
+        $cuotas = Cuota::query()
             ->where('anio', 2026)
-            ->orderBy('mes');
+            ->orderBy('mes')
+            ->get()
+            ->groupBy('anio_cursado');
 
         return Inertia::render('Cadetes/Edit', [
             'cadete' => $cadete,
-            'anio_cursado' => $anio_cursado,
+            'anio_cursado', $anio_cursado,
             'estadoCuotas' => EstadoCuota::all(),
             'estadoCadetes' => EstadoCadete::all(),
             'tutores' => $tutores,
-            'cuotas' => $cuotas,
+            'cuotasAgrupadas' => $cuotas,
+            'cuotasCadeteAgrupadas' => $cuotasAgrupadas,
         ]);
     }
 

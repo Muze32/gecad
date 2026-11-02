@@ -55,8 +55,6 @@ export default function EditCuotasTable({
     cambiarCuota,
     cuotasGenericas,
 }: Props) {
-    const cuotas = cuotasCadete.length !== 0 ? cuotasCadete : cuotasGenericas;
-
     const months = [
         "Enero",
         "Febrero",
@@ -96,6 +94,9 @@ export default function EditCuotasTable({
                     </TableHeader>
 
                     <TableBody>
+                        {/*TODO: Mostrar un mensaje de que el cadete no tiene cuotas asignadas y preguntar si se las quiere
+                        generar. En caso de que si, agregar dichas cuotas y recargar la misma pagina, mostrando
+                        las nuevas cuotas con informacion generica */}
                         {cuotasCadete.length === 0 ? (
                             <TableRow>
                                 <TableCell

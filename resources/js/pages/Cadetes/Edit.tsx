@@ -1,5 +1,5 @@
 import { Head, Link, useForm, router } from "@inertiajs/react";
-import { type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import {
     Card,
@@ -66,7 +66,8 @@ interface Props {
     estadoCuotas: Estado[];
     estadoCadetes: Estado[];
     tutores: Tutor[];
-    cuotas: Cuota[];
+    cuotasAgrupadas: Record<string, Cuota[]>;
+    cuotasCadeteAgrupadas: Record<string, CuotaCadete[]>;
 }
 
 export default function Edit({
@@ -75,20 +76,15 @@ export default function Edit({
     estadoCuotas,
     estadoCadetes,
     tutores,
-    cuotas,
+    cuotasAgrupadas,
+    cuotasCadeteAgrupadas,
 }: Props) {
-    const cambiarAnio = (anio: string): void => {
-        router.get(
-            `/cadetes/${cadete.id}/edit`,
-            {
-                anio_cursado: Number(anio),
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-            },
-        );
-    };
+    const [anioCursado, setAnioCursado] = useState<string>(
+        anio_cursado ? String(anio_cursado) : String(cadete.anio),
+    );
+
+    const cuotas = cuotasAgrupadas[anioCursado] ?? [];
+    const cuotasCadete = cuotasCadeteAgrupadas[anioCursado] ?? [];
 
     const { data, setData, put, processing, errors } = useForm({
         dni: cadete.dni,
@@ -411,8 +407,8 @@ export default function Edit({
                             Filtrar por año
                         </label>
                         <Select
-                            value={String(anio_cursado)}
-                            onValueChange={cambiarAnio}
+                            value={String(anioCursado)}
+                            onValueChange={setAnioCursado}
                         >
                             <SelectTrigger className="w-full bg-gray-50 border-gray-300">
                                 <SelectValue placeholder="Seleccionar año" />
@@ -438,7 +434,7 @@ export default function Edit({
 
                     {/* Tabla de cuotas */}
                     <EditCuotasTable
-                        cuotasCadete={cadete.cuotas_cadete}
+                        cuotasCadete={cuotasCadete}
                         estadoCuotas={estadoCuotas}
                         getEstadoCuota={getEstadoCuota}
                         cambiarCuota={cambiarCuota}

@@ -1,4 +1,5 @@
-import { Head, Link, router } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
+import { useState } from "react";
 import {
     Card,
     CardContent,
@@ -7,7 +8,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User } from "lucide-react";
+import { ArrowLeft, User, FileText } from "lucide-react";
 import ViewCuotasTable from "@/components/ViewCuotasTable";
 import {
     Select,
@@ -58,23 +59,24 @@ interface Cadete {
 interface Props {
     cadete: Cadete;
     anio_cursado: number;
+    cuotasCadeteAgrupadas: Record<string, CuotaCadete[]>;
 }
 
-export default function Show({ cadete, anio_cursado }: Props) {
-    const cambiarAnio = (anio: string): void => {
-        router.get(`/cadetes/${cadete.id}`, {
-            anio_cursado: Number(anio),
-        }, {
-            preserveState: true,   // Mantiene el estado de React sin reiniciar componentes innecesariamente
-            preserveScroll: true,  // Evita que la página salte hacia arriba al cambiar de año
-        });
-    };
+export default function Show({
+    cadete,
+    anio_cursado,
+    cuotasCadeteAgrupadas,
+}: Props) {
+    const [anioCursado, setAnioCursado] = useState<string>(
+        anio_cursado ? String(anio_cursado) : String(cadete.anio),
+    );
+    const cuotasCadete = cuotasCadeteAgrupadas[anioCursado] ?? [];
 
     return (
         <>
             <Head title="Visualizar cadete" />
 
-            <div className="flex-1 space-y-6 p-8 pt-6 max-w-5xl mx-auto">
+            <div className="flex-1 space-y-10 p-8 pt-6 max-w-5xl mx-auto">
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" asChild>
                         <Link href="/cadetes">
@@ -86,8 +88,25 @@ export default function Show({ cadete, anio_cursado }: Props) {
                             Ver Cadete
                         </h2>
                         <p className="text-muted-foreground">
-                            Ver datos del cadete.
+                            Visualize la informacion detallada del cadete.
                         </p>
+                    </div>
+
+                    <div className="flex grow justify-end">
+                        <Button
+                            type="submit"
+                            className="w-full md:w-auto bg-red-600 hover:bg-red-500 text-white shadow"
+                            asChild
+                        >
+                            <a
+                                href={`/cadetes/${cadete.id}/ficha`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <FileText className="w-4 h-4 mr-2" />
+                                Exportar a PDF
+                            </a>
+                        </Button>
                     </div>
                 </div>
 
@@ -102,12 +121,14 @@ export default function Show({ cadete, anio_cursado }: Props) {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
+                        {/*DNI */}
                         <div className="space-y-1.5">
                             <h2>DNI: </h2>
                             <p className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
                                 {cadete.dni}
                             </p>
                         </div>
+                        {/*Apellido y nombre */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
                                 <h2>Apellido: </h2>
@@ -180,32 +201,51 @@ export default function Show({ cadete, anio_cursado }: Props) {
                     </CardContent>
                 </Card>
 
-                {/* Filtro: Selector de cadetes por año de cursado*/}
-                <div className="w-full md:w-40">
-                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                        Filtrar por año
-                    </label>
-                    <Select value={String(anio_cursado)} onValueChange={cambiarAnio}>
-                        <SelectTrigger className="w-full bg-gray-50 border-gray-300">
-                            <SelectValue placeholder="Seleccionar año" />
-                        </SelectTrigger>
+                <div className="flex justify-between">
+                    <div>
+                        <h2 className="text-3xl font-bold tracking-tight">
+                            Cuotas del cadete
+                        </h2>
+                        <p className="text-muted-foreground">
+                            Visualize las cuotas del {anioCursado}°er año del cadete.
+                        </p>
+                    </div>
 
-                        <SelectContent>
-                            {Array.from({ length: cadete.anio }, (_, index) => {
-                                const anio = index + 1;
-                                return (
-                                    <SelectItem key={anio} value={String(anio)}>
-                                        {anio}º año
-                                    </SelectItem>
-                                );
-                            })}
-                        </SelectContent>
-                    </Select>
+                    {/* Filtro: Selector de cuotas por año de cursado */}
+                    <div className="w-full md:w-40">
+                        <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                            Filtrar por año de cursado
+                        </label>
+                            <Select
+                                value={String(anioCursado)}
+                                onValueChange={setAnioCursado}
+                            >
+                                <SelectTrigger className="w-full bg-gray-50 border-gray-300">
+                                    <SelectValue placeholder="Seleccionar año" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {Array.from(
+                                        { length: cadete.anio },
+                                        (_, index) => {
+                                            const anio = index + 1;
+                                            return (
+                                                <SelectItem
+                                                    key={anio}
+                                                    value={String(anio)}
+                                                >
+                                                    {anio}º año
+                                                </SelectItem>
+                                            );
+                                        },
+                                    )}
+                                </SelectContent>
+                            </Select>
+                    </div>
                 </div>
 
                 {/* Reemplazo estructural de la tabla */}
                 {/* Contenedor de la Tabla */}
-                <ViewCuotasTable cuotasCadete={cadete.cuotas_cadete}></ViewCuotasTable>
+                <ViewCuotasTable cuotasCadete={cuotasCadete}></ViewCuotasTable>
             </div>
         </>
     );

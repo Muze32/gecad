@@ -44,10 +44,6 @@ interface Props {
     handleGenerarCuotas: () => void;
 }
 
-/*TODO: Props debe de contener cuotas para mostrar datos default (si se cambia el anio de un cadete
-deberian de agregarse dinamicamente botones para cambiar entre las cuotas de cada anio en dicho proceso cuotasCadete es posible
-que no tenga las cuotas de x anio) */
-
 export default function EditCuotasTable({
     cuotasCadete,
     estadoCuotas,
@@ -74,7 +70,25 @@ export default function EditCuotasTable({
         handleGenerarCuotas();
     }
 
-    const cols = ["ID", "Mes", "Monto", "Estado", "Fecha pago"];
+    const cols = ["ID cuota", "Mes", "Monto", "Estado", "Fecha pago", "Pagada"];
+
+    const estilosEstado = {
+        Pagada: {
+            variant: "outline",
+            badge: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+            punto: "bg-emerald-500",
+        },
+        Pendiente: {
+            variant: "outline",
+            badge: "bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-50",
+            punto: "bg-yellow-500",
+        },
+        Vencida: {
+            variant: "destructive",
+            badge: "bg-red-50 text-red-700 border-red-200 hover:bg-red-50",
+            punto: "bg-red-500",
+        },
+    } as const;
 
     return (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -98,10 +112,6 @@ export default function EditCuotasTable({
                     </TableHeader>
 
                     <TableBody>
-                        {/*TODO: Mostrar un mensaje de que el cadete no tiene cuotas asignadas y preguntar si se las quiere
-                        generar. En caso de que si, agregar dichas cuotas y recargar la misma pagina, mostrando
-                        las nuevas cuotas con informacion generica */}
-
                         {cuotasCadete.length === 0 ? (
                             <TableRow>
                                 <TableCell
@@ -112,83 +122,88 @@ export default function EditCuotasTable({
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            cuotasCadete.map((registro) => (
-                                <TableRow
-                                    key={registro.id}
-                                    className="transition-colors"
-                                >
-                                    {/* ID */}
-                                    <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                        {registro.cuota.id}
-                                    </TableCell>
+                            cuotasCadete.map((registro) => {
+                                const estilo =
+                                    estilosEstado[
+                                        registro.estado
+                                            .nombre as keyof typeof estilosEstado
+                                    ];
 
-                                    {/* Mes */}
-                                    <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
-                                        {months[registro.cuota.mes - 1]}
-                                    </TableCell>
+                                return (
+                                    <TableRow
+                                        key={registro.id}
+                                        className="transition-colors"
+                                    >
+                                        {/* ID */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
+                                            {registro.cuota.id}
+                                        </TableCell>
 
-                                    {/* Monto */}
-                                    <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                        {registro.cuota.monto}
-                                    </TableCell>
+                                        {/* Mes */}
+                                        <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
+                                            {months[registro.cuota.mes - 1]}
+                                        </TableCell>
 
-                                    {/* Estado */}
-                                    <TableCell className="px-6 py-4">
-                                        <Select
-                                            value={getEstadoCuota(
-                                                registro.cuota.id,
-                                            )}
-                                            onValueChange={(value) =>
-                                                cambiarCuota(
+                                        {/* Monto */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
+                                            {registro.cuota.monto}
+                                        </TableCell>
+
+                                        {/* Estado */}
+                                        <TableCell className="px-6 py-4">
+                                            <Badge
+                                                variant={estilo.variant}
+                                                className={`gap-1.5 font-medium shadow-none ${estilo.badge}`}
+                                            >
+                                                <span
+                                                    className={`w-1.5 h-1.5 rounded-full ${estilo.punto}`}
+                                                />
+                                                {registro.estado.nombre}
+                                            </Badge>
+                                            <Badge asChild></Badge>
+                                        </TableCell>
+
+                                        {/* Monto */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
+                                            {registro.fecha_pago ?? "Pendiente"}
+                                        </TableCell>
+
+                                        {/*Pagada */}
+                                        <TableCell className="px-6 py-4">
+                                            <Select
+                                                value={getEstadoCuota(
                                                     registro.cuota.id,
-                                                    Number(value),
-                                                )
-                                            }
-                                        >
-                                            <SelectTrigger className="w-full bg-gray-50 border-gray-300">
-                                                <SelectValue placeholder="Seleccionar año" />
-                                            </SelectTrigger>
+                                                )}
+                                                onValueChange={(value) =>
+                                                    cambiarCuota(
+                                                        registro.cuota.id,
+                                                        Number(value),
+                                                    )
+                                                }
+                                            >
+                                                <SelectTrigger className="w-full bg-gray-50 border-gray-300">
+                                                    <SelectValue placeholder="Seleccionar año" />
+                                                </SelectTrigger>
 
-                                            <SelectContent>
-                                                {estadoCuotas.map((estado) => (
-                                                    <SelectItem
-                                                        key={estado.id}
-                                                        value={String(
-                                                            estado.id,
-                                                        )}
-                                                    >
-                                                        {estado.nombre}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-
-                                        <Badge
-                                            variant={
-                                                registro.estado.nombre
-                                                    ? "outline"
-                                                    : "destructive"
-                                            }
-                                            className={`gap-1.5 font-medium shadow-none ${registro.estado.nombre ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50" : "bg-red-50 text-red-700 border-red-200 hover:bg-red-50"}`}
-                                        >
-                                            <span
-                                                className={`w-1.5 h-1.5 rounded-full ${
-                                                    registro.estado.nombre
-                                                        ? "bg-emerald-500"
-                                                        : "bg-red-500"
-                                                }`}
-                                            />
-                                            {registro.estado.nombre}
-                                        </Badge>
-                                        <Badge asChild></Badge>
-                                    </TableCell>
-
-                                    {/* Monto */}
-                                    <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                        {registro.fecha_pago ?? "Pendiente"}
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                                                <SelectContent>
+                                                    {estadoCuotas.map(
+                                                        (estado) => (
+                                                            <SelectItem
+                                                                key={estado.id}
+                                                                value={String(
+                                                                    estado.id,
+                                                                )}
+                                                            >
+                                                                {estado.nombre}
+                                                            </SelectItem>
+                                                        ),
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>

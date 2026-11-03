@@ -37,10 +37,6 @@ interface Props {
     cuotasCadete: CuotaCadete[];
 }
 
-/*TODO: Props debe de contener cuotas para mostrar datos default (si se cambia el anio de un cadete
-deberian de agregarse dinamicamente botones para cambiar entre las cuotas de cada anio en dicho proceso cuotasCadete es posible
-que no tenga las cuotas de x anio) */
-
 export default function ViewCuotasTable({ cuotasCadete }: Props) {
     const months = [
         "Enero",
@@ -57,7 +53,25 @@ export default function ViewCuotasTable({ cuotasCadete }: Props) {
         "Diciembre",
     ];
 
-    const cols = ["ID", "Mes", "Monto", "Estado"];
+    const cols = ["ID Cuota", "Mes", "Monto", "Estado"];
+
+    const estilosEstado = {
+        Pagada: {
+            variant: "outline",
+            badge: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+            punto: "bg-emerald-500",
+        },
+        Pendiente: {
+            variant: "outline",
+            badge: "bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-50",
+            punto: "bg-yellow-500",
+        },
+        Vencida: {
+            variant: "destructive",
+            badge: "bg-red-50 text-red-700 border-red-200 hover:bg-red-50",
+            punto: "bg-red-500",
+        },
+    } as const;
 
     return (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -66,13 +80,13 @@ export default function ViewCuotasTable({ cuotasCadete }: Props) {
 
                 <Table>
                     <TableHeader className="bg-gray-50">
-                        <TableRow>
+                        <TableRow className="hover:bg-transparent">
                             {cols.map((col) => (
                                 <TableHead
                                     key={col}
-                                    className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none"
+                                    className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider select-none"
                                 >
-                                    <div className="flex items-center gap-1.5">
+                                    <div className="flex items-center gap-1.5 justify-center">
                                         <span>{col}</span>
                                     </div>
                                 </TableHead>
@@ -82,7 +96,7 @@ export default function ViewCuotasTable({ cuotasCadete }: Props) {
 
                     <TableBody>
                         {cuotasCadete.length === 0 ? (
-                            <TableRow>
+                            <TableRow className="hover:bg-transparent">
                                 <TableCell
                                     colSpan={5}
                                     className="h-24 text-center text-sm text-muted-foreground"
@@ -91,49 +105,48 @@ export default function ViewCuotasTable({ cuotasCadete }: Props) {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            cuotasCadete.map((registro) => (
-                                <TableRow
-                                    key={registro.id}
-                                    className="transition-colors"
-                                >
-                                    {/* ID */}
-                                    <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                        {registro.cuota.id}
-                                    </TableCell>
+                            cuotasCadete.map((registro) => {
+                                const estilo =
+                                    estilosEstado[
+                                        registro.estado
+                                            .nombre as keyof typeof estilosEstado
+                                    ];
 
-                                    {/* Mes */}
-                                    <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
-                                        {months[registro.cuota.mes - 1]}
-                                    </TableCell>
+                                return (
+                                    <TableRow
+                                        key={registro.id}
+                                        className="transition-colors hover:bg-transparent"
+                                    >
+                                        {/* ID */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 text-center">
+                                            {registro.cuota.id}
+                                        </TableCell>
 
-                                    {/* Monto */}
-                                    <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                        {registro.cuota.monto}
-                                    </TableCell>
+                                        {/* Mes */}
+                                        <TableCell className="px-6 py-4 font-medium text-slate-600 text-center">
+                                            {months[registro.cuota.mes - 1]}
+                                        </TableCell>
 
-                                    {/* Estado */}
-                                    <TableCell className="px-6 py-4">
-                                        {/*BUG:En badge en lugar de link iba success pero la consola tira error. Averiguar.*/}
+                                        {/* Monto */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 text-center">
+                                            {registro.cuota.monto}
+                                        </TableCell>
 
-                                        <Badge
-                                            variant={
-                                                registro.estado.nombre
-                                                    ? "outline"
-                                                    : "destructive"
-                                            }
-                                            className={`gap-1.5 font-medium shadow-none ${registro.estado.nombre ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50" : "bg-red-50 text-red-700 border-red-200 hover:bg-red-50"}`}
-                                        >
-                                            <span
-                                                className={`w-1.5 h-1.5 rounded-full ${registro.estado.nombre
-                                                        ? "bg-emerald-500"
-                                                        : "bg-red-500"
-                                                    }`}
-                                            />
-                                            {registro.estado.nombre}
-                                        </Badge>
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                                        {/* Estado */}
+                                        <TableCell className="px-6 py-4 text-center">
+                                            <Badge
+                                                variant={estilo.variant}
+                                                className={`gap-1.5 font-medium shadow-none ${estilo.badge}`}
+                                            >
+                                                <span
+                                                    className={`w-1.5 h-1.5 rounded-full ${estilo.punto}`}
+                                                />
+                                                {registro.estado.nombre}
+                                            </Badge>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>

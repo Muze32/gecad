@@ -72,7 +72,6 @@ interface Cadete {
 
 interface Props {
     cadete: Cadete;
-    anio_cursado: number;
     estadoCuotas: Estado[];
     estadoCadetes: Estado[];
     tutores: Tutor[];
@@ -81,16 +80,12 @@ interface Props {
 
 export default function Edit({
     cadete,
-    anio_cursado,
     estadoCuotas,
     estadoCadetes,
     tutores,
     cuotasCadeteAgrupadas,
 }: Props) {
-    const [anioCursado, setAnioCursado] = useState<string>(
-        anio_cursado ? String(anio_cursado) : String(cadete.anio),
-    );
-
+    const [anioCursado, setAnioCursado] = useState<string>(String(cadete.anio));
     const cuotasCadete = cuotasCadeteAgrupadas[anioCursado] ?? [];
     const idPendiente = estadoCuotas.length;
 
@@ -166,6 +161,7 @@ export default function Edit({
             <Head title="Editar Cadete" />
 
             <div className="flex-1 space-y-6 p-8 pt-6 max-w-5xl mx-auto">
+                {/*Encabezado */}
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" asChild>
                         <Link href="/cadetes">
@@ -435,35 +431,48 @@ export default function Edit({
                         </CardContent>
                     </Card>
 
-                    {/* Filtro: Selector de cadetes por año de cursado (fuera de la tarjeta principal pero dentro del form si quieres que viajen los datos de cuotas modificadas) */}
-                    <div className="w-full md:w-40">
-                        <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                            Filtrar por año
-                        </label>
-                        <Select
-                            value={String(anioCursado)}
-                            onValueChange={setAnioCursado}
-                        >
-                            <SelectTrigger className="w-full bg-gray-50 border-gray-300">
-                                <SelectValue placeholder="Seleccionar año" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {Array.from(
-                                    { length: cadete.anio },
-                                    (_, index) => {
-                                        const anio = index + 1;
-                                        return (
-                                            <SelectItem
-                                                key={anio}
-                                                value={String(anio)}
-                                            >
-                                                {anio}º año
-                                            </SelectItem>
-                                        );
-                                    },
-                                )}
-                            </SelectContent>
-                        </Select>
+                    {/*Encabezado cuotas */}
+                    <div className="flex justify-between">
+                        <div>
+                            <h2 className="text-3xl font-bold tracking-tight">
+                                Cuotas del cadete
+                            </h2>
+                            <p className="text-muted-foreground">
+                                Visualize las cuotas del {anioCursado}°er año
+                                del cadete.
+                            </p>
+                        </div>
+
+                        {/* Filtro: Selector de cuotas por año de cursado */}
+                        <div className="w-full md:w-40">
+                            <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                                Filtrar por año de cursado
+                            </label>
+                            <Select
+                                value={String(anioCursado)}
+                                onValueChange={setAnioCursado}
+                            >
+                                <SelectTrigger className="w-full bg-gray-50 border-gray-300">
+                                    <SelectValue placeholder="Seleccionar año" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {Array.from(
+                                        { length: cadete.anio },
+                                        (_, index) => {
+                                            const anio = index + 1;
+                                            return (
+                                                <SelectItem
+                                                    key={anio}
+                                                    value={String(anio)}
+                                                >
+                                                    {anio}º año
+                                                </SelectItem>
+                                            );
+                                        },
+                                    )}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
 
                     {/* Tabla de cuotas */}

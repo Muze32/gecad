@@ -160,7 +160,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
     };
 
     const handleExportExcel = () => {
-        //Creamos la query string basándonosen los filtros actuales de la vista
+        //Creamos la query string basándonos en los filtros actuales de la vista
         //Ignoramos 'porPagina porque el Excel debe bajar todas las filas filtradas, no solo 5 o 10
         const params = new URLSearchParams({
             dni: filtros.dni || "",
@@ -380,15 +380,15 @@ gap-4 mb-6"
                 <p className="text-sm text-muted-foreground text-center sm:text-left">
                     Mostrando{" "}
                     <span className="font-semibold text-slate-600">
-                        {cadetes.from ?? 0}
-                    </span>{" "}
+                        {cadetes.from ?? 0}{" "}
+                    </span>
                     a{" "}
                     <span className="font-semibold text-slate-600">
-                        {cadetes.to ?? 0}
-                    </span>{" "}
+                        {cadetes.to ?? 0}{" "}
+                    </span>
                     de{" "}
                     <span className="font-semibold text-slate-600">
-                        {cadetes.total}
+                        {cadetes.total}{" "}
                     </span>
                     cadetes
                 </p>
@@ -412,8 +412,8 @@ gap-4 mb-6"
                     <span className="text-sm text-muted-foreground bg-gray-100/80 border border-gray-200/60 px-3 py-1.5 rounded-lg font-medium">
                         Página{" "}
                         <span className="text-slate-600 font-semibold">
-                            {cadetes.current_page}
-                        </span>{" "}
+                            {cadetes.current_page}{" "}
+                        </span>
                         de{" "}
                         <span className="text-slate-600 font-semibold">
                             {cadetes.last_page}

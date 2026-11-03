@@ -67,39 +67,16 @@ class CadeteController extends Controller
     public function create()
     {
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
+        $cuotasAgrupadas = Cuota::where('anio', 2026)
+            ->orderBy('anio_cursado')
+            ->get()
+            ->groupBy('anio_cursado');
 
         return Inertia::render('Cadetes/Create', [
             'estadoCadetes' => EstadoCadete::all(),
             'estadoCuotas' => EstadoCuota::all(),
-            'cuotas' => Cuota::orderBy('anio_cursado')->orderBy('fecha_vencimiento')->get(),
+            'cuotasAgrupadas' => $cuotasAgrupadas,
             'tutores' => $tutores,
-        ]);
-    }
-
-    private function updateCuotasCadete(Cadete $cadete, array $cuotasValidadas): void
-    {
-        $cuotas = collect($cuotasValidadas ?? [])
-            ->mapWithKeys(fn($cuota) => [
-                $cuota['id'] => ['estado_id' => $cuota['estado_id']],
-            ])
-            ->all();
-
-        $cadete->cuotas()->sync($cuotas);
-    }
-
-    private function createCadete(array $validated): Cadete
-    {
-        return Cadete::create([
-            'dni' => $validated['dni'],
-            'apellido' => $validated['apellido'],
-            'nombre' => $validated['nombre'],
-            'email' => $validated['email'],
-            'telefono' => $validated['telefono'],
-            'direccion_cursado' => $validated['direccion_cursado'],
-            'direccion_real' => $validated['direccion_real'],
-            'anio' => $validated['anio'],
-            'estado_id' => $validated['estado_id'],
-            'tutor_id' => $validated['tutor_id'],
         ]);
     }
 
@@ -151,24 +128,6 @@ class CadeteController extends Controller
             ->with('success', 'Cuotas generadas correctamente');
     }
 
-    private function loadCadeteRelations(Cadete $cadete): void
-    {
-        $cadete->load([
-            'cuotasCadete' => function ($query) {
-                $query->whereHas('cuota', function ($query) {
-                    $query->where('anio', 2026);
-                })->orderBy(
-                    Cuota::select('mes')
-                        ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
-                );
-            },
-            'cuotasCadete.cuota',
-            'cuotasCadete.estado',
-            'estado',
-            'tutor',
-        ]);
-    }
-
     #[Middleware('permission:ver cadetes')]
     public function show(Request $request, Cadete $cadete)
     {
@@ -180,9 +139,13 @@ class CadeteController extends Controller
 
         $this->loadCadeteRelations($cadete);
 
+        $cuotasCadeteAgrupadas = $cadete->cuotasCadete
+            ->groupBy(fn($registro) => $registro->cuota->anio_cursado);
+
         return Inertia::render('Cadetes/Show', [
             'cadete' => $cadete,
             'anio_cursado' => $anio_cursado,
+            'cuotasCadeteAgrupadas' => $cuotasCadeteAgrupadas,
         ]);
     }
 
@@ -197,20 +160,14 @@ class CadeteController extends Controller
 
         $this->loadCadeteRelations($cadete);
 
-        // 2. Y tus cuotas del cadete agrupadas igual que antes
-        $cuotasCadeteAgrupadas = $cadete->cuotasCadete()
-            ->with(['cuota', 'estado'])
-            ->get()
-            ->groupBy(function ($cuotaCadete) {
-                return $cuotaCadete->cuota->anio_cursado;
-            });
+        $cuotasCadeteAgrupadas = $cadete->cuotasCadete
+            ->groupBy(fn($registro) => $registro->cuota->anio_cursado);
 
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
 
         return Inertia::render('Cadetes/Edit', [
             'cadete' => $cadete,
-            'anio_cursado',
-            $anio_cursado,
+            'anio_cursado' => $anio_cursado,
             'estadoCuotas' => EstadoCuota::all(),
             'estadoCadetes' => EstadoCadete::all(),
             'tutores' => $tutores,
@@ -263,12 +220,15 @@ class CadeteController extends Controller
     #[Middleware('permission:descargar reportes')]
     public function ficha(Cadete $cadete)
     {
-        $cadete->load('cuotas');
-        $fecha = date("d-m-Y");
+        $this->loadCadeteRelations($cadete);
+
+        $cuotasCadeteAgrupadas = $cadete->cuotasCadete
+            ->groupBy(fn($registro) => $registro->cuota->anio_cursado)
+            ->sortKeys();
 
         $pdf = Pdf::loadView('cadetes.ficha', [
             'cadete' => $cadete,
-            'fecha' => $fecha,
+            'cuotasCadeteAgrupadas' => $cuotasCadeteAgrupadas,
         ]);
 
         return $pdf->download('ficha-' . $cadete->id . '.pdf');
@@ -283,5 +243,50 @@ class CadeteController extends Controller
             new CadetesExport($validated),
             'reporte_cadetes.xlsx'
         );
+    }
+
+    private function updateCuotasCadete(Cadete $cadete, array $cuotasValidadas): void
+    {
+        $cuotas = collect($cuotasValidadas ?? [])
+            ->mapWithKeys(fn($cuota) => [
+                $cuota['id'] => ['estado_id' => $cuota['estado_id']],
+            ])
+            ->all();
+
+        $cadete->cuotas()->sync($cuotas);
+    }
+
+    private function createCadete(array $validated): Cadete
+    {
+        return Cadete::create([
+            'dni' => $validated['dni'],
+            'apellido' => $validated['apellido'],
+            'nombre' => $validated['nombre'],
+            'email' => $validated['email'],
+            'telefono' => $validated['telefono'],
+            'direccion_cursado' => $validated['direccion_cursado'],
+            'direccion_real' => $validated['direccion_real'],
+            'anio' => $validated['anio'],
+            'estado_id' => $validated['estado_id'],
+            'tutor_id' => $validated['tutor_id'],
+        ]);
+    }
+
+    private function loadCadeteRelations(Cadete $cadete): void
+    {
+        $cadete->load([
+            'cuotasCadete' => function ($query) {
+                $query->whereHas('cuota', function ($query) {
+                    $query->where('anio', 2026);
+                })->orderBy(
+                    Cuota::select('mes')
+                        ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
+                );
+            },
+            'cuotasCadete.cuota',
+            'cuotasCadete.estado',
+            'estado',
+            'tutor',
+        ]);
     }
 }

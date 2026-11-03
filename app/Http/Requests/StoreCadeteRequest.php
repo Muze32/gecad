@@ -3,12 +3,33 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 class StoreCadeteRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
+    }
+
+    private function isAssigned($register): bool
+    {
+        return $register['estado_id'] !== -1;
+    }
+
+    #[Override]
+    protected function prepareForValidation(): void
+    {
+        $registros = $this->input('cuotas', []);
+
+        $registrosFiltrados = array_filter(
+            $registros,
+            fn($register) => $this->isAssigned($register)
+        );
+
+        $this->merge([
+            'cuotas' => array_values($registrosFiltrados),
+        ]);
     }
 
     public function rules(): array

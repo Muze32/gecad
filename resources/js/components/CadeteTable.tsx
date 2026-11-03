@@ -52,6 +52,24 @@ export default function CadeteTable({
         { campo: "estado_id", texto: "estado" },
     ];
 
+    const estilosEstado = {
+        "Al día": {
+            variant: "outline",
+            badge: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+            punto: "bg-emerald-500",
+        },
+        Moroso: {
+            variant: "destructive",
+            badge: "bg-red-50 text-red-700 border-red-200 hover:bg-red-50",
+            punto: "bg-red-500",
+        },
+        Inactivo: {
+            variant: "outline",
+            badge: "bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-50",
+            punto: "bg-yellow-500",
+        },
+    } as const;
+
     return (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
@@ -90,110 +108,110 @@ export default function CadeteTable({
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            cadetes.map((cadete) => (
-                                <TableRow
-                                    key={cadete.id}
-                                    className="transition-colors"
-                                >
-                                    {/* DNI */}
-                                    <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                        {cadete.dni}
-                                    </TableCell>
+                            cadetes.map((cadete) => {
+                                const estilo =
+                                    estilosEstado[
+                                        cadete.estado
+                                            .nombre as keyof typeof estilosEstado
+                                    ];
 
-                                    {/* Nombre */}
-                                    <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
-                                        {cadete.apellido}, {cadete.nombre}
-                                    </TableCell>
+                                return (
+                                    <TableRow
+                                        key={cadete.id}
+                                        className="transition-colors"
+                                    >
+                                        {/* DNI */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
+                                            {cadete.dni}
+                                        </TableCell>
 
-                                    {/* Año */}
-                                    <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
-                                        {cadete.anio}
-                                    </TableCell>
+                                        {/* Nombre */}
+                                        <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
+                                            {cadete.apellido}, {cadete.nombre}
+                                        </TableCell>
 
-                                    {/* Estado */}
-                                    <TableCell className="px-6 py-4">
-                                        {/*BUG:En badge en lugar de link iba success pero la consola tira error. Averiguar.*/}
+                                        {/* Año */}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900 text-center align-middle">
+                                            {cadete.anio}
+                                        </TableCell>
 
-                                        <Badge
-                                            variant={
-                                                cadete.estado.nombre
-                                                    ? "outline"
-                                                    : "destructive"
-                                            }
-                                            className={`gap-1.5 font-medium shadow-none ${cadete.estado.nombre ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50" : "bg-red-50 text-red-700 border-red-200 hover:bg-red-50"}`}
-                                        >
-                                            <span
-                                                className={`w-1.5 h-1.5 rounded-full ${
-                                                    cadete.estado.nombre
-                                                        ? "bg-emerald-500"
-                                                        : "bg-red-500"
-                                                }`}
-                                            />
-                                            {cadete.estado.nombre}
-                                        </Badge>
-                                    </TableCell>
+                                        {/* Estado */}
+                                        <TableCell className="px-6 py-4">
+                                            <Badge
+                                                variant={estilo.variant}
+                                                className={`gap-1.5 font-medium shadow-none ${estilo.badge}`}
+                                            >
+                                                <span
+                                                    className={`w-1.5 h-1.5 rounded-full ${
+                                                        estilo.punto
+                                                    }`}
+                                                />
+                                                {cadete.estado.nombre}
+                                            </Badge>
+                                        </TableCell>
 
-                                    {/* Acciones */}
-                                    <TableCell className="px-6 py-4 text-right whitespace-nowrap">
-                                        <div className="flex items-center justify-end gap-1.5">
-                                            {/* Botón Ver */}
-                                            {can("ver cadetes") && (
-                                                <Button
-                                                    asChild
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-slate-600 hover:text-slate-900"
-                                                    title="Ver detalles de la cadete"
-                                                >
-                                                    <Link
-                                                        href={`/cadetes/${cadete.id}`}
+                                        {/* Acciones */}
+                                        <TableCell className="px-6 py-4 text-right whitespace-nowrap">
+                                            <div className="flex items-center justify-end gap-1.5">
+                                                {/* Botón Ver */}
+                                                {can("ver cadetes") && (
+                                                    <Button
+                                                        asChild
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="h-8 text-slate-600 hover:text-slate-900"
+                                                        title="Ver detalles de la cadete"
                                                     >
-                                                        <Eye className="w-4 h-4 mr-1.5" />
-                                                        Ver
-                                                    </Link>
-                                                </Button>
-                                            )}
+                                                        <Link
+                                                            href={`/cadetes/${cadete.id}`}
+                                                        >
+                                                            <Eye className="w-4 h-4 mr-1.5" />
+                                                            Ver
+                                                        </Link>
+                                                    </Button>
+                                                )}
 
-                                            {/* Botón Editar */}
-                                            {can("editar cadetes") && (
-                                                <Button
-                                                    asChild
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50"
-                                                    title="Editar cadete"
-                                                >
-                                                    <Link
-                                                        href={`/cadetes/${cadete.id}/edit`}
+                                                {/* Botón Editar */}
+                                                {can("editar cadetes") && (
+                                                    <Button
+                                                        asChild
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="h-8 text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50"
+                                                        title="Editar cadete"
                                                     >
-                                                        <Pencil className="w-4 h-4 mr-1.5" />
-                                                        Editar
-                                                    </Link>
-                                                </Button>
-                                            )}
+                                                        <Link
+                                                            href={`/cadetes/${cadete.id}/edit`}
+                                                        >
+                                                            <Pencil className="w-4 h-4 mr-1.5" />
+                                                            Editar
+                                                        </Link>
+                                                    </Button>
+                                                )}
 
-                                            {/* Botón Eliminar */}
-                                            {can("eliminar cadetes") && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        handleEliminar(
-                                                            cadete.id,
-                                                        )
-                                                    }
-                                                    className="h-8 cursor-pointer text-red-600 hover:text-red-900 hover:bg-red-50"
-                                                    title="Eliminar cadete"
-                                                >
-                                                    <Trash2 className="w-4 h-4 mr-1.5" />
-                                                    Eliminar
-                                                </Button>
-                                            )}
-                                            {/* Agregar PDF */}
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                                                {/* Botón Eliminar */}
+                                                {can("eliminar cadetes") && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            handleEliminar(
+                                                                cadete.id,
+                                                            )
+                                                        }
+                                                        className="h-8 cursor-pointer text-red-600 hover:text-red-900 hover:bg-red-50"
+                                                        title="Eliminar cadete"
+                                                    >
+                                                        <Trash2 className="w-4 h-4 mr-1.5" />
+                                                        Eliminar
+                                                    </Button>
+                                                )}
+                                                {/* Agregar PDF */}
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>

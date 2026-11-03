@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from "@inertiajs/react";
-import { type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import {
     Card,
@@ -17,11 +17,12 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import CreateCuotasTable from "@/components/CreateCuotasTable";
 
 interface Cuota {
     id: number;
-    anio_cursado: number;
-    fecha_vencimiento: string;
+    mes: number;
+    monto: number;
 }
 
 interface Estado {
@@ -43,19 +44,22 @@ interface EstadoCadete {
 interface Props {
     estadoCadetes: EstadoCadete[];
     estadoCuotas: Estado[];
-    cuotas: Cuota[];
+    cuotasAgrupadas: Record<string, Cuota[]>;
     tutores: Tutor[];
 }
+
+/*TODO: Agregar un boton para asignar rapidamente cuotas a un cadete. (Por ejemplo a pendiente si avanzo de anio)
+Decidir que hacer (probablemnte prohibir) si por ej. se envia un cadete de 2do anio con una mezcla de cuotas asignadas y no
+asignadas en un mismo anio. El planteo actual es que eso no debe de ser posible */
 
 export default function Create({
     estadoCadetes,
     estadoCuotas,
-    cuotas,
+    cuotasAgrupadas,
     tutores,
 }: Props) {
-    const idPendiente = estadoCuotas.find(
-        (estado) => estado.nombre === "Pendiente",
-    )!.id;
+    const [anioCursado, setAnioCursado] = useState<string>("1");
+    const cuotas = cuotasAgrupadas[anioCursado] ?? [];
 
     const { data, setData, post, processing, errors } = useForm({
         dni: "",
@@ -70,36 +74,28 @@ export default function Create({
         tutor_id: tutores[0].id,
         cuotas: cuotas.map((cuota) => ({
             id: cuota.id,
-            estado_id: idPendiente,
+            estado_id: -1,
         })),
     });
 
-    const getEstadoCuota = (id: number): string => {
-        const estado = data.cuotas.find((cuota) => cuota.id === id)!.estado_id;
+    const getEstado = (id: number): Estado => {
+        const cuota = data.cuotas.find((cuota) => cuota.id === id);
+        const estadoId = cuota?.estado_id ?? -1;
+        const estado = estadoCuotas.find((estado) => estado.id === estadoId);
 
-        return String(estado);
+        return { id: estadoId, nombre: estado?.nombre ?? "No asignada" };
     };
 
     const cambiarCuota = (id: number, estado_id: number): void => {
-        const nuevasCuotas = data.cuotas.map((cuota) =>
-            cuota.id === id ? { ...cuota, estado_id } : cuota,
-        );
+        const existe = data.cuotas.some((cuota) => cuota.id === id);
+
+        const nuevasCuotas = existe
+            ? data.cuotas.map((cuota) =>
+                  cuota.id === id ? { ...cuota, estado_id } : cuota,
+              )
+            : [...data.cuotas, { id, estado_id }];
 
         setData("cuotas", nuevasCuotas);
-    };
-
-    const capitalizeFirstLetter = (val: string): string => {
-        return val.charAt(0).toUpperCase() + val.slice(1);
-    };
-
-    const formatearFecha = (fechaString: string): string => {
-        const fecha = new Date(fechaString);
-
-        const monthString = new Intl.DateTimeFormat("es-AR", {
-            month: "long",
-        }).format(fecha);
-
-        return capitalizeFirstLetter(monthString);
     };
 
     const submit = (e: FormEvent) => {
@@ -111,7 +107,8 @@ export default function Create({
         <>
             <Head title="Nuevo Cadete" />
 
-            <div className="flex-1 space-y-6 p-8 pt-6 max-w-2xl mx-auto">
+            <div className="flex-1 space-y-6 p-8 pt-6 max-w-5xl mx-auto">
+                {/*Encabezado */}
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" asChild>
                         <Link href="/cadetes">
@@ -128,18 +125,19 @@ export default function Create({
                     </div>
                 </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <UserPlus className="h-5 w-5 text-muted-foreground" />
-                            Datos del cadete
-                        </CardTitle>
-                        <CardDescription>
-                            Complete los campos obligatorios para dar el alta.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={submit} className="space-y-4">
+                <form onSubmit={submit} className="space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <UserPlus className="h-5 w-5 text-muted-foreground" />
+                                Datos del cadete
+                            </CardTitle>
+                            <CardDescription>
+                                Complete los campos obligatorios para dar el
+                                alta.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
                             {/*DNI */}
                             <div className="space-y-1.5">
                                 <label className="text-sm font-medium">
@@ -383,56 +381,69 @@ export default function Create({
                                     </Select>
                                 </div>
                             </div>
+                        </CardContent>
+                    </Card>
 
-                            {/*Cuotas */}
-                            <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-                                {cuotas.map((cuota) => (
-                                    <span key={cuota.id}>
-                                        <Label>{formatearFecha(cuota.fecha_vencimiento)} - {cuota.anio_cursado}°er año</Label>
+                    {/*Encabezado cuotas */}
+                    <div className="flex justify-between">
+                        <div>
+                            <h2 className="text-3xl font-bold tracking-tight">
+                                Cuotas del cadete
+                            </h2>
+                            <p className="text-muted-foreground">
+                                Visualize las cuotas del {anioCursado}°er año
+                                del cadete.
+                            </p>
+                        </div>
 
-                                        <Select
-                                            value={getEstadoCuota(cuota.id)}
-                                            onValueChange={(estado_id) =>
-                                                cambiarCuota(
-                                                    cuota.id,
-                                                    Number(estado_id),
-                                                )
-                                            }
-                                        >
-                                            <SelectTrigger className="h-10">
-                                                <SelectValue placeholder="Seleccionar estado" />
-                                            </SelectTrigger>
+                        {/* Filtro: Selector de cuotas por año de cursado */}
+                        <div className="w-full md:w-40">
+                            <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                                Filtrar por año de cursado
+                            </label>
+                            <Select
+                                value={String(anioCursado)}
+                                onValueChange={setAnioCursado}
+                            >
+                                <SelectTrigger className="w-full bg-gray-50 border-gray-300">
+                                    <SelectValue placeholder="Seleccionar año" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {Array.from(
+                                        { length: data.anio },
+                                        (_, index) => {
+                                            const anio = index + 1;
+                                            return (
+                                                <SelectItem
+                                                    key={anio}
+                                                    value={String(anio)}
+                                                >
+                                                    {anio}º año
+                                                </SelectItem>
+                                            );
+                                        },
+                                    )}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
 
-                                            <SelectContent>
-                                                {estadoCuotas.map((estado) => (
-                                                    <SelectItem
-                                                        key={estado.id}
-                                                        value={String(
-                                                            estado.id,
-                                                        )}
-                                                    >
-                                                        {estado.nombre}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </span>
-                                ))}
-                            </div>
+                    <CreateCuotasTable
+                        cuotas={cuotas}
+                        estadoCuotas={estadoCuotas}
+                        cambiarCuota={cambiarCuota}
+                        getEstado={getEstado}
+                    ></CreateCuotasTable>
 
-                            <div className="flex justify-end gap-3 pt-4 border-t border-border">
-                                <Button variant="outline" type="button" asChild>
-                                    <Link href="/cadetes">Cancelar</Link>
-                                </Button>
-                                <Button type="submit" disabled={processing}>
-                                    {processing
-                                        ? "Guardando..."
-                                        : "Guardar Cadete"}
-                                </Button>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                    <div className="flex justify-end gap-3 pt-4 border-t border-border">
+                        <Button variant="outline" type="button" asChild>
+                            <Link href="/cadetes">Cancelar</Link>
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing ? "Guardando..." : "Guardar Cadete"}
+                        </Button>
+                    </div>
+                </form>
             </div>
         </>
     );

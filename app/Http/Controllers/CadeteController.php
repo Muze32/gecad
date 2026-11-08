@@ -69,6 +69,7 @@ class CadeteController extends Controller
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
         $cuotasAgrupadas = Cuota::where('anio', 2026)
             ->orderBy('anio_cursado')
+            ->orderBy('mes')
             ->get()
             ->groupBy('anio_cursado');
 

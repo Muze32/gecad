@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, User, FileText } from "lucide-react";
-import CuotasTable from "@/components/CuotasTable";
+import CuotasCadeteTable from "@/components/CuotasCadeteTable";
 import {
     Select,
     SelectTrigger,
@@ -269,7 +269,7 @@ export default function Show({
                         </div>
                     </div>
 
-<CuotasTable 
+<CuotasCadeteTable 
     cuotas={cuotasCadete} 
 />                </div>
             </div>

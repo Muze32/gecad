@@ -17,7 +17,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import CuotasTable from "@/components/CuotasTable";
+import CuotasTable from "@/components/CuotasCadeteTable";
 
 interface Cadete {
     id: number;

@@ -1,11 +1,12 @@
 <?php
 
-use App\Http\Controllers\TutorController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CadeteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\TutorController;
+use App\Http\Controllers\CuotaController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -27,7 +28,7 @@ Route::resource('cadetes', CadeteController::class);
 Route::resource('roles', RoleController::class);
 Route::resource('users', UserController::class);
 Route::resource('tutores', TutorController::class);
-
+Route::resource('cuotas', CuotaController::class);
 
 // Exceptuamos create, show y edit
 //porque se gestionan dinámicamente en el index con formularios reactivos en línea.

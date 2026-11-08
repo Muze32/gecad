@@ -58,7 +58,7 @@ class IndexCadeteRequest extends FormRequest
             'apellido' => ['nullable', 'string', 'max:255'],
             'nombre' => ['nullable', 'string', 'max:255'],
             'anio' => ['nullable', 'integer', 'min:1', 'max:3'],
-            'estadoId' => ['nullable', 'exists:estado_cadetes,id'],
+            'estadoId' => ['nullable', 'integer', 'exists:estado_cadetes,id'],
             'orden' => ['nullable', 'string', 'in:dni,nombre,anio,estado_id'],
             'direccion' => ['required', 'string', 'in:asc,desc'],
             'porPagina' => ['required', 'integer', 'in:5,10,20'],

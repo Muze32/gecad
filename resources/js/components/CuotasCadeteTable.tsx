@@ -33,7 +33,7 @@ interface Props {
     mostrarFechaPago?: boolean;
 }
 
-export default function CuotasTable({
+export default function CuotasCadeteTable({
     cuotas,
     renderAcciones,
     mostrarFechaPago = false,

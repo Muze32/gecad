@@ -32,11 +32,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import TutorTable from "@/components/TutorTable";
 
-interface Estado {
-    id: number;
-    nombre: string;
-}
-
 interface Tutor {
     id: number;
     dni: string;
@@ -76,7 +71,6 @@ interface Filtros {
 
 interface Props {
     tutores: TutoresPaginados;
-    estados: Estado[];
     filtros: Filtros;
     flash?: {
         success?: string;

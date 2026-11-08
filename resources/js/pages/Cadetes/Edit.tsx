@@ -17,7 +17,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import CuotasTable from "@/components/CuotasTable";
+import CuotasCadeteTable from "@/components/CuotasCadeteTable";
 import {
     AlertDialog,
     AlertDialogContent,
@@ -178,7 +178,8 @@ export default function Edit({
                                 Editar Cadete
                             </h2>
                             <p className="text-muted-foreground">
-                                Modificar la información del cadete en el sistema.
+                                Modificar la información del cadete en el
+                                sistema.
                             </p>
                         </div>
                     </div>
@@ -191,7 +192,8 @@ export default function Edit({
                                     Datos del cadete
                                 </CardTitle>
                                 <CardDescription>
-                                    Complete los campos obligatorios para actualizar.
+                                    Complete los campos obligatorios para
+                                    actualizar.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
@@ -227,7 +229,10 @@ export default function Edit({
                                             value={data.apellido}
                                             placeholder="Ej: Gomez"
                                             onChange={(e) =>
-                                                setData("apellido", e.target.value)
+                                                setData(
+                                                    "apellido",
+                                                    e.target.value,
+                                                )
                                             }
                                             className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
@@ -247,7 +252,10 @@ export default function Edit({
                                             value={data.nombre}
                                             placeholder="Ej: Juan Manuel"
                                             onChange={(e) =>
-                                                setData("nombre", e.target.value)
+                                                setData(
+                                                    "nombre",
+                                                    e.target.value,
+                                                )
                                             }
                                             className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
@@ -290,7 +298,10 @@ export default function Edit({
                                             value={data.telefono}
                                             placeholder="Ej: 3871234567"
                                             onChange={(e) =>
-                                                setData("telefono", e.target.value)
+                                                setData(
+                                                    "telefono",
+                                                    e.target.value,
+                                                )
                                             }
                                             className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
@@ -372,7 +383,9 @@ export default function Edit({
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
                                                 {estadoCadetes.map((estado) => (
                                                     <SelectItem
-                                                        value={String(estado.id)}
+                                                        value={String(
+                                                            estado.id,
+                                                        )}
                                                         key={estado.id}
                                                     >
                                                         {estado.nombre}
@@ -396,9 +409,15 @@ export default function Edit({
                                                 <SelectValue placeholder="Seleccionar año" />
                                             </SelectTrigger>
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                                <SelectItem value="1">1</SelectItem>
-                                                <SelectItem value="2">2</SelectItem>
-                                                <SelectItem value="3">3</SelectItem>
+                                                <SelectItem value="1">
+                                                    1
+                                                </SelectItem>
+                                                <SelectItem value="2">
+                                                    2
+                                                </SelectItem>
+                                                <SelectItem value="3">
+                                                    3
+                                                </SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
@@ -479,27 +498,35 @@ export default function Edit({
                             </div>
                         </div>
 
-<CuotasTable
-    cuotas={cuotasCadete}
-    mostrarFechaPago={true}
-    renderAcciones={(registro) => (
-        <Select
-            value={getEstadoCuota(registro.cuota.id)}
-            onValueChange={(value) => cambiarCuota(registro.cuota.id, Number(value))}
-        >
-            <SelectTrigger className="w-48 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                <SelectValue placeholder="Seleccionar estado" />
-            </SelectTrigger>
-            <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                {estadoCuotas.map((est) => (
-                    <SelectItem key={est.id} value={String(est.id)}>
-                        {est.nombre}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    )}
-/>
+                        <CuotasCadeteTable
+                            cuotas={cuotasCadete}
+                            mostrarFechaPago={true}
+                            renderAcciones={(registro) => (
+                                <Select
+                                    value={getEstadoCuota(registro.cuota.id)}
+                                    onValueChange={(value) =>
+                                        cambiarCuota(
+                                            registro.cuota.id,
+                                            Number(value),
+                                        )
+                                    }
+                                >
+                                    <SelectTrigger className="w-48 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                        <SelectValue placeholder="Seleccionar estado" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                        {estadoCuotas.map((est) => (
+                                            <SelectItem
+                                                key={est.id}
+                                                value={String(est.id)}
+                                            >
+                                                {est.nombre}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
+                        />
                         {/* Botones de acción */}
                         <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                             <Button
@@ -520,16 +547,19 @@ export default function Edit({
                         </div>
                     </form>
 
-                    <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                    <AlertDialog
+                        open={isModalOpen}
+                        onOpenChange={setIsModalOpen}
+                    >
                         <AlertDialogContent className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
                             <AlertDialogHeader>
                                 <AlertDialogTitle>
                                     ¿Generar cuotas faltantes?
                                 </AlertDialogTitle>
                                 <AlertDialogDescription className="text-muted-foreground">
-                                    El cadete actual no cuenta con las cuotas del
-                                    año seleccionado, se recomienda crear dichas
-                                    cuotas.
+                                    El cadete actual no cuenta con las cuotas
+                                    del año seleccionado, se recomienda crear
+                                    dichas cuotas.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
 

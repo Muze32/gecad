@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCadeteRequest;
-use App\Http\Requests\UpdateCadeteRequest;
 use Illuminate\Http\Request;
 use App\Models\Cadete;
 use App\Models\EstadoCadete;
@@ -14,10 +12,12 @@ use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\CadetesExport;
-use App\Http\Requests\IndexCadeteRequest;
-use App\Http\Requests\ExportCadeteRequest;
 use App\Models\Tutor;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Http\Requests\Cadetes\IndexCadeteRequest;
+use App\Http\Requests\Cadetes\ExportCadeteRequest;
+use App\Http\Requests\Cadetes\StoreCadeteRequest;
+use App\Http\Requests\Cadetes\UpdateCadeteRequest;
 
 class CadeteController extends Controller
 {

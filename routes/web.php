@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TutorController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CadeteController;
 use App\Http\Controllers\UserController;
@@ -25,6 +26,7 @@ Route::put('/cadetes/{cadete}/generate', [
 Route::resource('cadetes', CadeteController::class);
 Route::resource('roles', RoleController::class);
 Route::resource('users', UserController::class);
+Route::resource('tutores', TutorController::class);
 
 
 // Exceptuamos create, show y edit

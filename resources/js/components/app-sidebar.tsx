@@ -7,6 +7,7 @@ import {
     Shield,
     ShieldHalf,
     Users,
+    UserCheck,
 } from "lucide-react";
 import AppLogo from "@/components/app-logo";
 import { NavFooter } from "@/components/nav-footer";
@@ -42,6 +43,12 @@ const mainNavItems: NavItem[] = [
         href: "/cadetes",
         icon: GraduationCap,
         permission: "listar cadetes",
+    },
+    {
+        title: "Tutores",
+        href: "/tutores",
+        icon: UserCheck,
+        permission: "listar tutores",
     },
     {
         title: "Roles",

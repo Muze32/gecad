@@ -17,16 +17,19 @@ class RolesAndPermissionsSeeder extends Seeder
         //Limpiar la caché de los permisos de Spatie
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        //Crear permisos
-        Permission::firstOrCreate(['name' => 'listar cadetes']);
-        Permission::firstOrCreate(['name' => 'listar usuarios']);
-        Permission::firstOrCreate(['name' => 'listar roles']);
-        Permission::firstOrCreate(['name' => 'listar permisos']);
-        Permission::firstOrCreate(['name' => 'crear cadetes']);
-        Permission::firstOrCreate(['name' => 'ver cadetes']);
-        Permission::firstOrCreate(['name' => 'editar cadetes']);
-        Permission::firstOrCreate(['name' => 'eliminar cadetes']);
-        Permission::firstOrCreate(['name' => 'descargar reportes']);
+        //Define por los permisos del sistema
+        $modulos = [
+            'cadetes' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
+            'tutores' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
+            'cuotas' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
+        ];
+
+        //Crea los permisos
+        foreach ($modulos as $modulo => $acciones) {
+            foreach ($acciones as $accion) {
+                Permission::firstOrCreate(['name' => "$accion $modulo"]);
+            }
+        }
 
         //Crear roles
         $roleSuperAdmin = Role::firstOrCreate(['name' => 'super-admin']);

@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Tutor;
+use App\Models\Cadete;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Inertia\Inertia;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Http\Requests\Tutores\IndexTutorRequest;
+use App\Http\Requests\Tutores\StoreTutorRequest;
+use App\Http\Requests\Tutores\UpdateTutorRequest;
+
+class TutorController extends Controller
+{
+    #[Middleware('permission:listar tutores')]
+    public function index(IndexTutorRequest $request)
+    {
+        //Obtiene los campos para filtrar los tutores por nombre y por cuotas
+        $validated = $request->validated();
+
+        $tutores = Tutor::query()
+            ->when($validated['dni'] !== '', function ($query) use ($validated) {
+                $query->where('dni', 'like', "{$validated['dni']}%");
+            })
+            ->when($validated['apellido'] !== '', function ($query) use ($validated) {
+                $query->where('apellido', 'like', "%{$validated['apellido']}%");
+            })
+            ->when($validated['nombre'] !== '', function ($query) use ($validated) {
+                $query->where('nombre', 'like', "%{$validated['nombre']}%");
+            })
+            ->orderBy($validated['orden'], $validated['direccion'])
+            ->paginate($validated['porPagina'])
+            ->withQueryString();
+
+        return Inertia::render('Tutores/Index', [
+            'tutores' => $tutores,
+            'filtros' => [
+                'dni' => $validated['dni'],
+                'apellido' => $validated['apellido'],
+                'nombre' => $validated['nombre'],
+                'orden' => $validated['orden'],
+                'direccion' => $validated['direccion'],
+                'porPagina' => $validated['porPagina'],
+            ],
+        ]);
+    }
+
+    #[Middleware('permission:crear tutores')]
+    public function create()
+    {
+        $cadetes = Cadete::query()->select('id', 'apellido', 'nombre')->get();
+
+        return Inertia::render('Tutores/Create', [
+            'cadetes' => $cadetes,
+        ]);
+    }
+
+    #[Middleware('permission:crear tutores')]
+    public function store(StoreTutorRequest $request): RedirectResponse
+    {
+        //Valida la informacion
+        $validated = $request->validated();
+
+        //Crea el Tutor con la informacion validada
+        $this->createTutor($validated);
+
+        return redirect()
+            ->route('tutores.index')
+            ->with('success', 'Tutor creado correctamente');
+    }
+
+    #[Middleware('permission:ver tutores')]
+    public function show(Tutor $tutore)
+    {
+        return Inertia::render('Tutores/Show', [
+            'tutor' => $tutore,
+        ]);
+    }
+
+    #[Middleware('permission:editar tutores')]
+    public function edit(Tutor $tutore)
+    {
+        $cadetes = Cadete::query()->select('id', 'apellido', 'nombre')->get();
+
+        return Inertia::render('Tutores/Edit', [
+            'tutor' => $tutore,
+            'cadetes' => $cadetes,
+        ]);
+    }
+
+    #[Middleware('permission:editar tutores')]
+    public function update(UpdateTutorRequest $request, Tutor $tutor): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        //Actualiza el Tutor con los datos validados
+        $this->updateTutor($tutor, $validated);
+
+        return redirect()
+            ->route('tutores.index')
+            ->with('success', 'Tutor actualizado correctamente');
+    }
+
+    #[Middleware('permission:eliminar tutores')]
+    public function destroy(Tutor $tutore): RedirectResponse
+    {
+        $tutore->delete();
+
+        return redirect()
+            ->route('tutores.index')
+            ->with('success', 'Tutor eliminado correctamente');
+    }
+
+    #[Middleware('permission:descargar reportes')]
+    public function ficha(Tutor $tutore)
+    {
+        $pdf = Pdf::loadView('tutores.ficha', [
+            'tutor' => $tutore,
+        ]);
+
+        return $pdf->download('ficha-' . $tutore->id . '.pdf');
+    }
+
+    private function createTutor(array $validated): Tutor
+    {
+        return Tutor::create([
+            'dni' => $validated['dni'],
+            'apellido' => $validated['apellido'],
+            'nombre' => $validated['nombre'],
+            'email' => $validated['email'],
+            'telefono' => $validated['telefono'],
+            'direccion' => $validated['direccion'],
+        ]);
+    }
+
+    private function updateTutor(Tutor $Tutor, array $validated)
+    {
+        $Tutor->update([
+            'dni' => $validated['dni'],
+            'apellido' => $validated['apellido'],
+            'nombre' => $validated['nombre'],
+            'email' => $validated['email'],
+            'telefono' => $validated['telefono'],
+            'direccion' => $validated['direccion'],
+        ]);
+    }
+}

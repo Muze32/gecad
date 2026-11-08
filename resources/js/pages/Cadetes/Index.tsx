@@ -9,6 +9,7 @@ import {
     Loader2,
     Plus,
     Search,
+    RefreshCw,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,6 +33,7 @@ import {
 import CadeteTable from "@/components/CadeteTable";
 
 interface Estado {
+    id: number;
     nombre: string;
 }
 
@@ -75,11 +77,6 @@ interface Filtros {
     porPagina: string;
 }
 
-interface Estado {
-    id: number;
-    nombre: string;
-}
-
 interface Props {
     cadetes: CadetesPaginados;
     estados: Estado[];
@@ -100,31 +97,29 @@ export default function Index({ cadetes, estados, filtros }: Props) {
     const [porPagina, setPorPagina] = useState(filtros.porPagina ?? 5);
     const { can } = useAuth();
 
-    // 1. Declaramos estados controlados para el modal y la carga del backend
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [idSeleccionado, setIdSeleccionado] = useState<number | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleEliminar = (id: number) => {
         setIdSeleccionado(id);
-        setIsModalOpen(true); // Abre el modal de Shadcn de forma controlada
+        setIsModalOpen(true);
     };
 
     const ejecutarEliminacion = () => {
         if (!idSeleccionado) return;
-        setIsDeleting(true); // Activamos spinner de carga
+        setIsDeleting(true);
         router.delete(`/cadetes/${idSeleccionado}`, {
             onSuccess: () => {
                 setIsModalOpen(false);
                 setIdSeleccionado(null);
             },
-            onFinish: () => setIsDeleting(false), // Apagamos spinner
+            onFinish: () => setIsDeleting(false),
         });
     };
 
     const aplicarFiltros = (e: FormEvent) => {
         e.preventDefault();
-
         router.get("/cadetes", {
             dni,
             apellido,
@@ -137,13 +132,20 @@ export default function Index({ cadetes, estados, filtros }: Props) {
         });
     };
 
+    const limpiarFiltros = () => {
+        setDni("");
+        setApellido("");
+        setNombre("");
+        setAnio("all");
+        setEstadoId("all");
+        router.get("/cadetes");
+    };
+
     const ordenarPor = (campo: string) => {
         let nuevaDireccion = "asc";
-
         if (orden === campo && direccion === "asc") {
             nuevaDireccion = "desc";
         }
-
         setOrden(campo);
         setDireccion(nuevaDireccion);
 
@@ -160,8 +162,6 @@ export default function Index({ cadetes, estados, filtros }: Props) {
     };
 
     const handleExportExcel = () => {
-        //Creamos la query string basándonos en los filtros actuales de la vista
-        //Ignoramos 'porPagina porque el Excel debe bajar todas las filas filtradas, no solo 5 o 10
         const params = new URLSearchParams({
             dni: filtros.dni || "",
             apellido: filtros.apellido || "",
@@ -171,181 +171,174 @@ export default function Index({ cadetes, estados, filtros }: Props) {
             direccion: filtros.direccion || "asc",
         }).toString();
 
-        //Redirección nativa para iniciar la descarga del binario
         window.location.href = `/cadetes/export?${params}`;
     };
 
     return (
-        <div className="max-w-6xl mx-auto p-6 bg-gray-50 min-h-screen">
-            {/* Encabezado Principal */}
-            <div
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between
-gap-4 mb-6"
-            >
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-                        Cadetes
-                    </h1>
-                    <p className="text-sm text-gray-500 mt-1">
-                        Gestión y listado de los cadetes del sistema.
-                    </p>
-                </div>
-
-                {can("crear cadetes") && (
-                    <Button
-                        asChild
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
-                    >
-                        <Link href="/cadetes/create">
-                            <Plus className="w-4 h-4 mr-2" />
-                            Nuevo cadete
-                        </Link>
-                    </Button>
-                )}
-            </div>
-
-            {/* SECCIÓN DE FILTROS */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
-                <form onSubmit={aplicarFiltros} className="flex flex-col gap-4">
-                    {/* Filtros: Texto Libre */}
-                    <div className="flex flex-col md:flex-row items-end gap-4">
-                        {/* Filtro: Buscar por DNI */}
-                        <div className="w-full md:flex-1">
-                            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                                Buscar por DNI
-                            </label>
-                            <div className="relative">
-                                <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-gray-400 pointer-events-none" />
-                                <Input
-                                    type="text"
-                                    value={dni}
-                                    onChange={(e) => setDni(e.target.value)}
-                                    placeholder="Escribe el DNI del cadete"
-                                    className="pl-9 bg-gray-50 text-gray-900 border-gray-300 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Filtro: Apellido */}
-                        <div className="w-full md:flex-1">
-                            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                                Buscar por apellido
-                            </label>
-                            <div className="relative">
-                                <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-gray-400 pointer-events-none" />
-                                <Input
-                                    type="text"
-                                    value={apellido}
-                                    onChange={(e) =>
-                                        setApellido(e.target.value)
-                                    }
-                                    placeholder="Escribe el apellido del cadete..."
-                                    className="pl-9 bg-gray-50 text-gray-900 border-gray-300 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Filtro: Nombre */}
-                        <div className="w-full md:flex-1">
-                            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                                Buscar por nombre
-                            </label>
-                            <div className="relative">
-                                <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-gray-400 pointer-events-none" />
-                                <Input
-                                    type="text"
-                                    value={nombre}
-                                    onChange={(e) => setNombre(e.target.value)}
-                                    placeholder="Escribe el nombre del cadete..."
-                                    className="pl-9 bg-gray-50 text-gray-900 border-gray-300 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
-                                />
-                            </div>
-                        </div>
+        <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-6">
+            <div className="max-w-7xl mx-auto space-y-6">
+                {/* Encabezado Principal */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                            Cadetes
+                        </h1>
+                        <p className="text-sm text-muted-foreground mt-1">
+                            Gestión y listado de los cadetes del sistema.
+                        </p>
                     </div>
 
-                    <div className="flex flex-col md:flex-row items-end">
-                        {/*Selectores */}
-                        <div className="flex grow gap-4">
-                            {/* Filtro: Selector de cadetes por año */}
-                            <div className="w-full md:w-40">
-                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                                    Filtrar por año
+                    {can("crear cadetes") && (
+                        <Button
+                            asChild
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                        >
+                            <Link href="/cadetes/create">
+                                <Plus className="w-4 h-4 mr-2" />
+                                Nuevo cadete
+                            </Link>
+                        </Button>
+                    )}
+                </div>
+
+                {/* SECCIÓN DE FILTROS */}
+                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mb-6">
+                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            Filtros de búsqueda
+                        </span>
+                        <button
+                            type="button"
+                            onClick={limpiarFiltros}
+                            className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                        >
+                            <RefreshCw className="w-3 h-3" />
+                            Limpiar filtros
+                        </button>
+                    </div>
+
+                    <form onSubmit={aplicarFiltros} className="flex flex-col gap-4">
+                        {/* Filtros: Texto Libre */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="w-full">
+                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                    Buscar por DNI
                                 </label>
-                                <Select value={anio} onValueChange={setAnio}>
-                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
-                                        <SelectValue placeholder="Todos los años" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">
-                                            Todos los años
-                                        </SelectItem>
-                                        <SelectItem value="1">1</SelectItem>
-                                        <SelectItem value="2">2 </SelectItem>
-                                        <SelectItem value="3">3 </SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                <div className="relative">
+                                    <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
+                                    <Input
+                                        type="text"
+                                        value={dni}
+                                        onChange={(e) => setDni(e.target.value)}
+                                        placeholder="Escribe el DNI del cadete"
+                                        className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
+                                    />
+                                </div>
                             </div>
 
-                            {/* Filtro: Selector de cadetes por año de cursado */}
-                            <div className="w-full md:w-40">
-                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                                    Filtrar por estado
+                            <div className="w-full">
+                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                    Buscar por apellido
                                 </label>
-                                <Select
-                                    value={String(estadoId)}
-                                    onValueChange={setEstadoId}
-                                >
-                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">
-                                            Cualquier estado
-                                        </SelectItem>
-                                        {estados.map((estado) => (
-                                            <SelectItem
-                                                key={estado.id}
-                                                value={String(estado.id)}
-                                            >
-                                                {estado.nombre}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <div className="relative">
+                                    <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
+                                    <Input
+                                        type="text"
+                                        value={apellido}
+                                        onChange={(e) => setApellido(e.target.value)}
+                                        placeholder="Escribe el apellido..."
+                                        className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
+                                    />
+                                </div>
                             </div>
 
-                            {/* Filtro: Selector de Filas por Página */}
-                            <div className="w-full md:w-32">
-                                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                                    Mostrar
+                            <div className="w-full">
+                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                    Buscar por nombre
                                 </label>
-                                <Select
-                                    value={String(porPagina)}
-                                    onValueChange={setPorPagina}
-                                >
-                                    <SelectTrigger className="w-full bg-gray-50 border-gray-300 text-gray-900">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="5">
-                                            5 filas
-                                        </SelectItem>
-                                        <SelectItem value="10">
-                                            10 filas
-                                        </SelectItem>
-                                        <SelectItem value="20">
-                                            20 filas
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                <div className="relative">
+                                    <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
+                                    <Input
+                                        type="text"
+                                        value={nombre}
+                                        onChange={(e) => setNombre(e.target.value)}
+                                        placeholder="Escribe el nombre..."
+                                        className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
+                                    />
+                                </div>
                             </div>
                         </div>
-                        <div className="flex gap-4">
-                            {/* Botón Exportar */}
-                            <div className="w-full md:w-auto flex items-center gap-2">
+
+                        <div className="flex flex-col lg:flex-row items-end justify-between gap-4 pt-2">
+                            {/* Selectores */}
+                            <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto grow">
+                                <div className="w-full sm:w-44">
+                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Filtrar por año
+                                    </label>
+                                    <Select value={anio} onValueChange={setAnio}>
+                                        <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                            <SelectValue placeholder="Todos los años" />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                            <SelectItem value="all">Todos los años</SelectItem>
+                                            <SelectItem value="1">1° Año</SelectItem>
+                                            <SelectItem value="2">2° Año</SelectItem>
+                                            <SelectItem value="3">3° Año</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="w-full sm:w-44">
+                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Filtrar por estado
+                                    </label>
+                                    <Select
+                                        value={String(estadoId)}
+                                        onValueChange={setEstadoId}
+                                    >
+                                        <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                            <SelectValue placeholder="Cualquier estado" />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                            <SelectItem value="all">Cualquier estado</SelectItem>
+                                            {estados.map((estado) => (
+                                                <SelectItem
+                                                    key={estado.id}
+                                                    value={String(estado.id)}
+                                                >
+                                                    {estado.nombre}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="w-full sm:w-36">
+                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                        Mostrar
+                                    </label>
+                                    <Select
+                                        value={String(porPagina)}
+                                        onValueChange={setPorPagina}
+                                    >
+                                        <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                            <SelectItem value="5">5 filas</SelectItem>
+                                            <SelectItem value="10">10 filas</SelectItem>
+                                            <SelectItem value="20">20 filas</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+
+                            {/* Botones de Acción */}
+                            <div className="flex items-center gap-2 w-full lg:w-auto">
                                 <Button
                                     type="submit"
-                                    className="w-full md:w-auto bg-cyan-600 hover:bg-cyan-500 text-white shadow"
+                                    className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 text-white shadow"
                                 >
                                     <Search className="w-4 h-4 mr-2" />
                                     Buscar
@@ -353,120 +346,117 @@ gap-4 mb-6"
                                 <Button
                                     type="button"
                                     onClick={handleExportExcel}
-                                    className="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white shadow"
+                                    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white shadow"
                                 >
                                     <FileSpreadsheet className="w-4 h-4 mr-2" />
-                                    Exportar a Excel
+                                    Exportar
                                 </Button>
                             </div>
                         </div>
-                    </div>
-                </form>
-            </div>
+                    </form>
+                </div>
 
-            {/* Reemplazo estructural de la tabla */}
-            {/* Contenedor de la Tabla */}
-            <CadeteTable
-                cadetes={cadetes.data}
-                orden={filtros.orden}
-                direccion={filtros.direccion}
-                ordenarPor={ordenarPor}
-                handleEliminar={handleEliminar}
-            ></CadeteTable>
+                {/* Tabla de Cadetes */}
+                <CadeteTable
+                    cadetes={cadetes.data}
+                    orden={filtros.orden}
+                    direccion={filtros.direccion}
+                    ordenarPor={ordenarPor}
+                    handleEliminar={handleEliminar}
+                />
 
-            {/* PIE DE PÁGINA: CONTROL DE PAGINACIÓN ESTILIZADO */}
-            <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                {/* Información de Registros */}
-                <p className="text-sm text-muted-foreground text-center sm:text-left">
-                    Mostrando{" "}
-                    <span className="font-semibold text-slate-600">
-                        {cadetes.from ?? 0}{" "}
-                    </span>
-                    a{" "}
-                    <span className="font-semibold text-slate-600">
-                        {cadetes.to ?? 0}{" "}
-                    </span>
-                    de{" "}
-                    <span className="font-semibold text-slate-600">
-                        {cadetes.total}{" "}
-                    </span>
-                    cadetes
-                </p>
-
-                {/* Botones de Navegación */}
-                <div className="flex items-center gap-4">
-                    {/* Botón Anterior */}
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={!cadetes.prev_page_url}
-                        onClick={() => router.get(cadetes.prev_page_url!)}
-                        className="bg-white text-gray-700 hover:bg-gray-50 shadow-xs"
-                    >
-                        <ChevronLeft className="w-4 h-4 mr-1" />
-                        Anterior
-                    </Button>
-
-                    {/* Indicador de Página Actual */}
-                    <span className="text-sm text-muted-foreground bg-gray-100/80 border border-gray-200/60 px-3 py-1.5 rounded-lg font-medium">
-                        Página{" "}
-                        <span className="text-slate-600 font-semibold">
-                            {cadetes.current_page}{" "}
+                {/* PIE DE PÁGINA: PAGINACIÓN */}
+                <div className="bg-white dark:bg-slate-900 px-6 py-4 border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p className="text-sm text-muted-foreground text-center sm:text-left">
+                        Mostrando{" "}
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                            {cadetes.from ?? 0}{" "}
+                        </span>
+                        a{" "}
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                            {cadetes.to ?? 0}{" "}
                         </span>
                         de{" "}
-                        <span className="text-slate-600 font-semibold">
-                            {cadetes.last_page}
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                            {cadetes.total}{" "}
                         </span>
-                    </span>
-                    {/* Botón Siguiente */}
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={!cadetes.next_page_url}
-                        onClick={() => router.get(cadetes.next_page_url!)}
-                        className="bg-white text-gray-700 hover:bg-gray-50 shadow-xs"
-                    >
-                        Siguiente
-                        <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
+                        cadetes
+                    </p>
+
+                    <div className="flex items-center gap-3">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={!cadetes.prev_page_url}
+                            onClick={() => router.get(cadetes.prev_page_url!)}
+                            className="bg-background dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                            <ChevronLeft className="w-4 h-4 mr-1" />
+                            Anterior
+                        </Button>
+
+                        <span className="text-sm text-muted-foreground bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg font-medium">
+                            Página{" "}
+                            <span className="text-slate-700 dark:text-slate-200 font-semibold">
+                                {cadetes.current_page}{" "}
+                            </span>
+                            de{" "}
+                            <span className="text-slate-700 dark:text-slate-200 font-semibold">
+                                {cadetes.last_page}
+                            </span>
+                        </span>
+
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={!cadetes.next_page_url}
+                            onClick={() => router.get(cadetes.next_page_url!)}
+                            className="bg-background dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                            Siguiente
+                            <ChevronRight className="w-4 h-4 ml-1" />
+                        </Button>
+                    </div>
                 </div>
+
+                {/* MODAL DE ELIMINACIÓN */}
+                <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                    <AlertDialogContent className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>¿Eliminar cadete?</AlertDialogTitle>
+                            <AlertDialogDescription className="text-muted-foreground">
+                                Esta acción no se puede deshacer. Se eliminarán los datos del registro seleccionado.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={isDeleting} className="bg-background dark:bg-slate-800 border-slate-300 dark:border-slate-700">
+                                Volver
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                                disabled={isDeleting}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    ejecutarEliminacion();
+                                }}
+                                className="bg-red-600 hover:bg-red-700 text-white"
+                            >
+                                {isDeleting ? (
+                                    <div className="flex items-center gap-2">
+                                        <Loader2 className="w-4 h-4 animate-spin" />{" "}
+                                        Eliminando...
+                                    </div>
+                                ) : (
+                                    "Sí, eliminar cadete"
+                                )}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
 
-            <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>¿Eliminar cadete?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Esta acción no se puede deshacer.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isDeleting}>
-                            Volver
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            disabled={isDeleting}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                ejecutarEliminacion();
-                            }}
-                            className="bg-red-600 hover:bg-red-700"
-                        >
-                            {isDeleting ? (
-                                <div className="flex items-center gap-2">
-                                    <Loader2 className="w-4 h-4 animate-spin" />{" "}
-                                    Eliminando...
-                                </div>
-                            ) : (
-                                "Sí, eliminar cadete"
-                            )}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
         </div>
     );
 }

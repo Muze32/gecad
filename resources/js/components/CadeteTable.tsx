@@ -54,30 +54,27 @@ export default function CadeteTable({
 
     const estilosEstado = {
         "Al día": {
-            variant: "outline",
-            badge: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+            badge: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900",
             punto: "bg-emerald-500",
         },
         Moroso: {
-            variant: "destructive",
-            badge: "bg-red-50 text-red-700 border-red-200 hover:bg-red-50",
+            badge: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-400 dark:border-red-900",
             punto: "bg-red-500",
         },
         Inactivo: {
-            variant: "outline",
-            badge: "bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-50",
-            punto: "bg-yellow-500",
+            badge: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-900",
+            punto: "bg-amber-500",
         },
     } as const;
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
             <div className="overflow-x-auto">
                 <FlashMessage />
 
-                <Table>
-                    <TableHeader className="bg-gray-50">
-                        <TableRow>
+                <Table className="w-full">
+                    <TableHeader className="bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800">
+                        <TableRow className="hover:bg-transparent">
                             {cols.map((col) => (
                                 <CadeteHead
                                     key={col.campo}
@@ -86,18 +83,17 @@ export default function CadeteTable({
                                     direccion={direccion}
                                     ordenarPor={ordenarPor}
                                     texto={col.texto}
-                                ></CadeteHead>
+                                />
                             ))}
 
-                            <TableHead className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none">
-                                <div className="flex justify-center items-center gap-1.5">
-                                    <span>Acciones</span>
-                                </div>
+                            {/* CABECERA CON EL MISMO ALINEAMIENTO Y ANCHO MÍNIMO */}
+                            <TableHead className="px-6 py-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider select-none text-right whitespace-nowrap w-[1%] text-center">
+                                Acciones
                             </TableHead>
                         </TableRow>
                     </TableHeader>
 
-                    <TableBody>
+                    <TableBody className="divide-y divide-slate-200 dark:divide-slate-800">
                         {cadetes.length === 0 ? (
                             <TableRow>
                                 <TableCell
@@ -113,54 +109,49 @@ export default function CadeteTable({
                                     estilosEstado[
                                         cadete.estado
                                             .nombre as keyof typeof estilosEstado
-                                    ];
+                                    ] ?? {
+                                        badge: "bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+                                        punto: "bg-slate-400",
+                                    };
 
                                 return (
                                     <TableRow
                                         key={cadete.id}
-                                        className="transition-colors"
+                                        className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
                                     >
-                                        {/* DNI */}
-                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900">
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-700 dark:text-slate-300 font-medium">
                                             {cadete.dni}
                                         </TableCell>
 
-                                        {/* Nombre */}
-                                        <TableCell className="px-6 py-4 font-medium text-slate-600 hover:text-slate-900">
+                                        <TableCell className="px-6 py-4 font-medium text-slate-900 dark:text-slate-100">
                                             {cadete.apellido}, {cadete.nombre}
                                         </TableCell>
 
-                                        {/* Año */}
-                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 hover:text-slate-900 text-center align-middle">
-                                            {cadete.anio}
+                                        <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 dark:text-slate-400">
+                                            {cadete.anio}° Año
                                         </TableCell>
 
-                                        {/* Estado */}
                                         <TableCell className="px-6 py-4">
                                             <Badge
-                                                variant={estilo.variant}
+                                                variant="outline"
                                                 className={`gap-1.5 font-medium shadow-none ${estilo.badge}`}
                                             >
                                                 <span
-                                                    className={`w-1.5 h-1.5 rounded-full ${
-                                                        estilo.punto
-                                                    }`}
+                                                    className={`w-1.5 h-1.5 rounded-full ${estilo.punto}`}
                                                 />
                                                 {cadete.estado.nombre}
                                             </Badge>
                                         </TableCell>
 
-                                        {/* Acciones */}
-                                        <TableCell className="px-6 py-4 text-right whitespace-nowrap">
-                                            <div className="flex items-center justify-end gap-1.5">
-                                                {/* Botón Ver */}
+                                        {/* CELDAS DE ACCIONES COMPACTAS Y PEGADAS A LA DERECHA */}
+                                        <TableCell className="px-6 py-4 text-right whitespace-nowrap w-[1%]">
+                                            <div className="flex items-center justify-end gap-3">
                                                 {can("ver cadetes") && (
                                                     <Button
                                                         asChild
                                                         variant="ghost"
                                                         size="sm"
-                                                        className="h-8 text-slate-600 hover:text-slate-900"
-                                                        title="Ver detalles de la cadete"
+                                                        className="h-8 px-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                                                     >
                                                         <Link
                                                             href={`/cadetes/${cadete.id}`}
@@ -171,14 +162,12 @@ export default function CadeteTable({
                                                     </Button>
                                                 )}
 
-                                                {/* Botón Editar */}
                                                 {can("editar cadetes") && (
                                                     <Button
                                                         asChild
                                                         variant="ghost"
                                                         size="sm"
-                                                        className="h-8 text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50"
-                                                        title="Editar cadete"
+                                                        className="h-8 px-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50"
                                                     >
                                                         <Link
                                                             href={`/cadetes/${cadete.id}/edit`}
@@ -189,7 +178,6 @@ export default function CadeteTable({
                                                     </Button>
                                                 )}
 
-                                                {/* Botón Eliminar */}
                                                 {can("eliminar cadetes") && (
                                                     <Button
                                                         variant="ghost"
@@ -199,14 +187,12 @@ export default function CadeteTable({
                                                                 cadete.id,
                                                             )
                                                         }
-                                                        className="h-8 cursor-pointer text-red-600 hover:text-red-900 hover:bg-red-50"
-                                                        title="Eliminar cadete"
+                                                        className="h-8 px-2 cursor-pointer text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50"
                                                     >
                                                         <Trash2 className="w-4 h-4 mr-1.5" />
                                                         Eliminar
                                                     </Button>
                                                 )}
-                                                {/* Agregar PDF */}
                                             </div>
                                         </TableCell>
                                     </TableRow>

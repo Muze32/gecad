@@ -9,7 +9,7 @@ interface Props {
     texto: string;
 }
 
-export default function FlashMessage({
+export default function CadeteHead({
     campo,
     orden,
     direccion,
@@ -19,20 +19,20 @@ export default function FlashMessage({
     return (
         <TableHead
             onClick={() => ordenarPor(campo)}
-            className="px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none"
+            className="px-6 py-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider cursor-pointer select-none hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
         >
             <div className="flex items-center gap-1.5">
                 <span>{texto}</span>
                 {/* Evaluamos qué icono mostrar según el estado actual */}
                 {orden !== campo ? (
-                    // Si no se está ordenando por este campo, mostramos el icono neutral
-                    <ArrowUpDown className="w-3.5 h-3.5 text-gray-400" />
+                    // Si no se está ordenando por este campo, icono neutral y sutil
+                    <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                 ) : direccion === "asc" ? (
-                    // Si está en ascendente, flecha arriba en un color más oscuro/activo
-                    <ArrowUp className="w-3.5 h-3.5 text-gray-700 font-bold" />
+                    // Si está en ascendente, flecha arriba activa
+                    <ArrowUp className="w-3.5 h-3.5 text-slate-900 dark:text-slate-100 font-bold" />
                 ) : (
                     // Si está en descendente, flecha abajo activa
-                    <ArrowDown className="w-3.5 h-3.5 text-gray-700 font-bold" />
+                    <ArrowDown className="w-3.5 h-3.5 text-slate-900 dark:text-slate-100 font-bold" />
                 )}
             </div>
         </TableHead>

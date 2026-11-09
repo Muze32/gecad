@@ -130,10 +130,6 @@ export default function Edit({
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleting, setIsCreating] = useState(false);
 
-    const handleCrearCuotasFaltantes = () => {
-        setIsModalOpen(true);
-    };
-
     const crearCuotasFaltantes = () => {
         setIsCreating(true);
 

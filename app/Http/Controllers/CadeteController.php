@@ -246,17 +246,56 @@ class CadeteController extends Controller
         );
     }
 
-    private function updateCuotasCadete(Cadete $cadete, array $cuotasValidadas): void
+    private function updateCuotasCadete(Cadete $cadete, array $registrosValidados): void
     {
-        $cuotas = collect($cuotasValidadas ?? [])
-            ->mapWithKeys(fn($cuota) => [
-                $cuota['id'] => ['estado_id' => $cuota['estado_id']],
-            ])
+        // Obtener las relaciones actuales del cadete
+        $cuotasActuales = $cadete->cuotas()
+            ->get()
+            ->keyBy('id');
+
+        // Obtener los nombres de los estados
+        $estados = EstadoCuota::pluck('nombre', 'id');
+
+        $cuotas = collect($registrosValidados)
+            ->mapWithKeys(function ($registro) use ($cuotasActuales, $estados) {
+
+                $cuotaActual = $cuotasActuales->get($registro['id']);
+
+                $nuevoEstadoId = $registro['estado_id'];
+                $nuevoEstadoNombre = $estados[$nuevoEstadoId];
+
+                $estadoAnteriorNombre = $cuotaActual
+                    ? $estados[$cuotaActual->pivot->estado_id]
+                    : null;
+
+                // Determinar la fecha de pago
+                if ($nuevoEstadoNombre === 'Pagada') {
+
+                    if ($estadoAnteriorNombre === 'Pagada') {
+                        // Si ya estaba pagada, conservar la fecha anterior
+                        $fechaPago = $cuotaActual->pivot->fecha_pago;
+                    } else {
+                        // Si acaba de pasar a pagada, asignar la fecha actual
+                        $fechaPago = now()->toDateString();
+                    }
+                } else {
+                    // Si no está pagada, no debe tener fecha de pago
+                    $fechaPago = null;
+                }
+
+                return [
+                    $registro['id'] => [
+                        'estado_id' => $nuevoEstadoId,
+                        'fecha_pago' => $fechaPago,
+                    ],
+                ];
+            })
             ->all();
 
         $cadete->cuotas()->sync($cuotas);
-    }
 
+        $cadete->actualizarEstado();
+    }
     private function createCadete(array $validated): Cadete
     {
         return Cadete::create([

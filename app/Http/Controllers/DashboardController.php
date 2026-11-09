@@ -36,22 +36,6 @@ class DashboardController extends Controller
                 'value' => $item->cantidad,
             ]);
 
-        // 4. Cantidad de cuotas agrupadas por estado
-        $cuotasPorEstado = EstadoCuota::query()
-            ->leftJoin(
-                'cuota_cadete',
-                'estado_cuotas.id',
-                '=',
-                'cuota_cadete.estado_id'
-            )
-            ->select(
-                'estado_cuotas.id',
-                'estado_cuotas.nombre',
-                DB::raw('COUNT(cuota_cadete.cuota_id) as cantidad')
-            )
-            ->groupBy('estado_cuotas.id', 'estado_cuotas.nombre')
-            ->get();
-
         // 5. Total de cuotas diferentes registradas
         $totalCuotas = Cuota::count();
 
@@ -105,7 +89,6 @@ class DashboardController extends Controller
             'totalCadetes' => $totalCadetes,
             'cadetesPorEstado' => $cadetesPorEstado,
             'cadetesPorAnio' => $cadetesPorAnio,
-            'cuotasPorEstado' => $cuotasPorEstado,
             'totalCuotas' => $totalCuotas,
             'totalCuotasAsignadas' => $totalCuotasAsignadas,
             'recaudacionTotal' => $recaudacionTotal,

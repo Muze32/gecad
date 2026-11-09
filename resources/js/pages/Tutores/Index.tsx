@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import {
     ChevronLeft,
     ChevronRight,
-    FileSpreadsheet,
     Loader2,
     Plus,
     Search,
     RefreshCw,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectTrigger,
@@ -37,8 +37,8 @@ interface Tutor {
     dni: string;
     apellido: string;
     nombre: string;
-    telefono:string;
-    email:string;
+    telefono: string;
+    email: string;
 }
 
 interface LinkPaginacion {
@@ -187,16 +187,23 @@ export default function Index({ tutores, filtros }: Props) {
                         </button>
                     </div>
 
-                    <form onSubmit={aplicarFiltros} className="flex flex-col gap-4">
+                    <form
+                        onSubmit={aplicarFiltros}
+                        className="flex flex-col gap-4"
+                    >
                         {/* Filtros: Texto Libre */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div className="w-full">
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                <Label
+                                    htmlFor="search-dni"
+                                    className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                                >
                                     Buscar por DNI
-                                </label>
+                                </Label>
                                 <div className="relative">
                                     <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                                     <Input
+                                        id="search-dni"
                                         type="text"
                                         value={dni}
                                         onChange={(e) => setDni(e.target.value)}
@@ -207,15 +214,21 @@ export default function Index({ tutores, filtros }: Props) {
                             </div>
 
                             <div className="w-full">
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                <Label
+                                    htmlFor="search-apellido"
+                                    className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                                >
                                     Buscar por apellido
-                                </label>
+                                </Label>
                                 <div className="relative">
                                     <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                                     <Input
+                                        id="search-apellido"
                                         type="text"
                                         value={apellido}
-                                        onChange={(e) => setApellido(e.target.value)}
+                                        onChange={(e) =>
+                                            setApellido(e.target.value)
+                                        }
                                         placeholder="Escribe el apellido..."
                                         className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
                                     />
@@ -223,15 +236,21 @@ export default function Index({ tutores, filtros }: Props) {
                             </div>
 
                             <div className="w-full">
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                <Label
+                                    htmlFor="search-nombre"
+                                    className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                                >
                                     Buscar por nombre
-                                </label>
+                                </Label>
                                 <div className="relative">
                                     <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                                     <Input
+                                        id="search-apellido"
                                         type="text"
                                         value={nombre}
-                                        onChange={(e) => setNombre(e.target.value)}
+                                        onChange={(e) =>
+                                            setNombre(e.target.value)
+                                        }
                                         placeholder="Escribe el nombre..."
                                         className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
                                     />
@@ -243,9 +262,9 @@ export default function Index({ tutores, filtros }: Props) {
                             {/* Selectores */}
                             <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto grow">
                                 <div className="w-full sm:w-36">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Mostrar
-                                    </label>
+                                    </Label>
                                     <Select
                                         value={String(porPagina)}
                                         onValueChange={setPorPagina}
@@ -254,9 +273,15 @@ export default function Index({ tutores, filtros }: Props) {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="5">5 filas</SelectItem>
-                                            <SelectItem value="10">10 filas</SelectItem>
-                                            <SelectItem value="20">20 filas</SelectItem>
+                                            <SelectItem value="5">
+                                                5 filas
+                                            </SelectItem>
+                                            <SelectItem value="10">
+                                                10 filas
+                                            </SelectItem>
+                                            <SelectItem value="20">
+                                                20 filas
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -345,14 +370,20 @@ export default function Index({ tutores, filtros }: Props) {
                 <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                     <AlertDialogContent className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
                         <AlertDialogHeader>
-                            <AlertDialogTitle>¿Eliminar tutor?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                                ¿Eliminar tutor?
+                            </AlertDialogTitle>
                             <AlertDialogDescription className="text-muted-foreground">
-                                Esta acción no se puede deshacer. Se eliminarán los datos del registro seleccionado.
+                                Esta acción no se puede deshacer. Se eliminarán
+                                los datos del registro seleccionado.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
 
                         <AlertDialogFooter>
-                            <AlertDialogCancel disabled={isDeleting} className="bg-background dark:bg-slate-800 border-slate-300 dark:border-slate-700">
+                            <AlertDialogCancel
+                                disabled={isDeleting}
+                                className="bg-background dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+                            >
                                 Volver
                             </AlertDialogCancel>
                             <AlertDialogAction
@@ -376,7 +407,6 @@ export default function Index({ tutores, filtros }: Props) {
                     </AlertDialogContent>
                 </AlertDialog>
             </div>
-
         </div>
     );
 }

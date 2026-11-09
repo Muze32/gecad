@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { type FormEvent } from "react";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import { ArrowLeft, CreditCard } from "lucide-react"; // <--- Cambiado UserPlus por CreditCard
 import {
     Card,
     CardContent,
@@ -85,7 +85,7 @@ export default function Create() {
                         <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
-                                    <UserPlus className="h-5 w-5 text-muted-foreground" />
+                                    <CreditCard className="h-5 w-5 text-muted-foreground" />
                                     Informacion de la cuota
                                 </CardTitle>
                                 <CardDescription>
@@ -125,7 +125,6 @@ export default function Create() {
                                         <input
                                             type="date"
                                             value={data.fecha_vencimiento}
-                                            placeholder="Ej: 3871234567"
                                             onChange={(e) =>
                                                 setData(
                                                     "fecha_vencimiento",
@@ -145,7 +144,7 @@ export default function Create() {
                                 {/* Mes, anio cursado y anio */}
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     {/* Mes */}
-                                    <div className="w-full sm:w-44">
+                                    <div className="w-full">
                                         <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
                                             Mes
                                         </label>
@@ -156,7 +155,7 @@ export default function Create() {
                                             }
                                         >
                                             <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                                <SelectValue placeholder="Todos los años" />
+                                                <SelectValue placeholder="Seleccione un mes" />
                                             </SelectTrigger>
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
                                                 {MESES.map((mes, i) => (
@@ -172,9 +171,9 @@ export default function Create() {
                                     </div>
 
                                     {/* Anio de cursado */}
-                                    <div className="w-full sm:w-44">
+                                    <div className="w-full">
                                         <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                                            Filtrar por año de cursado
+                                            Año de cursado
                                         </label>
                                         <Select
                                             value={String(data.anio_cursado)}
@@ -186,7 +185,7 @@ export default function Create() {
                                             }
                                         >
                                             <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                                <SelectValue placeholder="Todos los años" />
+                                                <SelectValue placeholder="Seleccione año" />
                                             </SelectTrigger>
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
                                                 <SelectItem value="1">
@@ -202,6 +201,7 @@ export default function Create() {
                                         </Select>
                                     </div>
 
+                                    {/* Año */}
                                     <div className="space-y-1.5">
                                         <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                                             Año
@@ -209,7 +209,7 @@ export default function Create() {
                                         <input
                                             type="text"
                                             value={data.anio}
-                                            placeholder="Ej: 38123456"
+                                            placeholder="Ej: 2026"
                                             onChange={(e) =>
                                                 setData(
                                                     "anio",
@@ -242,7 +242,7 @@ export default function Create() {
                                 disabled={processing}
                                 className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
                             >
-                                {processing ? "Guardando..." : "Guardar tutor"}
+                                {processing ? "Guardando..." : "Guardar cuota"} {/* <--- Cambiado a Guardar cuota */}
                             </Button>
                         </div>
                     </form>

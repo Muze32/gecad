@@ -10,7 +10,7 @@ import {
     Search,
     RefreshCw,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectTrigger,
@@ -73,9 +73,6 @@ interface Props {
     minAnio: number;
     maxAnio: number;
     filtros: Filtros;
-    flash?: {
-        success?: string;
-    };
 }
 
 const MESES = [
@@ -106,6 +103,17 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
     const [idSeleccionado, setIdSeleccionado] = useState<number | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
+    // Función auxiliar para empaquetar los filtros limpios
+    const obtenerParametrosFiltro = (customOverrides = {}) => ({
+        mes: mes === "all" ? "" : mes,
+        anio: anio === "all" ? "" : anio,
+        anio_cursado: anio_cursado === "all" ? "" : anio_cursado,
+        orden,
+        direccion,
+        porPagina,
+        ...customOverrides,
+    });
+
     const handleEliminar = (id: number) => {
         setIdSeleccionado(id);
         setIsModalOpen(true);
@@ -125,39 +133,29 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
 
     const aplicarFiltros = (e: FormEvent) => {
         e.preventDefault();
-        router.get("/cuotas", {
-            mes: mes === "all" ? "" : mes,
-            anio: anio === "all" ? "" : anio,
-            anio_cursado: anio_cursado === "all" ? "" : anio_cursado,
-            orden,
-            direccion,
-            porPagina: porPagina,
-        });
+        router.get("/cuotas", obtenerParametrosFiltro(), { preserveState: true });
     };
 
     const limpiarFiltros = () => {
-        setMes("");
-        setAnio("");
-        setAnioCursado("");
+        setMes("all");
+        setAnio("all");
+        setAnioCursado("all");
+        setOrden("mes");
+        setDireccion("asc");
+        setPorPagina("5");
         router.get("/cuotas");
     };
 
     const ordenarPor = (campo: string) => {
-        let nuevaDireccion = "asc";
-        if (orden === campo && direccion === "asc") {
-            nuevaDireccion = "desc";
-        }
+        const nuevaDireccion = orden === campo && direccion === "asc" ? "desc" : "asc";
         setOrden(campo);
         setDireccion(nuevaDireccion);
 
-        router.get("/cuotas", {
-            mes: mes === "all" ? "" : mes,
-            anio: anio === "all" ? "" : anio,
-            anio_cursado: anio_cursado === "all" ? "" : anio_cursado,
-            orden: campo,
-            direccion: nuevaDireccion,
-            porPagina: porPagina,
-        });
+        router.get(
+            "/cuotas",
+            obtenerParametrosFiltro({ orden: campo, direccion: nuevaDireccion }),
+            { preserveState: true }
+        );
     };
 
     return (
@@ -170,7 +168,7 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                             Cuotas
                         </h1>
                         <p className="text-sm text-muted-foreground mt-1">
-                            Gestión y listado de los cuotas del sistema.
+                            Gestión y listado de las cuotas del sistema.
                         </p>
                     </div>
 
@@ -203,126 +201,87 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                         </button>
                     </div>
 
-                    <form
-                        onSubmit={aplicarFiltros}
-                        className="flex flex-col gap-4"
-                    >
+                    <form onSubmit={aplicarFiltros} className="flex flex-col gap-4">
                         <div className="flex flex-col lg:flex-row items-end justify-between gap-4 pt-2">
                             {/* Selectores */}
-                            <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto grow">
-                                {/*Por mes */}
+                            <div className="flex flex-col sm:flex-row flex-wrap gap-4 w-full lg:w-auto grow">
+                                {/* Por mes */}
                                 <div className="w-full sm:w-44">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Filtrar por mes
-                                    </label>
+                                    </Label>
                                     <Select value={mes} onValueChange={setMes}>
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                            <SelectValue placeholder="Todos los años" />
+                                            <SelectValue placeholder="Todos los meses" />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="all">
-                                                Todos los meses
-                                            </SelectItem>
-                                            {MESES.map((mes, i) => (
-                                                <SelectItem
-                                                    key={i}
-                                                    value={String(i + 1)}
-                                                >
-                                                    {mes}
+                                            <SelectItem value="all">Todos los meses</SelectItem>
+                                            {MESES.map((nombreMes, i) => (
+                                                <SelectItem key={i} value={String(i + 1)}>
+                                                    {nombreMes}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
 
-                                {/*Por anio de cursado */}
+                                {/* Por año de cursado */}
                                 <div className="w-full sm:w-44">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                                        Filtrar por año de cursado
-                                    </label>
-                                    <Select
-                                        value={anio_cursado}
-                                        onValueChange={setAnioCursado}
-                                    >
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                                        Año de cursado
+                                    </Label>
+                                    <Select value={anio_cursado} onValueChange={setAnioCursado}>
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                             <SelectValue placeholder="Todos los años" />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="all">
-                                                Todos los años
-                                            </SelectItem>
-                                            <SelectItem value="1">
-                                                1° Año
-                                            </SelectItem>
-                                            <SelectItem value="2">
-                                                2° Año
-                                            </SelectItem>
-                                            <SelectItem value="3">
-                                                3° Año
-                                            </SelectItem>
+                                            <SelectItem value="all">Todos los años</SelectItem>
+                                            <SelectItem value="1">1° Año</SelectItem>
+                                            <SelectItem value="2">2° Año</SelectItem>
+                                            <SelectItem value="3">3° Año</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
-                                {/*Por anio */}
+                                {/* Por año */}
                                 <div className="w-full sm:w-44">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                                        Filtrar por año
-                                    </label>
-                                    <Select
-                                        value={anio}
-                                        onValueChange={setAnio}
-                                    >
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                                        Buscar por año
+                                    </Label>
+                                    <Select value={anio} onValueChange={setAnio}>
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                             <SelectValue placeholder="Todos los años" />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="all">
-                                                Todos los años
-                                            </SelectItem>
+                                            <SelectItem value="all">Todos los años</SelectItem>
                                             {Array.from(
-                                                {
-                                                    length:
-                                                        maxAnio - minAnio,
-                                                },
+                                                { length: Math.max(1, (maxAnio - minAnio) + 1) },
                                                 (_, index) => {
-                                                    const anio =
-                                                        index + minAnio;
+                                                    const anioItem = minAnio + index;
                                                     return (
-                                                        <SelectItem
-                                                            key={anio}
-                                                            value={String(anio)}
-                                                        >
-                                                            {anio}
+                                                        <SelectItem key={anioItem} value={String(anioItem)}>
+                                                            {anioItem}
                                                         </SelectItem>
                                                     );
-                                                },
+                                                }
                                             )}
                                         </SelectContent>
                                     </Select>
                                 </div>
 
+                                {/* Paginación por página */}
                                 <div className="w-full sm:w-36">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Mostrar
-                                    </label>
-                                    <Select
-                                        value={String(porPagina)}
-                                        onValueChange={setPorPagina}
-                                    >
+                                    </Label>
+                                    <Select value={String(porPagina)} onValueChange={setPorPagina}>
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="5">
-                                                5 filas
-                                            </SelectItem>
-                                            <SelectItem value="10">
-                                                10 filas
-                                            </SelectItem>
-                                            <SelectItem value="20">
-                                                20 filas
-                                            </SelectItem>
+                                            <SelectItem value="5">5 filas</SelectItem>
+                                            <SelectItem value="10">10 filas</SelectItem>
+                                            <SelectItem value="20">20 filas</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -342,7 +301,7 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                     </form>
                 </div>
 
-                {/* Tabla de Cuotaes */}
+                {/* Tabla de Cuotas */}
                 <CuotaTable
                     cuotas={cuotas.data}
                     orden={filtros.orden}
@@ -375,7 +334,7 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                             variant="outline"
                             size="sm"
                             disabled={!cuotas.prev_page_url}
-                            onClick={() => router.get(cuotas.prev_page_url!)}
+                            onClick={() => router.get(cuotas.prev_page_url!, {}, { preserveState: true })}
                             className="bg-background dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                         >
                             <ChevronLeft className="w-4 h-4 mr-1" />
@@ -398,7 +357,7 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                             variant="outline"
                             size="sm"
                             disabled={!cuotas.next_page_url}
-                            onClick={() => router.get(cuotas.next_page_url!)}
+                            onClick={() => router.get(cuotas.next_page_url!, {}, { preserveState: true })}
                             className="bg-background dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                         >
                             Siguiente
@@ -411,12 +370,9 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                 <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                     <AlertDialogContent className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
                         <AlertDialogHeader>
-                            <AlertDialogTitle>
-                                ¿Eliminar tutor?
-                            </AlertDialogTitle>
+                            <AlertDialogTitle>¿Eliminar cuota?</AlertDialogTitle>
                             <AlertDialogDescription className="text-muted-foreground">
-                                Esta acción no se puede deshacer. Se eliminarán
-                                los datos del registro seleccionado.
+                                Esta acción no se puede deshacer. Se eliminarán los datos del registro seleccionado.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
 
@@ -437,11 +393,10 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                             >
                                 {isDeleting ? (
                                     <div className="flex items-center gap-2">
-                                        <Loader2 className="w-4 h-4 animate-spin" />{" "}
-                                        Eliminando...
+                                        <Loader2 className="w-4 h-4 animate-spin" /> Eliminando...
                                     </div>
                                 ) : (
-                                    "Sí, eliminar tutor"
+                                    "Sí, eliminar cuota"
                                 )}
                             </AlertDialogAction>
                         </AlertDialogFooter>

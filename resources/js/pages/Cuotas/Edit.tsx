@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { type FormEvent } from "react";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import { ArrowLeft, CreditCard } from "lucide-react";
 import {
     Card,
     CardContent,
@@ -47,7 +47,7 @@ const MESES = [
 
 export default function Edit({ cuota }: Props) {
     const { data, setData, put, processing, errors } = useForm({
-        monto: cuota.monto,
+        monto: String(cuota.monto),
         mes: cuota.mes,
         anio_cursado: cuota.anio_cursado,
         anio: cuota.anio,
@@ -73,7 +73,7 @@ export default function Edit({ cuota }: Props) {
                             asChild
                             className="border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200"
                         >
-                            <Link href="/cuotaes">
+                            <Link href="/cuotas">
                                 <ArrowLeft className="h-4 w-4" />
                             </Link>
                         </Button>
@@ -82,8 +82,7 @@ export default function Edit({ cuota }: Props) {
                                 Editar Cuota
                             </h2>
                             <p className="text-muted-foreground">
-                                Modificar la información del cuota en el
-                                sistema.
+                                Editar la informacion de la cuota en el sistema.
                             </p>
                         </div>
                     </div>
@@ -92,12 +91,12 @@ export default function Edit({ cuota }: Props) {
                         <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
-                                    <UserPlus className="h-5 w-5 text-muted-foreground" />
-                                    Datos del cuota
+                                    <CreditCard className="h-5 w-5 text-muted-foreground" />
+                                    Informacion de la cuota
                                 </CardTitle>
                                 <CardDescription>
-                                    Complete los campos obligatorios para
-                                    actualizar.
+                                    Complete los campos obligatorios para editar
+                                    la cuota.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
@@ -110,14 +109,11 @@ export default function Edit({ cuota }: Props) {
                                         <input
                                             type="text"
                                             value={data.monto}
-                                            placeholder="Ej: 38123456"
+                                            placeholder="Ej: 1500.50"
                                             onChange={(e) =>
-                                                setData(
-                                                    "monto",
-                                                    Number(e.target.value),
-                                                )
+                                                setData("monto", e.target.value)
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
+                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 dark:border-slate-700"
                                         />
                                         {errors.monto && (
                                             <p className="text-xs text-red-400">
@@ -133,14 +129,13 @@ export default function Edit({ cuota }: Props) {
                                         <input
                                             type="date"
                                             value={data.fecha_vencimiento}
-                                            placeholder="Ej: 3871234567"
                                             onChange={(e) =>
                                                 setData(
                                                     "fecha_vencimiento",
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
+                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 dark:border-slate-700"
                                         />
                                         {errors.fecha_vencimiento && (
                                             <p className="text-xs text-red-400">
@@ -153,7 +148,7 @@ export default function Edit({ cuota }: Props) {
                                 {/* Mes, anio cursado y anio */}
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     {/* Mes */}
-                                    <div className="w-full sm:w-44">
+                                    <div className="w-full">
                                         <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
                                             Mes
                                         </label>
@@ -164,7 +159,7 @@ export default function Edit({ cuota }: Props) {
                                             }
                                         >
                                             <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                                <SelectValue placeholder="Todos los años" />
+                                                <SelectValue placeholder="Seleccione un mes" />
                                             </SelectTrigger>
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
                                                 {MESES.map((mes, i) => (
@@ -180,9 +175,9 @@ export default function Edit({ cuota }: Props) {
                                     </div>
 
                                     {/* Anio de cursado */}
-                                    <div className="w-full sm:w-44">
+                                    <div className="w-full">
                                         <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                                            Filtrar por año de cursado
+                                            Año de cursado
                                         </label>
                                         <Select
                                             value={String(data.anio_cursado)}
@@ -194,7 +189,7 @@ export default function Edit({ cuota }: Props) {
                                             }
                                         >
                                             <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                                <SelectValue placeholder="Todos los años" />
+                                                <SelectValue placeholder="Seleccione año" />
                                             </SelectTrigger>
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
                                                 <SelectItem value="1">
@@ -210,6 +205,7 @@ export default function Edit({ cuota }: Props) {
                                         </Select>
                                     </div>
 
+                                    {/* Año */}
                                     <div className="space-y-1.5">
                                         <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
                                             Año
@@ -217,14 +213,14 @@ export default function Edit({ cuota }: Props) {
                                         <input
                                             type="text"
                                             value={data.anio}
-                                            placeholder="Ej: 38123456"
+                                            placeholder="Ej: 2026"
                                             onChange={(e) =>
                                                 setData(
                                                     "anio",
                                                     Number(e.target.value),
                                                 )
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
+                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 dark:border-slate-700"
                                         />
                                         {errors.anio && (
                                             <p className="text-xs text-red-400">
@@ -236,7 +232,6 @@ export default function Edit({ cuota }: Props) {
                             </CardContent>
                         </Card>
 
-                        {/* Botones de acción */}
                         <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                             <Button
                                 variant="outline"

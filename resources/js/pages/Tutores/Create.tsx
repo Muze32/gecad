@@ -9,15 +9,8 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import CuotasTable from "@/components/CuotasCadeteTable";
 
 interface Cadete {
     id: number;
@@ -29,10 +22,7 @@ interface Props {
     cadetes: Cadete[];
 }
 
-export default function Create({
-    cadetes,
-}: Props) {
-
+export default function Create({ cadetes }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         dni: "",
         apellido: "",
@@ -83,24 +73,23 @@ export default function Create({
                                     Datos del tutor
                                 </CardTitle>
                                 <CardDescription>
-                                    Complete los campos obligatorios para dar el alta.
+                                    Complete los campos obligatorios para dar el
+                                    alta.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 {/* DNI y telefono */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                            DNI
-                                        </label>
-                                        <input
+                                        <Label htmlFor="dni">DNI</Label>
+                                        <Input
+                                            id="dni"
                                             type="text"
                                             value={data.dni}
                                             placeholder="Ej: 38123456"
                                             onChange={(e) =>
                                                 setData("dni", e.target.value)
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
                                         {errors.dni && (
                                             <p className="text-xs text-red-400">
@@ -110,19 +99,22 @@ export default function Create({
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        <Label htmlFor="telefono">
                                             Número de teléfono
-                                        </label>
-                                        <input
+                                        </Label>
+                                        <Input
+                                            id="telefono"
                                             type="tel"
                                             value={data.telefono}
                                             placeholder="Ej: 3871234567"
                                             onChange={(e) =>
-                                                setData("telefono", e.target.value)
+                                                setData(
+                                                    "telefono",
+                                                    e.target.value,
+                                                )
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
-                                        {errors.telefono && (
+                                        {errors.dni && (
                                             <p className="text-xs text-red-400">
                                                 {errors.telefono}
                                             </p>
@@ -133,17 +125,20 @@ export default function Create({
                                 {/* Apellido y nombre */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        <Label htmlFor="apellido">
                                             Apellido
-                                        </label>
-                                        <input
+                                        </Label>
+                                        <Input
+                                            id="apellido"
                                             type="text"
                                             value={data.apellido}
                                             placeholder="Ej: Gomez"
                                             onChange={(e) =>
-                                                setData("apellido", e.target.value)
+                                                setData(
+                                                    "apellido",
+                                                    e.target.value,
+                                                )
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
                                         {errors.apellido && (
                                             <p className="text-xs text-red-400">
@@ -153,17 +148,18 @@ export default function Create({
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                            Nombre
-                                        </label>
-                                        <input
+                                        <Label htmlFor="nombre">Nombre</Label>
+                                        <Input
+                                            id="nombre"
                                             type="text"
                                             value={data.nombre}
                                             placeholder="Ej: Juan Manuel"
                                             onChange={(e) =>
-                                                setData("nombre", e.target.value)
+                                                setData(
+                                                    "nombre",
+                                                    e.target.value,
+                                                )
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
                                         {errors.nombre && (
                                             <p className="text-xs text-red-400">
@@ -176,17 +172,17 @@ export default function Create({
                                 {/* Correo y direccion */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        <Label htmlFor="email">
                                             Correo Electrónico
-                                        </label>
-                                        <input
+                                        </Label>
+                                        <Input
+                                            id="email"
                                             type="email"
                                             value={data.email}
-                                            placeholder="nombre@universidad.edu.ar"
+                                            placeholder="Ej: nombre@universidad.edu.ar"
                                             onChange={(e) =>
                                                 setData("email", e.target.value)
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
                                         {errors.email && (
                                             <p className="text-xs text-red-400">
@@ -196,20 +192,20 @@ export default function Create({
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        <Label htmlFor="direccion">
                                             Dirección:
-                                        </label>
-                                        <input
+                                        </Label>
+                                        <Input
+                                            id="direccion"
                                             type="text"
                                             value={data.direccion}
-                                            placeholder="Calle Principal 123"
+                                            placeholder="Ej: Calle Principal 123"
                                             onChange={(e) =>
                                                 setData(
                                                     "direccion",
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full rounded-md border border-input bg-background dark:bg-slate-950 px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700"
                                         />
                                         {errors.direccion && (
                                             <p className="text-xs text-red-400">

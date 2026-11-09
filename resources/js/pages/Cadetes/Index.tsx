@@ -12,6 +12,7 @@ import {
     RefreshCw,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectTrigger,
@@ -218,15 +219,16 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     </div>
 
                     <form onSubmit={aplicarFiltros} className="flex flex-col gap-4">
-                        {/* Filtros: Texto Libre */}
+                        {/* Filtros: Texto Libre con componentes Input y Label de shadcn */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="w-full">
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                            <div className="w-full space-y-1.5">
+                                <Label htmlFor="filtro-dni" className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                     Buscar por DNI
-                                </label>
+                                </Label>
                                 <div className="relative">
                                     <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                                     <Input
+                                        id="filtro-dni"
                                         type="text"
                                         value={dni}
                                         onChange={(e) => setDni(e.target.value)}
@@ -236,13 +238,14 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                 </div>
                             </div>
 
-                            <div className="w-full">
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                            <div className="w-full space-y-1.5">
+                                <Label htmlFor="filtro-apellido" className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                     Buscar por apellido
-                                </label>
+                                </Label>
                                 <div className="relative">
                                     <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                                     <Input
+                                        id="filtro-apellido"
                                         type="text"
                                         value={apellido}
                                         onChange={(e) => setApellido(e.target.value)}
@@ -252,13 +255,14 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                 </div>
                             </div>
 
-                            <div className="w-full">
-                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                            <div className="w-full space-y-1.5">
+                                <Label htmlFor="filtro-nombre" className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                     Buscar por nombre
-                                </label>
+                                </Label>
                                 <div className="relative">
                                     <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
                                     <Input
+                                        id="filtro-nombre"
                                         type="text"
                                         value={nombre}
                                         onChange={(e) => setNombre(e.target.value)}
@@ -272,10 +276,10 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                         <div className="flex flex-col lg:flex-row items-end justify-between gap-4 pt-2">
                             {/* Selectores */}
                             <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto grow">
-                                <div className="w-full sm:w-44">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                <div className="w-full sm:w-44 space-y-1.5">
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Filtrar por año
-                                    </label>
+                                    </Label>
                                     <Select value={anio} onValueChange={setAnio}>
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                             <SelectValue placeholder="Todos los años" />
@@ -289,10 +293,10 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                     </Select>
                                 </div>
 
-                                <div className="w-full sm:w-44">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                <div className="w-full sm:w-44 space-y-1.5">
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Filtrar por estado
-                                    </label>
+                                    </Label>
                                     <Select
                                         value={String(estadoId)}
                                         onValueChange={setEstadoId}
@@ -314,10 +318,10 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                     </Select>
                                 </div>
 
-                                <div className="w-full sm:w-36">
-                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                                <div className="w-full sm:w-36 space-y-1.5">
+                                    <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Mostrar
-                                    </label>
+                                    </Label>
                                     <Select
                                         value={String(porPagina)}
                                         onValueChange={setPorPagina}
@@ -456,7 +460,6 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     </AlertDialogContent>
                 </AlertDialog>
             </div>
-
         </div>
     );
 }

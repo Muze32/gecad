@@ -11,5 +11,10 @@ class EstadoCuota extends Model
 
     protected $table = 'estado_cuotas';
 
-    protected $fillable = ['estado'];
+    protected $fillable = ['nombre'];
+
+    public function cuotasCadetes()
+    {
+        return $this->hasMany(Cuotacadete::class, 'estado_id');
+    }
 }

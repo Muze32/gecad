@@ -17,7 +17,7 @@ class CuotaCadete extends Model
 
     public function estado()
     {
-        return $this->belongsTo(EstadoCuota::class);
+        return $this->belongsTo(EstadoCuota::class, 'estado_id');
     }
 
     public function cuota()

@@ -11,5 +11,10 @@ class EstadoCadete extends Model
 
     protected $table = 'estado_cadetes';
 
-    protected $fillable = ['estado'];
+    protected $fillable = ['nombre'];
+
+    public function cadetes()
+    {
+        return $this->hasMany(Cadete::class, 'estado_id');
+    }
 }

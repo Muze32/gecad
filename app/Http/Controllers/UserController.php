@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
+use App\Mail\SendMail;
+use Illuminate\Support\Facades\Mail;
 
 class UserController extends Controller
 {
@@ -112,8 +115,18 @@ class UserController extends Controller
         // Actualizar datos de identidad
         $user->update($validated);
 
+        $data = array(
+            'name' => Auth::user()->name,
+            'email' => Auth::user()->email,
+            'user_nombre' => $user->name,
+            'user_email' => $user->email
+        );
+
         // Sincronización robusta de roles (si se desmarcan todos, limpia la tabla intermedia automáticamente)
         $user->syncRoles($request->input('roles', []));
+
+        //Envia un mail despues de que se validaran todos los datos
+        Mail::to('mark46716@gmail.com')->send(new SendMail($data));
 
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
     }

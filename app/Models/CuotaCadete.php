@@ -24,4 +24,9 @@ class CuotaCadete extends Model
     {
         return $this->belongsTo(Cuota::class);
     }
+
+    public function cadete()
+    {
+        return $this->belongsTo(Cadete::class);
+    }
 }

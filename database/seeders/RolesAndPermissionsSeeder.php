@@ -30,6 +30,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 Permission::firstOrCreate(['name' => "$accion $modulo"]);
             }
         }
+        Permission::firstOrCreate(['name' => 'descargar reportes']);
 
         //Crear roles
         $roleSuperAdmin = Role::firstOrCreate(['name' => 'super-admin']);

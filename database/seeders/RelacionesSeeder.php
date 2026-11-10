@@ -12,16 +12,22 @@ class RelacionesSeeder extends Seeder
     public function run(): void
     {
         $cuotasPorAnio = Cuota::all()->groupBy('anio_cursado');
-        $estados = EstadoCuota::pluck('id');
+        $estados = EstadoCuota::all();
 
-        //Asigna a cada cadete todas las cuotas de su respectivo año
+        $idPagada = $estados->firstWhere('nombre', 'Pagada')->id;
+
         foreach (Cadete::all() as $cadete) {
             $cuotas = $cuotasPorAnio->get($cadete->anio, collect());
 
             foreach ($cuotas as $cuota) {
+                $estadoId = $estados->random()->id;
+
                 $cuota->cadetes()->attach([
                     $cadete->id => [
-                        'estado_id' => $estados->random(),
+                        'estado_id' => $estadoId,
+                        'fecha_pago' => $estadoId === $idPagada
+                            ? now()->subDays(rand(1, 30))
+                            : null,
                     ],
                 ]);
             }

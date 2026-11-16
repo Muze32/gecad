@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
+
 import {
     Select,
     SelectTrigger,
@@ -32,6 +35,7 @@ import {
     AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import CadeteTable from "@/components/CadeteTable";
+import CampoFiltroTexto from "@/components/CampoFiltroTexto";
 
 interface Estado {
     id: number;
@@ -70,9 +74,9 @@ interface Filtros {
     dni: string;
     apellido: string;
     nombre: string;
-    cuotaId: string;
     anio: string;
     estadoId: string;
+    desactivados: boolean;
     orden: string;
     direccion: string;
     porPagina: string;
@@ -93,9 +97,12 @@ export default function Index({ cadetes, estados, filtros }: Props) {
     const [nombre, setNombre] = useState(filtros.nombre ?? "");
     const [anio, setAnio] = useState(filtros.anio || "all");
     const [estadoId, setEstadoId] = useState(filtros.estadoId || "all");
+    const [desactivados, setDesactivados] = useState(
+        filtros.desactivados ?? false,
+    );
     const [orden, setOrden] = useState(filtros.orden ?? "nombre");
     const [direccion, setDireccion] = useState(filtros.direccion ?? "asc");
-    const [porPagina, setPorPagina] = useState(filtros.porPagina ?? 5);
+    const [porPagina, setPorPagina] = useState(filtros.porPagina ?? "5");
     const { can } = useAuth();
 
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -119,27 +126,31 @@ export default function Index({ cadetes, estados, filtros }: Props) {
         });
     };
 
-    const aplicarFiltros = (e: FormEvent) => {
-        e.preventDefault();
-        router.get("/cadetes", {
-            dni,
-            apellido,
-            nombre,
-            anio: anio === "all" ? "" : anio,
-            estadoId: estadoId === "all" ? "" : estadoId,
-            orden,
-            direccion,
-            porPagina: porPagina,
-        });
-    };
-
     const limpiarFiltros = () => {
         setDni("");
         setApellido("");
         setNombre("");
         setAnio("all");
         setEstadoId("all");
+        setDesactivados(false);
         router.get("/cadetes");
+    };
+
+    const obtenerFiltros = () => ({
+        dni,
+        apellido,
+        nombre,
+        anio: anio === "all" ? "" : anio,
+        estadoId: estadoId === "all" ? "" : estadoId,
+        desactivados,
+        orden: orden,
+        direccion: direccion,
+        porPagina: porPagina,
+    });
+
+    const aplicarFiltros = (e: FormEvent) => {
+        e.preventDefault();
+        router.get("/cadetes", obtenerFiltros());
     };
 
     const ordenarPor = (campo: string) => {
@@ -151,14 +162,9 @@ export default function Index({ cadetes, estados, filtros }: Props) {
         setDireccion(nuevaDireccion);
 
         router.get("/cadetes", {
-            dni,
-            apellido,
-            nombre,
-            anio: anio === "all" ? "" : anio,
-            estadoId: estadoId === "all" ? "" : estadoId,
+            ...obtenerFiltros(),
             orden: campo,
             direccion: nuevaDireccion,
-            porPagina: porPagina,
         });
     };
 
@@ -189,19 +195,30 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                         </p>
                     </div>
 
-                    {can("crear cadetes") && (
+                    <div className="flex items-center gap-2">
                         <Button
-                            asChild
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                            type="button"
+                            variant="outline"
+                            onClick={handleExportExcel}
+                            className="bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-800 dark:hover:text-emerald-300 shadow-xs"
                         >
-                            <Link href="/cadetes/create">
-                                <Plus className="w-4 h-4 mr-2" />
-                                Nuevo cadete
-                            </Link>
+                            <FileSpreadsheet className="w-4 h-4 mr-2" />
+                            Exportar
                         </Button>
-                    )}
-                </div>
 
+                        {can("crear cadetes") && (
+                            <Button
+                                asChild
+                                className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                            >
+                                <Link href="/cadetes/create">
+                                    <Plus className="w-4 h-4 mr-2" />
+                                    Nuevo cadete
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
+                </div>
                 {/* SECCIÓN DE FILTROS */}
                 <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mb-6">
                     <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
@@ -218,59 +235,29 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                         </button>
                     </div>
 
-                    <form onSubmit={aplicarFiltros} className="flex flex-col gap-4">
+                    <form
+                        onSubmit={aplicarFiltros}
+                        className="flex flex-col gap-4"
+                    >
                         {/* Filtros: Texto Libre con componentes Input y Label de shadcn */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="w-full space-y-1.5">
-                                <Label htmlFor="filtro-dni" className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                                    Buscar por DNI
-                                </Label>
-                                <div className="relative">
-                                    <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
-                                    <Input
-                                        id="filtro-dni"
-                                        type="text"
-                                        value={dni}
-                                        onChange={(e) => setDni(e.target.value)}
-                                        placeholder="Escribe el DNI del cadete"
-                                        className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
-                                    />
-                                </div>
-                            </div>
+                            <CampoFiltroTexto
+                                campo="DNI"
+                                value={dni}
+                                onChange={setDni}
+                            ></CampoFiltroTexto>
 
-                            <div className="w-full space-y-1.5">
-                                <Label htmlFor="filtro-apellido" className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                                    Buscar por apellido
-                                </Label>
-                                <div className="relative">
-                                    <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
-                                    <Input
-                                        id="filtro-apellido"
-                                        type="text"
-                                        value={apellido}
-                                        onChange={(e) => setApellido(e.target.value)}
-                                        placeholder="Escribe el apellido..."
-                                        className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
-                                    />
-                                </div>
-                            </div>
+                            <CampoFiltroTexto
+                                campo="apellido"
+                                value={apellido}
+                                onChange={setApellido}
+                            ></CampoFiltroTexto>
 
-                            <div className="w-full space-y-1.5">
-                                <Label htmlFor="filtro-nombre" className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                                    Buscar por nombre
-                                </Label>
-                                <div className="relative">
-                                    <Search className="absolute inset-y-0 left-3 my-auto w-4 h-4 text-slate-400 pointer-events-none" />
-                                    <Input
-                                        id="filtro-nombre"
-                                        type="text"
-                                        value={nombre}
-                                        onChange={(e) => setNombre(e.target.value)}
-                                        placeholder="Escribe el nombre..."
-                                        className="pl-9 bg-background dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500"
-                                    />
-                                </div>
-                            </div>
+                            <CampoFiltroTexto
+                                campo="nombre"
+                                value={nombre}
+                                onChange={setNombre}
+                            ></CampoFiltroTexto>
                         </div>
 
                         <div className="flex flex-col lg:flex-row items-end justify-between gap-4 pt-2">
@@ -280,19 +267,29 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                     <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Filtrar por año
                                     </Label>
-                                    <Select value={anio} onValueChange={setAnio}>
+                                    <Select
+                                        value={anio}
+                                        onValueChange={setAnio}
+                                    >
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                             <SelectValue placeholder="Todos los años" />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="all">Todos los años</SelectItem>
-                                            <SelectItem value="1">1° Año</SelectItem>
-                                            <SelectItem value="2">2° Año</SelectItem>
-                                            <SelectItem value="3">3° Año</SelectItem>
+                                            <SelectItem value="all">
+                                                Todos los años
+                                            </SelectItem>
+                                            <SelectItem value="1">
+                                                1° Año
+                                            </SelectItem>
+                                            <SelectItem value="2">
+                                                2° Año
+                                            </SelectItem>
+                                            <SelectItem value="3">
+                                                3° Año
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
-
                                 <div className="w-full sm:w-44 space-y-1.5">
                                     <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Filtrar por estado
@@ -302,10 +299,12 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                         onValueChange={setEstadoId}
                                     >
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                            <SelectValue placeholder="Cualquier estado" />
+                                            <SelectValue placeholder="Todos los estados" />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="all">Cualquier estado</SelectItem>
+                                            <SelectItem value="all">
+                                                Todos los estados
+                                            </SelectItem>
                                             {estados.map((estado) => (
                                                 <SelectItem
                                                     key={estado.id}
@@ -317,7 +316,6 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                         </SelectContent>
                                     </Select>
                                 </div>
-
                                 <div className="w-full sm:w-36 space-y-1.5">
                                     <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                                         Mostrar
@@ -330,12 +328,39 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                            <SelectItem value="5">5 filas</SelectItem>
-                                            <SelectItem value="10">10 filas</SelectItem>
-                                            <SelectItem value="20">20 filas</SelectItem>
+                                            <SelectItem value="5">
+                                                5 filas
+                                            </SelectItem>
+                                            <SelectItem value="10">
+                                                10 filas
+                                            </SelectItem>
+                                            <SelectItem value="20">
+                                                20 filas
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
+                                {/* Filtro: Mostrar inactivos con shadcn Checkbox */}
+                                <div className="w-full sm:w-auto space-y-1.5">
+                                    <Label
+                                        htmlFor="filtro-inactivos"
+                                        className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                                    >
+                                        Estado
+                                    </Label>
+                                    <div className="flex items-center justify-between gap-3 h-9 px-3 bg-background dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md">
+                                        <span className="text-sm text-slate-700 dark:text-slate-300 select-none">
+                                            Solo inactivos
+                                        </span>
+                                        <Switch
+                                            id="filtro-inactivos"
+                                            checked={desactivados}
+                                            onCheckedChange={(checked) =>
+                                                setDesactivados(checked)
+                                            }
+                                        />
+                                    </div>
+                                </div>{" "}
                             </div>
 
                             {/* Botones de Acción */}
@@ -346,14 +371,6 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                 >
                                     <Search className="w-4 h-4 mr-2" />
                                     Buscar
-                                </Button>
-                                <Button
-                                    type="button"
-                                    onClick={handleExportExcel}
-                                    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white shadow"
-                                >
-                                    <FileSpreadsheet className="w-4 h-4 mr-2" />
-                                    Exportar
                                 </Button>
                             </div>
                         </div>
@@ -429,14 +446,20 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                 <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                     <AlertDialogContent className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
                         <AlertDialogHeader>
-                            <AlertDialogTitle>¿Eliminar cadete?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                                ¿Eliminar cadete?
+                            </AlertDialogTitle>
                             <AlertDialogDescription className="text-muted-foreground">
-                                Esta acción no se puede deshacer. Se eliminarán los datos del registro seleccionado.
+                                Esta acción no se puede deshacer. Se eliminarán
+                                los datos del registro seleccionado.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
 
                         <AlertDialogFooter>
-                            <AlertDialogCancel disabled={isDeleting} className="bg-background dark:bg-slate-800 border-slate-300 dark:border-slate-700">
+                            <AlertDialogCancel
+                                disabled={isDeleting}
+                                className="bg-background dark:bg-slate-800 border-slate-300 dark:border-slate-700"
+                            >
                                 Volver
                             </AlertDialogCancel>
                             <AlertDialogAction

@@ -20,6 +20,7 @@ class IndexTutorRequest extends FormRequest
         $dni = $this->input('dni', '');
         $apellido = $this->input('apellido', '');
         $nombre = $this->input('nombre', '');
+        $desactivados = $this->boolean('desactivados', false);
         $orden = $this->input('orden', 'nombre');
         $direccion = $this->input('direccion', 'asc');
         $porPagina = (int) $this->input('porPagina', 5);
@@ -40,6 +41,7 @@ class IndexTutorRequest extends FormRequest
             'dni' => $dni,
             'apellido' => $apellido,
             'nombre' => $nombre,
+            'desactivados' => $desactivados,
             'orden' => $orden,
             'direccion' => $direccion,
             'porPagina' => $porPagina,
@@ -52,6 +54,7 @@ class IndexTutorRequest extends FormRequest
             'dni' => ['nullable', 'string', 'max:12'],
             'apellido' => ['nullable', 'string', 'max:255'],
             'nombre' => ['nullable', 'string', 'max:255'],
+            'desactivados' => ['required', 'boolean'],
             'orden' => ['nullable', 'string', 'in:dni,nombre'],
             'direccion' => ['required', 'string', 'in:asc,desc'],
             'porPagina' => ['required', 'integer', 'in:5,10,20'],

@@ -17,5 +17,6 @@ class Tutor extends Model
         'email',
         'telefono',
         'direccion',
+        'desactivado',
     ];
 }

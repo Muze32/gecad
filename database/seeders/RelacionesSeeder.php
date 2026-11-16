@@ -26,7 +26,7 @@ class RelacionesSeeder extends Seeder
                     $cadete->id => [
                         'estado_id' => $estadoId,
                         'fecha_pago' => $estadoId === $idPagada
-                            ? now()->subDays(rand(1, 30))
+                            ? now()->startOfYear()->addDays(rand(0, now()->dayOfYear - 1))
                             : null,
                     ],
                 ]);

@@ -24,6 +24,7 @@ class CuotaController extends Controller
         $maxAnio = Cuota::max('anio');
 
         $cuotas = Cuota::query()
+            ->where('desactivado', $validated['desactivados'])
             ->when($request->filled('mes'), function ($query) use ($validated) {
                 $query->where('mes', $validated['mes']);
             })
@@ -104,7 +105,10 @@ class CuotaController extends Controller
     #[Middleware('permission:eliminar cuotas')]
     public function destroy(Cuota $cuota): RedirectResponse
     {
-        $cuota->delete();
+        //$cuota->delete();
+
+        //Eliminacion logica
+        $cuota->update(['desactivado' => true]);
 
         return redirect()
             ->route('cuotas.index')

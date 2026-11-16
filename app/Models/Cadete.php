@@ -22,6 +22,7 @@ class Cadete extends Model
         'anio',
         'estado_id',
         'tutor_id',
+        'desactivado',
     ];
 
     public function cuotas()

@@ -21,6 +21,7 @@ class TutorController extends Controller
         $validated = $request->validated();
 
         $tutores = Tutor::query()
+            ->where('desactivado', $validated['desactivados'])
             ->when($validated['dni'] !== '', function ($query) use ($validated) {
                 $query->where('dni', 'like', "{$validated['dni']}%");
             })
@@ -106,7 +107,10 @@ class TutorController extends Controller
     #[Middleware('permission:eliminar tutores')]
     public function destroy(Tutor $tutore): RedirectResponse
     {
-        $tutore->delete();
+        //$tutore->delete();
+
+        //Eliminacion logica
+        $tutore->update(['desactivado' => true]);
 
         return redirect()
             ->route('tutores.index')

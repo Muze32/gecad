@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Cadete;
 use App\Models\Cuota;
 use App\Models\EstadoCadete;
-use App\Models\EstadoCuota;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -14,7 +13,7 @@ class DashboardController extends Controller
     public function index()
     {
         // 1. Cantidad total de cadetes
-        $totalCadetes = Cadete::count();
+        $totalCadetes = Cadete::where('desactivado', false)->count();
 
         // 2. Cantidad de cadetes agrupados por estado (Adaptado para gráficos)
         $cadetesPorEstado = EstadoCadete::query()
@@ -27,6 +26,7 @@ class DashboardController extends Controller
 
         // 3. Cantidad de cadetes por año de cursado (Adaptado para gráficos de barras)
         $cadetesPorAnio = Cadete::query()
+            ->where('desactivado', false)
             ->select('anio', DB::raw('COUNT(*) as cantidad'))
             ->groupBy('anio')
             ->orderBy('anio')
@@ -46,6 +46,8 @@ class DashboardController extends Controller
         // Se consideran pagadas las asociaciones que tienen fecha_pago.
         $recaudacionTotal = DB::table('cuota_cadete')
             ->join('cuotas', 'cuota_cadete.cuota_id', '=', 'cuotas.id')
+            ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
+            ->where('cadetes.desactivado', false)
             ->whereNotNull('cuota_cadete.fecha_pago')
             ->sum('cuotas.monto');
 
@@ -53,18 +55,22 @@ class DashboardController extends Controller
         // Se consideran pendientes las asociaciones sin fecha_pago.
         $deudaPendiente = DB::table('cuota_cadete')
             ->join('cuotas', 'cuota_cadete.cuota_id', '=', 'cuotas.id')
+            ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
+            ->where('cadetes.desactivado', false)
             ->whereNull('cuota_cadete.fecha_pago')
             ->sum('cuotas.monto');
 
         // 9. Recaudación mensual del año actual
         $recaudacionMensual = DB::table('cuota_cadete')
             ->join('cuotas', 'cuota_cadete.cuota_id', '=', 'cuotas.id')
+            ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
+            ->where('cadetes.desactivado', false)
             ->whereNotNull('cuota_cadete.fecha_pago')
             ->whereYear('cuota_cadete.fecha_pago', now()->year)
             ->selectRaw('
-                MONTH(cuota_cadete.fecha_pago) as mes,
-                SUM(cuotas.monto) as total
-            ')
+        MONTH(cuota_cadete.fecha_pago) as mes,
+        SUM(cuotas.monto) as total
+    ')
             ->groupByRaw('MONTH(cuota_cadete.fecha_pago)')
             ->orderBy('mes')
             ->get();

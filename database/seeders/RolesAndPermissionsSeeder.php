@@ -54,6 +54,7 @@ class RolesAndPermissionsSeeder extends Seeder
             }
         }
         Permission::firstOrCreate(['name' => 'descargar reportes']);
+        Permission::firstOrCreate(['name' => 'ver dashboard']);
 
         //Crear roles
         $rolSuperAdmin = Role::firstOrCreate(['name' => 'super-admin']);
@@ -63,7 +64,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         //Asignar permisos a roles
         $rolSuperAdmin->givePermissionTo(Permission::all());
-        $rolContador->givePermissionTo('descargar reportes');
+        $rolContador->givePermissionTo(['descargar reportes', 'ver dashboard']);
 
         foreach ($permisosPorRol as $nombreRol => $modulos) {
             $rol = Role::findByName($nombreRol);

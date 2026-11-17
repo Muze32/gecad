@@ -1,4 +1,4 @@
-import { Head } from "@inertiajs/react";
+import { Head, router } from "@inertiajs/react";
 import {
     Users,
     DollarSign,
@@ -6,6 +6,8 @@ import {
     TrendingUp,
     GraduationCap,
     CheckCircle2,
+    Calendar,
+    RotateCcw,
 } from "lucide-react";
 import {
     Card,
@@ -14,7 +16,14 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-
+import {
+    Select,
+    SelectContent,
+    SelectTrigger,
+    SelectItem,
+    SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 // Componentes de Recharts
 import {
     BarChart,
@@ -29,6 +38,7 @@ import {
     Cell,
     Legend,
 } from "recharts";
+import { useState } from "react";
 
 interface ChartData {
     name: string;
@@ -40,16 +50,22 @@ interface RecaudacionMensual {
     total: number;
 }
 
+interface Filtros {
+    anio: string;
+    anio_cursado: string;
+}
+
 interface Props {
     totalCadetes: number;
-    cadetesPorEstado: ChartData[];
-    cadetesPorAnio: ChartData[];
-    cuotasPorEstado: ChartData[];
-    totalCuotas: number;
-    totalCuotasAsignadas: number;
     recaudacionTotal: number;
     deudaPendiente: number;
+    cadetesPorAnio: ChartData[];
+    cadetesPorEstado: ChartData[];
+    cuotasPorEstado: ChartData[];
     recaudacionMensual: RecaudacionMensual[];
+    aniosCursado: number[];
+    anios: number[];
+    filtros: Filtros;
 }
 
 // Paleta de colores profesional adaptada a modo claro/oscuro
@@ -71,11 +87,14 @@ const MESES = [
 
 export default function Dashboard({
     totalCadetes,
-    cadetesPorEstado,
-    cadetesPorAnio,
     recaudacionTotal,
     deudaPendiente,
+    cadetesPorAnio,
+    cadetesPorEstado,
     recaudacionMensual,
+    aniosCursado,
+    anios,
+    filtros,
 }: Props) {
     const formatearMoneda = (valor: number) => {
         return new Intl.NumberFormat("es-AR", {
@@ -83,6 +102,43 @@ export default function Dashboard({
             currency: "ARS",
             minimumFractionDigits: 2,
         }).format(valor);
+    };
+    
+    const [anio, setAnio] = useState(filtros.anio || "all");
+    const [anioCursado, setAnioCursado] = useState(
+        filtros.anio_cursado || "all",
+    );
+
+    const handleAnioChange = (valor: string) => {
+        setAnio(valor);
+        aplicarFiltros(valor, anioCursado);
+    };
+
+    const handleAnioCursadoChange = (valor: string) => {
+        setAnioCursado(valor);
+        aplicarFiltros(anio, valor);
+    };
+
+    const aplicarFiltros = (nuevoAnio: string, nuevoAnioCursado: string) => {
+        router.get(
+            "/dashboard",
+            {
+                anio: nuevoAnio === "all" ? "" : nuevoAnio,
+                anio_cursado:
+                    nuevoAnioCursado === "all" ? "" : nuevoAnioCursado,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    };
+
+    const limpiarFiltros = () => {
+        setAnio("all");
+        setAnioCursado("all");
+        aplicarFiltros("all", "all");
     };
 
     return (
@@ -92,16 +148,80 @@ export default function Dashboard({
             <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-6">
                 <div className="max-w-7xl mx-auto space-y-6">
                     {/* Encabezado */}
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                            Panel General
-                        </h1>
-                        <p className="text-sm text-muted-foreground mt-1">
-                            Resumen general del sistema y métricas de gestión de
-                            cadetes.
-                        </p>
-                    </div>
+                    {/* Encabezado y Filtros */}
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                                Panel General
+                            </h1>
+                            <p className="text-sm text-muted-foreground mt-1">
+                                Resumen general del sistema y métricas de
+                                gestión de cadetes.
+                            </p>
+                        </div>
 
+                        <div className="flex flex-wrap items-center gap-3">
+                            {/* Select Año Calendario */}
+                            <Select
+                                value={anio}
+                                onValueChange={handleAnioChange}
+                            >
+                                <SelectTrigger className="w-[160px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                    <div className="flex items-center gap-2">
+                                        <Calendar className="w-4 h-4 text-indigo-500" />
+                                        <SelectValue placeholder="Año" />
+                                    </div>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">
+                                        Todos los años
+                                    </SelectItem>
+                                    {anios.map((a) => (
+                                        <SelectItem key={a} value={String(a)}>
+                                            Año {a}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+
+                            {/* Select Año de Cursado */}
+                            <Select
+                                value={anioCursado}
+                                onValueChange={handleAnioCursadoChange}
+                            >
+                                <SelectTrigger className="w-[185px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                    <div className="flex items-center gap-2">
+                                        <GraduationCap className="w-4 h-4 text-indigo-500" />
+                                        <SelectValue placeholder="Año de cursado" />
+                                    </div>
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">
+                                        Todos los cursos
+                                    </SelectItem>
+                                    {aniosCursado.map((ac) => (
+                                        <SelectItem key={ac} value={String(ac)}>
+                                            {ac}° Año de cursado
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+
+                            {/* Botón para resetear filtros si hay alguno activo */}
+                            {(anio !== "all" || anioCursado !== "all") && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={limpiarFiltros}
+                                    className="text-muted-foreground hover:text-foreground"
+                                    title="Limpiar filtros"
+                                >
+                                    <RotateCcw className="w-4 h-4 mr-1.5" />
+                                    Limpiar
+                                </Button>
+                            )}
+                        </div>
+                    </div>
                     {/* TARJETAS KPI PRINCIPALES */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
@@ -156,7 +276,6 @@ export default function Dashboard({
                                 </p>
                             </CardContent>
                         </Card>
-
                     </div>
 
                     {/* SECCIÓN DE GRÁFICOS (BARRAS + TORTA) */}
@@ -293,8 +412,12 @@ export default function Dashboard({
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
                                 <TrendingUp className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                                Recaudación Mensual ({new Date().getFullYear()})
-                            </CardTitle>
+                                Recaudación Mensual (
+                                {anio !== "all"
+                                    ? anio
+                                    : new Date().getFullYear()}
+                                )
+                            </CardTitle>{" "}
                             <CardDescription>
                                 Flujo de ingresos registrados por mes
                             </CardDescription>

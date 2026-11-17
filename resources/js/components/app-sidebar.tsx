@@ -32,6 +32,7 @@ const mainNavItems: NavItem[] = [
         title: "Dashboard",
         href: dashboard(),
         icon: LayoutGrid,
+        permission: "ver dashboard",
     },
     {
         title: "Cadetes",

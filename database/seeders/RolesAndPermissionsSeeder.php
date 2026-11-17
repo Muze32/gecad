@@ -22,6 +22,29 @@ class RolesAndPermissionsSeeder extends Seeder
             'cadetes' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
             'tutores' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
             'cuotas' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
+            'usuarios' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
+            'roles' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
+            'permisos' => ['listar', 'crear', 'ver', 'editar', 'eliminar'],
+        ];
+
+        $permisosPorRol = [
+            'informatico' => [
+                'usuarios' => $modulos['usuarios'],
+                'roles' => $modulos['roles'],
+                'permisos' => $modulos['permisos'],
+            ],
+
+            'contador' => [
+                'cadetes' => $modulos['cadetes'],
+                'tutores' => $modulos['tutores'],
+                'cuotas' => $modulos['cuotas'],
+            ],
+
+            'consulta' => [
+                'cadetes' => ['listar', 'ver'],
+                'tutores' => ['listar', 'ver'],
+                'cuotas' => ['listar', 'ver'],
+            ],
         ];
 
         //Crea los permisos
@@ -31,23 +54,33 @@ class RolesAndPermissionsSeeder extends Seeder
             }
         }
         Permission::firstOrCreate(['name' => 'descargar reportes']);
-        Permission::firstOrCreate(['name' => 'listar roles']);
-        Permission::firstOrCreate(['name' => 'listar permisos']);
 
         //Crear roles
-        $roleSuperAdmin = Role::firstOrCreate(['name' => 'super-admin']);
-        $roleAdmin = Role::firstOrCreate(['name' => 'admin']);
-        $roleUser = Role::firstOrCreate(['name' => 'user']);
-        $roleGuest = Role::firstOrCreate(['name' => 'guest']);
+        $rolSuperAdmin = Role::firstOrCreate(['name' => 'super-admin']);
+        $rolInformatico = Role::firstOrCreate(['name' => 'informatico']);
+        $rolContador = Role::firstOrCreate(['name' => 'contador']);
+        $rolConsulta = Role::firstOrCreate(['name' => 'consulta']);
 
         //Asignar permisos a roles
-        $roleSuperAdmin->givePermissionTo(Permission::all());
-        $roleAdmin->givePermissionTo(['listar cadetes', 'crear cadetes', 'editar cadetes']);
-        $roleUser->givePermissionTo(['listar cadetes', 'descargar reportes']);
-        $roleGuest->givePermissionTo(['listar cadetes']);
+        $rolSuperAdmin->givePermissionTo(Permission::all());
+        $rolContador->givePermissionTo('descargar reportes');
+
+        foreach ($permisosPorRol as $nombreRol => $modulos) {
+            $rol = Role::findByName($nombreRol);
+
+            foreach ($modulos as $modulo => $acciones) {
+                foreach ($acciones as $accion) {
+                    $permiso = Permission::findByName(
+                        "$accion $modulo"
+                    );
+
+                    $rol->givePermissionTo($permiso);
+                }
+            }
+        };
 
         //Crear usuarios de prueba y asignarles roles
-        // SUPER-ADMINs
+        // SUPER-ADMIN
         $superAdminUser = User::firstOrCreate(
             ['email' => 'miusuario@mimail.com'],
             [
@@ -55,36 +88,36 @@ class RolesAndPermissionsSeeder extends Seeder
                 'password' => bcrypt('1234'),
             ]
         );
-        $superAdminUser->assignRole($roleSuperAdmin);
+        $superAdminUser->assignRole($rolSuperAdmin);
 
-        // ADMIN
-        $adminUser = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
+        // Informatico
+        $informaticoUser = User::firstOrCreate(
+            ['email' => 'informatico@example.com'],
             [
-                'name' => 'Admin',
+                'name' => 'Informatico',
                 'password' => bcrypt('1234'),
             ]
         );
-        $adminUser->assignRole($roleAdmin);
+        $informaticoUser->assignRole($rolInformatico);
 
-        // USER
-        $normalUser = User::firstOrCreate(
-            ['email' => 'user@example.com'],
+        // Contador
+        $contadorUser = User::firstOrCreate(
+            ['email' => 'contador@example.com'],
             [
                 'name' => 'Juan Pérez',
                 'password' => bcrypt('1234'),
             ]
         );
-        $normalUser->assignRole($roleUser);
+        $contadorUser->assignRole($rolContador);
 
         // GUEST
-        $guestUser = User::firstOrCreate(
-            ['email' => 'guest@example.com'],
+        $consultaUser = User::firstOrCreate(
+            ['email' => 'consulta@example.com'],
             [
-                'name' => 'Usuario Invitado',
+                'name' => 'Usuario Consulta',
                 'password' => bcrypt('1234'),
             ]
         );
-        $guestUser->assignRole($roleGuest);
+        $consultaUser->assignRole($rolConsulta);
     }
 }

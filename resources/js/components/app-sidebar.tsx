@@ -34,12 +34,6 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
     {
-        title: "Usuarios",
-        href: "/users",
-        icon: Users,
-        permission: "listar usuarios",
-    },
-    {
         title: "Cadetes",
         href: "/cadetes",
         icon: GraduationCap,
@@ -58,6 +52,12 @@ const mainNavItems: NavItem[] = [
         permission: "listar cuotas",
     },
     {
+        title: "Usuarios",
+        href: "/users",
+        icon: Users,
+        permission: "listar usuarios",
+    },
+    {
         title: "Roles",
         href: "/roles",
         icon: Shield,
@@ -72,6 +72,7 @@ const mainNavItems: NavItem[] = [
 ];
 
 const footerNavItems: NavItem[] = [
+    /*
     {
         title: "Repository",
         href: "https://github.com/laravel/react-starter-kit",
@@ -82,6 +83,7 @@ const footerNavItems: NavItem[] = [
         href: "https://laravel.com/docs/starter-kits#react",
         icon: BookOpen,
     },
+    */
 ];
 
 export function AppSidebar() {

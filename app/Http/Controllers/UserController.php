@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\Users\StoreUserRequest;
+use App\Http\Requests\Users\UpdateUserRequest;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
@@ -31,14 +31,9 @@ class UserController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreUserRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email',
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'roles' => 'array'
-        ]);
+        $validated = $request->validated();
 
         $validated['password'] = Hash::make($validated['password']);
 
@@ -83,17 +78,11 @@ class UserController extends Controller
     /**
      * Actualiza los datos del usuario y sus roles resguardando la contraseña.
      */
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         Gate::authorize('update', $user);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' .
-                $user->id,
-            'password' => ['nullable', Password::defaults()], // Nullable porque puede no querer cambiarla
-            'roles' => 'array'
-        ]);
+        $validated = $request->validated();
 
         // REGLA CRÍTICA DE ROL: Evitar que un Super Admin se quite el rol a sí mismo
         if ($request->user()->id === $user->id && $user->hasRole('super-admin')) {
@@ -126,7 +115,7 @@ class UserController extends Controller
         $user->syncRoles($request->input('roles', []));
 
         //Envia un mail despues de que se validaran todos los datos
-        Mail::to('mark46716@gmail.com')->send(new SendMail($data));
+        Mail::to($data['email'])->send(new SendMail($data));
 
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
     }

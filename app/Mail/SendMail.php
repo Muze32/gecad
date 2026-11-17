@@ -25,7 +25,7 @@ class SendMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address('noreply@demomailtrap.co', 'GECAD'),
+            from: new Address('myemail@example.com', 'GECAD'),
             subject: 'Actualizacion de usuario',
         );
     }
@@ -35,7 +35,7 @@ class SendMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.cadetes.user_content_v2',
+            view: 'emails.cadetes.update_user_content_v2',
             with: [
                 'data' => $this->data,
             ],

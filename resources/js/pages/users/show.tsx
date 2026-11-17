@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowLeft, Mail, Pencil, Shield, ShieldCheck, UserCheck } from 'lucide-react';
 
 interface Role {
     id: number;
@@ -22,69 +23,115 @@ interface User {
 
 interface ShowProps {
     user: User;
-    permissions: Permission[]; // Todos los permisos que tiene el usuario (vía roles)
+    permissions: Permission[];
 }
 
 export default function Show({ user, permissions }: ShowProps) {
-    return (
-        <div className="p-8 max-w-3xl mx-auto space-y-6">
-            <Card className="shadow-sm">
-                <CardHeader>
-                    <CardTitle className="text-2xl">Ficha del Usuario</CardTitle>
-                    <CardDescription>Detalle de identidad y accesos de seguridad.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    {/* Información Básica */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-4">
-                        <div>
-                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Nombre Completo</span>
-                            <p className="text-lg font-medium text-foreground">{user.name}</p>
-                        </div>
-                        <div>
-                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Dirección de Email</span>
-                            <p className="text-lg font-medium text-foreground">{user.email}</p>
-                        </div>
-                    </div>
+    const initials = user.name
+        .split(' ')
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
 
+    return (
+        <div className="p-6 md:p-8 max-w-3xl mx-auto space-y-6">
+            <div className="flex items-center justify-between">
+                <Button variant="ghost" size="sm" asChild className="text-muted-foreground hover:text-foreground">
+                    <Link href="/users">
+                        <ArrowLeft className="w-4 h-4 mr-2" />
+                        Volver al listado
+                    </Link>
+                </Button>
+            </div>
+
+            <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
+                <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center text-lg font-bold shrink-0">
+                                {initials}
+                            </div>
+                            <div>
+                                <CardTitle className="text-xl text-slate-900 dark:text-white">
+                                    {user.name}
+                                </CardTitle>
+                                <CardDescription className="flex items-center gap-1.5 mt-1">
+                                    <Mail className="w-3.5 h-3.5" />
+                                    {user.email}
+                                </CardDescription>
+                            </div>
+                        </div>
+                        <Badge variant="outline" className="w-fit font-mono text-xs text-muted-foreground">
+                            ID #{user.id}
+                        </Badge>
+                    </div>
+                </CardHeader>
+
+                <CardContent className="space-y-6 pt-6">
                     {/* Roles Activos */}
-                    <div>
-                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Roles Asignados</span>
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            <UserCheck className="w-4 h-4 text-indigo-500" />
+                            <span>Roles Asignados ({user.roles.length})</span>
+                        </div>
                         <div className="flex flex-wrap gap-2">
                             {user.roles.length === 0 ? (
-                                <p className="text-sm italic text-muted-foreground">Este usuario no posee roles asignados actualmente.</p>
+                                <p className="text-sm italic text-muted-foreground">
+                                    Este usuario no posee roles asignados actualmente.
+                                </p>
                             ) : (
                                 user.roles.map((role) => (
-                                    <Badge key={role.id} variant="secondary" className="capitalize text-sm py-1 px-3">
-                                        💼 {role.name}
+                                    <Badge
+                                        key={role.id}
+                                        variant="secondary"
+                                        className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20 capitalize text-sm py-1 px-3 gap-1.5"
+                                    >
+                                        <Shield className="w-3.5 h-3.5" />
+                                        {role.name}
                                     </Badge>
                                 ))
                             )}
                         </div>
                     </div>
 
-                    {/* Permisos Heredados directos */}
-                    <div>
-                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-2">Capacidades de Sistema (Heredados de sus Roles)</span>
+                    {/* Permisos Heredados */}
+                    <div className="space-y-2.5">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                            <span>Permisos Efectivos Heredados ({permissions.length})</span>
+                        </div>
+
                         {permissions.length === 0 ? (
-                            <p className="text-sm italic text-destructive">El usuario no tiene permisos efectivos. No podrá realizar acciones protegidas.</p>
+                            <div className="p-4 rounded-lg border border-red-500/20 bg-red-500/5 text-sm text-red-600 dark:text-red-400">
+                                El usuario no posee permisos efectivos. No podrá realizar acciones protegidas en el sistema.
+                            </div>
                         ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-3 border rounded-md bg-muted/20">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-56 overflow-y-auto p-3 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50/50 dark:bg-slate-950/50">
                                 {permissions.map((perm) => (
-                                    <div key={perm.id} className="text-xs p-2 rounded bg-white border shadow-sm truncate text-muted-foreground">
-                                        🛡️ {perm.name}
+                                    <div
+                                        key={perm.id}
+                                        className="flex items-center gap-2 text-xs font-mono px-2.5 py-2 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 truncate"
+                                        title={perm.name}
+                                    >
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                        <span className="truncate">{perm.name}</span>
                                     </div>
                                 ))}
                             </div>
                         )}
                     </div>
 
-                    {/* Footer con redirecciones */}
-                    <div className="flex gap-2 pt-4 border-t justify-end">
+                    {/* Footer */}
+                    <div className="flex gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 justify-end">
                         <Button variant="outline" asChild>
-                            <Link href={'/users'}>Volver al listado</Link>
+                            <Link href="/users">Cerrar</Link>
                         </Button>
-                        <Button asChild>
-                            <Link href={`/users/${user.id}/edit`}>Modificar Accesos</Link>
+                        <Button asChild className="bg-indigo-600 hover:bg-indigo-700 text-white">
+                            <Link href={`/users/${user.id}/edit`}>
+                                <Pencil className="w-4 h-4 mr-2" />
+                                Modificar Accesos
+                            </Link>
                         </Button>
                     </div>
                 </CardContent>

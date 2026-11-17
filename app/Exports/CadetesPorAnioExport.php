@@ -68,21 +68,21 @@ class CadetesPorAnioExport implements
             },
             'cuotasCadete.estado',
         ])
-            ->where('desactivado', $this->filters['desactivados'])
-            ->where('anio', $this->anio)
-            ->when(($this->filters['dni'] ?? '') !== '', function ($query) {
-                $query->where('dni', 'like', "{$this->filters['dni']}%");
-            })
-            ->when(($this->filters['apellido'] ?? '') !== '', function ($query) {
-                $query->where('apellido', 'like', "%{$this->filters['apellido']}%");
-            })
-            ->when(($this->filters['nombre'] ?? '') !== '', function ($query) {
-                $query->where('nombre', 'like', "%{$this->filters['nombre']}%");
-            })
-            ->when(($this->filters['estadoId'] ?? '') !== '', function ($query) {
-                $query->where('estado_id', $this->filters['estadoId']);
-            })
-            ->orderBy($this->filters['orden'], $this->filters['direccion']);
+        ->where('desactivado', $this->filters['desactivados'])
+        ->where('anio', $this->anio)
+        ->when(($this->filters['dni'] ?? '') !== '', function ($query) {
+            $query->where('dni', 'like', "{$this->filters['dni']}%");
+        })
+        ->when(($this->filters['apellido'] ?? '') !== '', function ($query) {
+            $query->where('apellido', 'like', "%{$this->filters['apellido']}%");
+        })
+        ->when(($this->filters['nombre'] ?? '') !== '', function ($query) {
+            $query->where('nombre', 'like', "%{$this->filters['nombre']}%");
+        })
+        ->when(($this->filters['estadoId'] ?? '') !== '', function ($query) {
+            $query->where('estado_id', $this->filters['estadoId']);
+        })
+        ->orderBy($this->filters['orden'], $this->filters['direccion']);
 
         return $cadetes;
     }

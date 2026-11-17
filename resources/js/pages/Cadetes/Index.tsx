@@ -195,29 +195,31 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handleExportExcel}
-                            className="bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-800 dark:hover:text-emerald-300 shadow-xs"
-                        >
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            Exportar
-                        </Button>
-
-                        {can("crear cadetes") && (
+                    {can("descargar reportes") && (
+                        <div className="flex items-center gap-2">
                             <Button
-                                asChild
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                                type="button"
+                                variant="outline"
+                                onClick={handleExportExcel}
+                                className="bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-800 dark:hover:text-emerald-300 shadow-xs"
                             >
-                                <Link href="/cadetes/create">
-                                    <Plus className="w-4 h-4 mr-2" />
-                                    Nuevo cadete
-                                </Link>
+                                <FileSpreadsheet className="w-4 h-4 mr-2" />
+                                Exportar
                             </Button>
-                        )}
-                    </div>
+
+                            {can("crear cadetes") && (
+                                <Button
+                                    asChild
+                                    className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                                >
+                                    <Link href="/cadetes/create">
+                                        <Plus className="w-4 h-4 mr-2" />
+                                        Nuevo cadete
+                                    </Link>
+                                </Button>
+                            )}
+                        </div>
+                    )}
                 </div>
                 {/* SECCIÓN DE FILTROS */}
                 <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mb-6">

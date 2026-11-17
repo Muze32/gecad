@@ -3,11 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cuota;
-use App\Models\Cadete;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
-use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Requests\Cuotas\IndexCuotaRequest;
 use App\Http\Requests\Cuotas\StoreCuotaRequest;
 use App\Http\Requests\Cuotas\UpdateCuotaRequest;

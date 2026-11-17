@@ -19,7 +19,6 @@ use App\Http\Requests\Cadetes\ExportCadeteRequest;
 use App\Http\Requests\Cadetes\StoreCadeteRequest;
 use App\Http\Requests\Cadetes\UpdateCadeteRequest;
 
-
 class CadeteController extends Controller
 {
     #[Middleware('permission:listar cadetes')]

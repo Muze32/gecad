@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 
 class RoleController extends Controller
 {
+    #[Middleware('permission:listar roles')]
     public function index()
     {
         return Inertia::render('roles/index', [
@@ -16,6 +18,7 @@ class RoleController extends Controller
         ]);
     }
 
+    #[Middleware('permission:crear roles')]
     public function create()
     {
         return Inertia::render('roles/create', [
@@ -23,6 +26,7 @@ class RoleController extends Controller
         ]);
     }
 
+    #[Middleware('permission:crear roles')]
     public function store(Request $request)
     {
         $request->validate([
@@ -36,6 +40,7 @@ class RoleController extends Controller
         return redirect()->route('roles.index')->with('success', 'Rol creado correctamente.');
     }
 
+    #[Middleware('permission:ver roles')]
     public function show(Role $role)
     {
         return Inertia::render('roles/show', [
@@ -43,6 +48,7 @@ class RoleController extends Controller
         ]);
     }
 
+    #[Middleware('permission:editar roles')]
     public function edit(Role $role)
     {
         return Inertia::render('roles/edit', [
@@ -52,6 +58,7 @@ class RoleController extends Controller
         ]);
     }
 
+    #[Middleware('permission:editar roles')]
     public function update(Request $request, Role $role)
     {
         $request->validate([
@@ -65,6 +72,7 @@ class RoleController extends Controller
         return redirect()->route('roles.index')->with('success', 'Rol actualizado correctamente.');
     }
 
+    #[Middleware('permission:eliminar roles')]
     public function destroy(Role $role)
     {
         $role->delete();

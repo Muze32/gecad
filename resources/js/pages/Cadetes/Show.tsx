@@ -1,5 +1,6 @@
 import { Head, Link } from "@inertiajs/react";
 import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import {
     Card,
     CardContent,
@@ -71,6 +72,7 @@ export default function Show({
         anio_cursado ? String(anio_cursado) : String(cadete.anio),
     );
     const cuotasCadete = cuotasCadeteAgrupadas[anioCursado] ?? [];
+    const { can } = useAuth();
 
     return (
         <>
@@ -98,24 +100,25 @@ export default function Show({
                             </p>
                         </div>
 
-                        <div className="flex grow justify-end">
-                            <Button
-                                type="submit"
-                                className="w-full md:w-auto bg-red-600 hover:bg-red-700 text-white shadow"
-                                asChild
-                            >
-                                <a
-                                    href={`/cadetes/${cadete.id}/ficha`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                        {can("descargar reportes") && (
+                            <div className="flex grow justify-end">
+                                <Button
+                                    type="submit"
+                                    className="w-full md:w-auto bg-red-600 hover:bg-red-700 text-white shadow"
+                                    asChild
                                 >
-                                    <FileText className="w-4 h-4 mr-2" />
-                                    Exportar a PDF
-                                </a>
-                            </Button>
-                        </div>
+                                    <a
+                                        href={`/cadetes/${cadete.id}/ficha`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <FileText className="w-4 h-4 mr-2" />
+                                        Exportar a PDF
+                                    </a>
+                                </Button>
+                            </div>
+                        )}
                     </div>
-
                     <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
@@ -227,14 +230,14 @@ export default function Show({
                             </div>
                         </CardContent>
                     </Card>
-
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div>
                             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                                 Cuotas del cadete
                             </h2>
                             <p className="text-muted-foreground">
-                                Visualize las cuotas del {anioCursado}°er año del cadete.
+                                Visualize las cuotas del {anioCursado}°er año
+                                del cadete.
                             </p>
                         </div>
 
@@ -268,10 +271,8 @@ export default function Show({
                             </Select>
                         </div>
                     </div>
-
-<CuotasCadeteTable 
-    cuotas={cuotasCadete} 
-/>                </div>
+                    <CuotasCadeteTable cuotas={cuotasCadete} />{" "}
+                </div>
             </div>
         </>
     );

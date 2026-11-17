@@ -14,9 +14,11 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
 use App\Mail\SendMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 
 class UserController extends Controller
 {
+    #[Middleware('permission:listar usuarios')]
     public function index(): Response
     {
         return Inertia::render('users/index', [
@@ -24,6 +26,7 @@ class UserController extends Controller
         ]);
     }
 
+    #[Middleware('permission:crear usuarios')]
     public function create(): Response
     {
         return Inertia::render('users/create', [
@@ -31,6 +34,7 @@ class UserController extends Controller
         ]);
     }
 
+    #[Middleware('permission:crear usuarios')]
     public function store(StoreUserRequest $request): RedirectResponse
     {
         $validated = $request->validated();
@@ -51,6 +55,7 @@ class UserController extends Controller
     /**
      * Muestra la ficha detallada del usuario incluyendo sus permisos heredados.
      */
+    #[Middleware('permission:ver usuarios')]
     public function show(User $user): Response
     {
         return Inertia::render('users/show', [
@@ -66,6 +71,7 @@ class UserController extends Controller
     /**
      * Muestra el formulario de edición con los roles actuales pre-marcados.
      */
+    #[Middleware('permission:editar usuarios')]
     public function edit(User $user): Response
     {
         return Inertia::render('users/edit', [
@@ -78,6 +84,7 @@ class UserController extends Controller
     /**
      * Actualiza los datos del usuario y sus roles resguardando la contraseña.
      */
+    #[Middleware('permission:editar usuarios')]
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         Gate::authorize('update', $user);
@@ -120,6 +127,7 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
     }
 
+    #[Middleware('permission:eliminar usuarios')]
     public function destroy(User $user): RedirectResponse
     {
         //Validar la Policy (Llamará al método 'delete' del UserPolicy)

@@ -7,9 +7,11 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 
 class PermissionController extends Controller
 {
+    #[Middleware('permission:listar permisos')]
     public function index(): Response
     {
         return Inertia::render('permissions/index', [
@@ -22,6 +24,7 @@ class PermissionController extends Controller
         ]);
     }
 
+    #[Middleware('permission:crear permisos')]
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -37,6 +40,7 @@ class PermissionController extends Controller
         return redirect()->route('permissions.index')->with('success', 'Permiso creado correctamente.');
     }
 
+    #[Middleware('permission:crear permisos')]
     public function update(Request $request, Permission $permission): RedirectResponse
     {
         $validated = $request->validate([
@@ -49,6 +53,7 @@ class PermissionController extends Controller
         return redirect()->route('permissions.index')->with('success', 'Permiso actualizado correctamente.');
     }
 
+    #[Middleware('permission:eliminar permisos')]
     public function destroy(Permission $permission): RedirectResponse
     {
         $permission->delete();

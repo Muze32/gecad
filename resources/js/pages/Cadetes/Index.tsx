@@ -11,9 +11,7 @@ import {
     Search,
     RefreshCw,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 
 import {
@@ -174,6 +172,8 @@ export default function Index({ cadetes, estados, filtros }: Props) {
             apellido: filtros.apellido || "",
             nombre: filtros.nombre || "",
             anio: filtros.anio || "",
+            estadoId: filtros.estadoId || "",
+            desactivados: String(filtros.desactivados ?? false),
             orden: filtros.orden || "nombre",
             direccion: filtros.direccion || "asc",
         }).toString();

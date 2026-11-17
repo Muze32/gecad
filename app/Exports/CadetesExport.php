@@ -16,6 +16,14 @@ class CadetesExport implements Export, WithMultipleSheets
 
     public function sheets(): array
     {
+        $anio = $this->filters['anio'] ?? '';
+
+        if ($anio !== '') {
+            return [
+                new CadetesPorAnioExport((int) $anio, $this->filters),
+            ];
+        }
+        
         return [
             new CadetesPorAnioExport(1, $this->filters),
             new CadetesPorAnioExport(2, $this->filters),

@@ -22,6 +22,10 @@ class ExportCadeteRequest extends FormRequest
         $nombre = $this->input('nombre', '');
         $anio = $this->input('anio', '');
         $estadoId = $this->input('estadoId', '');
+        $desactivados = filter_var(
+            $this->input('desactivados', false),
+            FILTER_VALIDATE_BOOLEAN
+        );
         $orden = $this->input('orden', 'nombre');
         $direccion = $this->input('direccion', 'asc');
 
@@ -39,6 +43,7 @@ class ExportCadeteRequest extends FormRequest
             'nombre' => $nombre,
             'anio' => $anio,
             'estadoId' => $estadoId,
+            'desactivados' => $desactivados,
             'orden' => $orden,
             'direccion' => $direccion,
         ]);
@@ -52,6 +57,7 @@ class ExportCadeteRequest extends FormRequest
             'nombre' => ['nullable', 'string', 'max:255'],
             'anio' => ['nullable', 'integer', 'min:1', 'max:3'],
             'estadoId' => ['nullable', 'exists:estado_cadetes,id'],
+            'desactivados' => ['required', 'boolean'],
             'orden' => ['nullable', 'string', 'in:dni,nombre,anio,estado_id'],
             'direccion' => ['required', 'string', 'in:asc,desc'],
         ];

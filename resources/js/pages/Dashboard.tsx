@@ -3,7 +3,6 @@ import {
     Users,
     DollarSign,
     AlertCircle,
-    FileText,
     TrendingUp,
     GraduationCap,
     CheckCircle2,
@@ -54,7 +53,7 @@ interface Props {
 }
 
 // Paleta de colores profesional adaptada a modo claro/oscuro
-const PIE_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+const PIE_COLORS = ["#10b981", "#ef4444"];
 const MESES = [
     "Ene",
     "Feb",

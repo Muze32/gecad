@@ -45,14 +45,15 @@ class CadetesPorAnioExport implements
 
     public function startCell(): string
     {
-        return 'A5';
+        return 'A6';
     }
 
     public function query(): Builder
     {
+
         //TODO: Actualmente el anio (2026) esta hardcodeado, modificar para que sea variable
         // Reutilizamos la lógica de Eloquent sin ejecutar .get() o .paginate()
-        return Cadete::with([
+        $cadetes = Cadete::with([
             'estado',
             'cuotasCadete'
             => function ($query) {
@@ -67,6 +68,7 @@ class CadetesPorAnioExport implements
             },
             'cuotasCadete.estado',
         ])
+            ->where('desactivado', $this->filters['desactivados'])
             ->where('anio', $this->anio)
             ->when(($this->filters['dni'] ?? '') !== '', function ($query) {
                 $query->where('dni', 'like', "{$this->filters['dni']}%");
@@ -77,13 +79,12 @@ class CadetesPorAnioExport implements
             ->when(($this->filters['nombre'] ?? '') !== '', function ($query) {
                 $query->where('nombre', 'like', "%{$this->filters['nombre']}%");
             })
-            ->when(($this->filters['anio'] ?? '') !== '', function ($query) {
-                $query->where('anio', $this->filters['anio']);
-            })
             ->when(($this->filters['estadoId'] ?? '') !== '', function ($query) {
-                $query->where('estado_id', $this->filters['nombre']);
+                $query->where('estado_id', $this->filters['estadoId']);
             })
             ->orderBy($this->filters['orden'], $this->filters['direccion']);
+
+        return $cadetes;
     }
 
     public function map($cadete): array
@@ -95,9 +96,21 @@ class CadetesPorAnioExport implements
 
         $deudaAcumulada = 0;
 
-        foreach ($cadete->cuotasCadete as $registro) {
-            $monto = $this->montoCuotas->get($registro->cuota_id)?->monto ?? 0;
-            $estado = $registro->estado->nombre;
+        // Indexamos las cuotas por mes
+        $cuotasPorMes = $cadete->cuotasCadete->keyBy(
+            fn($registro) => $this->montoCuotas
+                ->get($registro->cuota_id)?->mes
+        );
+
+        // Siempre generamos las 12 columnas de cada mes
+        for ($mes = 1; $mes <= 12; $mes++) {
+
+            $registro = $cuotasPorMes->get($mes);
+
+            $estado = $registro?->estado?->nombre ?? '';
+
+            $monto = $this->montoCuotas
+                ->get($registro?->cuota_id)?->monto ?? 0;
 
             $fila[] = $estado;
 
@@ -105,10 +118,7 @@ class CadetesPorAnioExport implements
                 $deudaAcumulada += $monto;
             }
 
-            //Si no se asigna explicitamente 0 a la deuda excel muestra la celda vacia
-            $fila[] = $deudaAcumulada === 0
-                ? '0'
-                : $deudaAcumulada;
+            $fila[] = $deudaAcumulada;
         }
 
         return $fila;
@@ -129,8 +139,6 @@ class CadetesPorAnioExport implements
 
                 //Mergea celdas
                 $sheet->mergeCells('A1:Z1');
-                $sheet->mergeCells('A2:A5');
-                $sheet->mergeCells('B2:B5');
 
                 //Aplica estilos a la seccion de identificacion de los cadetes
                 $this->styleNameSection($sheet, $ultimaFila);
@@ -138,12 +146,15 @@ class CadetesPorAnioExport implements
                 //Aplica estilos y valores a cada cuota de cada mes
                 $this->styleMonths($sheet, $ultimaFila);
 
+                // Aplica colores y alineación a los estados
+                //$this->styleStates($sheet, $ultimaFila);
+
                 //Define el tamaño de las celdas del excel
                 $sheet->getRowDimension(1)->setRowHeight(25);
                 $sheet->getRowDimension(2)->setRowHeight(25);
                 $sheet->getRowDimension(3)->setRowHeight(30);
 
-                for ($fila = 5; $fila <= $ultimaFila; $fila++) {
+                for ($fila = 6; $fila <= $ultimaFila; $fila++) {
                     $sheet->getRowDimension($fila)->setRowHeight(20);
                 }
 
@@ -151,6 +162,60 @@ class CadetesPorAnioExport implements
                 $sheet->freezePane('C6');
             },
         ];
+    }
+
+    private function styleStates(Worksheet $sheet, int $ultimaFila): void
+    {
+        $colores = [
+            'Pagada' => [
+                'fondo' => 'FFC6EFCE',
+                'texto' => 'FF276738',
+            ],
+            'Pendiente' => [
+                'fondo' => 'FFFFEB9C',
+                'texto' => 'FF806000',
+            ],
+            'Vencida' => [
+                'fondo' => 'FFFFC7CE',
+                'texto' => 'FF9C0006',
+            ],
+        ];
+
+        // Las columnas de estado son C, E, G... Y
+        for ($col = 3; $col <= 25; $col += 2) {
+
+            $letra = Coordinate::stringFromColumnIndex($col);
+
+            for ($fila = 6; $fila <= $ultimaFila; $fila++) {
+
+                $celda = "{$letra}{$fila}";
+                $estado = $sheet->getCell($celda)->getValue();
+
+                // Centrar el texto
+                $sheet->getStyle($celda)
+                    ->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                    ->setVertical(Alignment::VERTICAL_CENTER);
+
+                // Aplicar color según estado
+                if (isset($colores[$estado])) {
+
+                    $sheet->getStyle($celda)->applyFromArray([
+                        'fill' => [
+                            'fillType' => Fill::FILL_SOLID,
+                            'startColor' => [
+                                'argb' => $colores[$estado]['fondo'],
+                            ],
+                        ],
+                        'font' => [
+                            'color' => [
+                                'argb' => $colores[$estado]['texto'],
+                            ],
+                        ],
+                    ]);
+                }
+            }
+        }
     }
 
     private function styleMonths(Worksheet $sheet, int $ultimaFila): void

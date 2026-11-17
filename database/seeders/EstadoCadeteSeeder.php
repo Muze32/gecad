@@ -11,6 +11,5 @@ class EstadoCadeteSeeder extends Seeder
     {
         EstadoCadete::create(['nombre' => 'Al día']);
         EstadoCadete::create(['nombre' => 'Moroso']);
-        EstadoCadete::create(['nombre' => 'Inactivo']);
     }
 }

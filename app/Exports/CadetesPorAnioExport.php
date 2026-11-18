@@ -67,21 +67,21 @@ class CadetesPorAnioExport implements
             },
             'cuotasCadete.estado',
         ])
-        ->where('desactivado', $this->filters['desactivados'])
-        ->where('anio', $this->anio)
-        ->when(($this->filters['dni'] ?? '') !== '', function ($query) {
-            $query->where('dni', 'like', "{$this->filters['dni']}%");
-        })
-        ->when(($this->filters['apellido'] ?? '') !== '', function ($query) {
-            $query->where('apellido', 'like', "%{$this->filters['apellido']}%");
-        })
-        ->when(($this->filters['nombre'] ?? '') !== '', function ($query) {
-            $query->where('nombre', 'like', "%{$this->filters['nombre']}%");
-        })
-        ->when(($this->filters['estadoId'] ?? '') !== '', function ($query) {
-            $query->where('estado_id', $this->filters['estadoId']);
-        })
-        ->orderBy($this->filters['orden'], $this->filters['direccion']);
+            ->where('desactivado', $this->filters['desactivados'])
+            ->where('anio', $this->anio)
+            ->when(($this->filters['dni'] ?? '') !== '', function ($query) {
+                $query->where('dni', 'like', "{$this->filters['dni']}%");
+            })
+            ->when(($this->filters['apellido'] ?? '') !== '', function ($query) {
+                $query->where('apellido', 'like', "%{$this->filters['apellido']}%");
+            })
+            ->when(($this->filters['nombre'] ?? '') !== '', function ($query) {
+                $query->where('nombre', 'like', "%{$this->filters['nombre']}%");
+            })
+            ->when(($this->filters['estadoId'] ?? '') !== '', function ($query) {
+                $query->where('estado_id', $this->filters['estadoId']);
+            })
+            ->orderBy($this->filters['orden'], $this->filters['direccion']);
 
         return $cadetes;
     }
@@ -117,9 +117,9 @@ class CadetesPorAnioExport implements
                 $deudaAcumulada += $monto;
             }
 
-            $fila[] = $deudaAcumulada;
+            $fila[] = $deudaAcumulada === 0 ? '=0' : $deudaAcumulada;
         }
-
+        
         return $fila;
     }
 
@@ -146,12 +146,23 @@ class CadetesPorAnioExport implements
                 $this->styleMonths($sheet, $ultimaFila);
 
                 // Aplica colores y alineación a los estados
-                //$this->styleStates($sheet, $ultimaFila);
+                $this->styleStates($sheet, $ultimaFila);
 
                 //Define el tamaño de las celdas del excel
                 $sheet->getRowDimension(1)->setRowHeight(25);
                 $sheet->getRowDimension(2)->setRowHeight(25);
                 $sheet->getRowDimension(3)->setRowHeight(30);
+
+                // Formato monetario para las columnas de deuda
+                if ($ultimaFila >= 6) {
+                    for ($col = 4; $col <= 26; $col += 2) {
+                        $letra = Coordinate::stringFromColumnIndex($col);
+
+                        $sheet->getStyle("{$letra}6:{$letra}{$ultimaFila}")
+                            ->getNumberFormat()
+                            ->setFormatCode('"$" #,##0.00');
+                    }
+                }
 
                 for ($fila = 6; $fila <= $ultimaFila; $fila++) {
                     $sheet->getRowDimension($fila)->setRowHeight(20);

@@ -200,16 +200,8 @@ export default function Show({
                                 </div>
                             </div>
 
-                            {/* Estado, año y tutor */}
+                            {/* Año, tutor y estado */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-1.5">
-                                    <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Estado del cadete:
-                                    </h2>
-                                    <p className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm">
-                                        {cadete.estado.nombre}
-                                    </p>
-                                </div>
                                 <div className="space-y-1.5">
                                     <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
                                         Año:
@@ -225,6 +217,14 @@ export default function Show({
                                     <p className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm">
                                         {cadete.tutor.apellido}{" "}
                                         {cadete.tutor.nombre}
+                                    </p>
+                                </div>
+                                <div className="space-y-1.5">
+                                    <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Estado del cadete:
+                                    </h2>
+                                    <p className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm">
+                                        {cadete.estado.nombre}
                                     </p>
                                 </div>
                             </div>

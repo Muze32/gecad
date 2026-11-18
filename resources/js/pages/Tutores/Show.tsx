@@ -51,23 +51,6 @@ export default function Show({
                                 Visualize la informacion detallada del tutor.
                             </p>
                         </div>
-
-                        <div className="flex grow justify-end">
-                            <Button
-                                type="submit"
-                                className="w-full md:w-auto bg-red-600 hover:bg-red-700 text-white shadow"
-                                asChild
-                            >
-                                <a
-                                    href={`/tutors/${tutor.id}/ficha`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <FileText className="w-4 h-4 mr-2" />
-                                    Exportar a PDF
-                                </a>
-                            </Button>
-                        </div>
                     </div>
 
                     <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">

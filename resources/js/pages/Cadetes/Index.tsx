@@ -262,7 +262,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                             ></CampoFiltroTexto>
                         </div>
 
-                        <div className="flex flex-col lg:flex-row items-end justify-between gap-4 pt-2">
+                        <div className="flex flex-col lg:flex-row items-start justify-between gap-4 pt-2">
                             {/* Selectores */}
                             <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto grow">
                                 <div className="w-full sm:w-44 space-y-1.5">
@@ -362,11 +362,11 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                             }
                                         />
                                     </div>
-                                </div>{" "}
+                                </div>
                             </div>
-
+                            
                             {/* Botones de Acción */}
-                            <div className="flex items-center gap-2 w-full lg:w-auto">
+                            <div className="flex items-center gap-2 w-full lg:w-auto lg:mt-[22px]">
                                 <Button
                                     type="submit"
                                     className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 text-white shadow"

@@ -120,8 +120,8 @@ export default function Edit({
 
         const nuevasCuotas = existe
             ? data.cuotas.map((cuota) =>
-                cuota.id === id ? { ...cuota, estado_id } : cuota,
-            )
+                  cuota.id === id ? { ...cuota, estado_id } : cuota,
+              )
             : [...data.cuotas, { id, estado_id }];
 
         setData("cuotas", nuevasCuotas);
@@ -145,6 +145,27 @@ export default function Edit({
                 },
             },
         );
+    };
+
+    const marcarAnioComoPagado = () => {
+        const estadoPagadoId =
+            estadoCuotas.find((est) => est.nombre === "Pagada")?.id ?? -1;
+
+        const nuevasCuotas = [...data.cuotas];
+        cuotasCadete.forEach((registro) => {
+            const index = nuevasCuotas.findIndex(
+                (c) => c.id === registro.cuota.id,
+            );
+            if (index >= 0) {
+                nuevasCuotas[index].estado_id = estadoPagadoId;
+            } else {
+                nuevasCuotas.push({
+                    id: registro.cuota.id,
+                    estado_id: estadoPagadoId,
+                });
+            }
+        });
+        setData("cuotas", nuevasCuotas);
     };
 
     const submit = (e: FormEvent) => {
@@ -175,7 +196,8 @@ export default function Edit({
                                 Editar Cadete
                             </h2>
                             <p className="text-muted-foreground">
-                                Modificar la información del cadete en el sistema.
+                                Modificar la información del cadete en el
+                                sistema.
                             </p>
                         </div>
                     </div>
@@ -188,7 +210,8 @@ export default function Edit({
                                     Datos del cadete
                                 </CardTitle>
                                 <CardDescription>
-                                    Complete los campos obligatorios para actualizar.
+                                    Complete los campos obligatorios para
+                                    actualizar.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
@@ -200,212 +223,294 @@ export default function Edit({
                                         type="text"
                                         value={data.dni}
                                         placeholder="Ej: 38123456"
-                                        onChange={(e) => setData("dni", e.target.value)}
+                                        onChange={(e) =>
+                                            setData("dni", e.target.value)
+                                        }
                                     />
                                     {errors.dni && (
-                                        <p className="text-xs text-red-400">{errors.dni}</p>
+                                        <p className="text-xs text-red-400">
+                                            {errors.dni}
+                                        </p>
                                     )}
                                 </div>
-
                                 {/* Apellido y nombre */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <Label htmlFor="edit-apellido">Apellido</Label>
+                                        <Label htmlFor="edit-apellido">
+                                            Apellido
+                                        </Label>
                                         <Input
                                             id="edit-apellido"
                                             type="text"
                                             value={data.apellido}
                                             placeholder="Ej: Gomez"
-                                            onChange={(e) => setData("apellido", e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "apellido",
+                                                    e.target.value,
+                                                )
+                                            }
                                         />
                                         {errors.apellido && (
-                                            <p className="text-xs text-red-400">{errors.apellido}</p>
+                                            <p className="text-xs text-red-400">
+                                                {errors.apellido}
+                                            </p>
                                         )}
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <Label htmlFor="edit-nombre">Nombre</Label>
+                                        <Label htmlFor="edit-nombre">
+                                            Nombre
+                                        </Label>
                                         <Input
                                             id="edit-nombre"
                                             type="text"
                                             value={data.nombre}
                                             placeholder="Ej: Juan Manuel"
-                                            onChange={(e) => setData("nombre", e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "nombre",
+                                                    e.target.value,
+                                                )
+                                            }
                                         />
                                         {errors.nombre && (
-                                            <p className="text-xs text-red-400">{errors.nombre}</p>
+                                            <p className="text-xs text-red-400">
+                                                {errors.nombre}
+                                            </p>
                                         )}
                                     </div>
                                 </div>
-
                                 {/* Correo y teléfono */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <Label htmlFor="edit-email">Correo Electrónico</Label>
+                                        <Label htmlFor="edit-email">
+                                            Correo Electrónico
+                                        </Label>
                                         <Input
                                             id="edit-email"
                                             type="email"
                                             value={data.email}
                                             placeholder="nombre@universidad.edu.ar"
-                                            onChange={(e) => setData("email", e.target.value)}
+                                            onChange={(e) =>
+                                                setData("email", e.target.value)
+                                            }
                                         />
                                         {errors.email && (
-                                            <p className="text-xs text-red-400">{errors.email}</p>
+                                            <p className="text-xs text-red-400">
+                                                {errors.email}
+                                            </p>
                                         )}
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <Label htmlFor="edit-telefono">Número de teléfono</Label>
+                                        <Label htmlFor="edit-telefono">
+                                            Número de teléfono
+                                        </Label>
                                         <Input
                                             id="edit-telefono"
                                             type="tel"
                                             value={data.telefono}
                                             placeholder="Ej: 3871234567"
-                                            onChange={(e) => setData("telefono", e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "telefono",
+                                                    e.target.value,
+                                                )
+                                            }
                                         />
                                         {errors.telefono && (
-                                            <p className="text-xs text-red-400">{errors.telefono}</p>
+                                            <p className="text-xs text-red-400">
+                                                {errors.telefono}
+                                            </p>
                                         )}
                                     </div>
                                 </div>
-
                                 {/* Direcciones */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <Label htmlFor="edit-dir-real">Dirección real</Label>
+                                        <Label htmlFor="edit-dir-real">
+                                            Dirección real
+                                        </Label>
                                         <Input
                                             id="edit-dir-real"
                                             type="text"
                                             value={data.direccion_real}
                                             placeholder="Calle Falsa 123"
-                                            onChange={(e) => setData("direccion_real", e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "direccion_real",
+                                                    e.target.value,
+                                                )
+                                            }
                                         />
                                         {errors.direccion_real && (
-                                            <p className="text-xs text-red-400">{errors.direccion_real}</p>
+                                            <p className="text-xs text-red-400">
+                                                {errors.direccion_real}
+                                            </p>
                                         )}
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <Label htmlFor="edit-dir-cursado">Dirección durante el cursado</Label>
+                                        <Label htmlFor="edit-dir-cursado">
+                                            Dirección durante el cursado
+                                        </Label>
                                         <Input
                                             id="edit-dir-cursado"
                                             type="text"
                                             value={data.direccion_cursado}
                                             placeholder="Calle Universitaria 456"
-                                            onChange={(e) => setData("direccion_cursado", e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    "direccion_cursado",
+                                                    e.target.value,
+                                                )
+                                            }
                                         />
                                         {errors.direccion_cursado && (
-                                            <p className="text-xs text-red-400">{errors.direccion_cursado}</p>
+                                            <p className="text-xs text-red-400">
+                                                {errors.direccion_cursado}
+                                            </p>
                                         )}
                                     </div>
                                 </div>
-
-                                {/* Selects */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 items-center justify-items-center">
-                                    <div className="space-y-2">
-                                        <Label className="text-slate-700 dark:text-slate-300">
-                                            Estado del cadete
-                                        </Label>
-                                        <Select
-                                            value={String(data.estado_id)}
-                                            onValueChange={(estado_id) =>
-                                                setData("estado_id", Number(estado_id))
-                                            }
-                                        >
-                                            <SelectTrigger className="h-10 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                                <SelectValue placeholder="Seleccionar estado" />
-                                            </SelectTrigger>
-                                            <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                                {estadoCadetes.map((estado) => (
-                                                    <SelectItem value={String(estado.id)} key={estado.id}>
-                                                        {estado.nombre}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    <div className="space-y-2">
+                                {/* Selects y Estado*/}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 items-center">
+                                    {/* 1. Año del cadete */}
+                                    <div className="space-y-1.5">
                                         <Label className="text-slate-700 dark:text-slate-300">
                                             Año del cadete
                                         </Label>
                                         <Select
                                             value={String(data.anio)}
-                                            onValueChange={(anio) => setData("anio", Number(anio))}
+                                            onValueChange={(anio) =>
+                                                setData("anio", Number(anio))
+                                            }
                                         >
-                                            <SelectTrigger className="h-10 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                            <SelectTrigger className="h-10 w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                                 <SelectValue placeholder="Seleccionar año" />
                                             </SelectTrigger>
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                                <SelectItem value="1">1</SelectItem>
-                                                <SelectItem value="2">2</SelectItem>
-                                                <SelectItem value="3">3</SelectItem>
+                                                <SelectItem value="1">
+                                                    1° año
+                                                </SelectItem>
+                                                <SelectItem value="2">
+                                                    2° año
+                                                </SelectItem>
+                                                <SelectItem value="3">
+                                                    3° año
+                                                </SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
 
-                                    <div className="space-y-2">
+                                    {/* 2. Tutor del cadete */}
+                                    <div className="space-y-1.5">
                                         <Label className="text-slate-700 dark:text-slate-300">
                                             Tutor del cadete
                                         </Label>
                                         <Select
                                             value={String(data.tutor_id)}
                                             onValueChange={(tutor_id) =>
-                                                setData("tutor_id", Number(tutor_id))
+                                                setData(
+                                                    "tutor_id",
+                                                    Number(tutor_id),
+                                                )
                                             }
                                         >
-                                            <SelectTrigger className="h-10 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                            <SelectTrigger className="h-10 w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                                 <SelectValue placeholder="Seleccionar tutor" />
                                             </SelectTrigger>
                                             <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
                                                 {tutores.map((tutor) => (
-                                                    <SelectItem key={tutor.id} value={String(tutor.id)}>
-                                                        {tutor.apellido} {tutor.nombre}
+                                                    <SelectItem
+                                                        key={tutor.id}
+                                                        value={String(tutor.id)}
+                                                    >
+                                                        {tutor.apellido}{" "}
+                                                        {tutor.nombre}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
                                     </div>
+
+                                    {/* 3. Estado del cadete (Solo lectura / Calculado por cuotas) */}
+                                    <div className="space-y-1.5">
+                                        <Label className="text-slate-700 dark:text-slate-300">
+                                            Estado (Automático)
+                                        </Label>
+                                        <div className="h-10 px-3 flex items-center rounded-md bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-sm select-none">
+                                            {/* Aquí muestras el nombre del estado actual según el ID del cadete */}
+                                            {estadoCadetes.find(
+                                                (e) => e.id === data.estado_id,
+                                            )?.nombre ?? "Calculado por cuotas"}
+                                        </div>
+                                    </div>
                                 </div>
                             </CardContent>
                         </Card>
 
-                        {/* Encabezado cuotas */}
+                        {/* Encabezado cuotas con botón de acción rápida */}
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                             <div>
                                 <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                                     Cuotas del cadete
                                 </h2>
                                 <p className="text-muted-foreground">
-                                    Visualize las cuotas del {anioCursado}° año del cadete.
+                                    Visualize y gestione las cuotas del{" "}
+                                    {anioCursado}° año del cadete.
                                 </p>
                             </div>
 
-                            <div className="w-full md:w-40">
-                                <Label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300">
-                                    Filtrar por año de cursado
-                                </Label>
-                                <Select
-                                    value={String(anioCursado)}
-                                    onValueChange={setAnioCursado}
-                                >
-                                    <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                        <SelectValue placeholder="Seleccionar año" />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                        {Array.from(
-                                            { length: cadete.anio },
-                                            (_, index) => {
-                                                const anio = index + 1;
-                                                return (
-                                                    <SelectItem key={anio} value={String(anio)}>
-                                                        {anio}º año
-                                                    </SelectItem>
-                                                );
-                                            },
-                                        )}
-                                    </SelectContent>
-                                </Select>
+                            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                                {/* Botón de acción rápida para el año actual */}
+                                <div className="w-full sm:w-auto">
+                                    <div
+                                        className="h-5 mb-1.5 hidden sm:block"
+                                        aria-hidden="true"
+                                    ></div>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="w-full sm:w-auto h-10 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                                        onClick={marcarAnioComoPagado}
+                                    >
+                                        Marcar {anioCursado}º año como pagado
+                                    </Button>
+                                </div>
+
+                                {/* Select para filtrar por año de cursado */}
+                                <div className="w-full sm:w-40">
+                                    <Label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-slate-300">
+                                        Filtrar por año
+                                    </Label>
+                                    <Select
+                                        value={String(anioCursado)}
+                                        onValueChange={setAnioCursado}
+                                    >
+                                        <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                            <SelectValue placeholder="Seleccionar año" />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                            {Array.from(
+                                                { length: cadete.anio },
+                                                (_, index) => {
+                                                    const anio = index + 1;
+                                                    return (
+                                                        <SelectItem
+                                                            key={anio}
+                                                            value={String(anio)}
+                                                        >
+                                                            {anio}º año
+                                                        </SelectItem>
+                                                    );
+                                                },
+                                            )}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
                         </div>
 
@@ -416,7 +521,10 @@ export default function Edit({
                                 <Select
                                     value={getEstadoCuota(registro.cuota.id)}
                                     onValueChange={(value) =>
-                                        cambiarCuota(registro.cuota.id, Number(value))
+                                        cambiarCuota(
+                                            registro.cuota.id,
+                                            Number(value),
+                                        )
                                     }
                                 >
                                     <SelectTrigger className="w-48 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
@@ -424,7 +532,10 @@ export default function Edit({
                                     </SelectTrigger>
                                     <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
                                         {estadoCuotas.map((est) => (
-                                            <SelectItem key={est.id} value={String(est.id)}>
+                                            <SelectItem
+                                                key={est.id}
+                                                value={String(est.id)}
+                                            >
                                                 {est.nombre}
                                             </SelectItem>
                                         ))}
@@ -453,12 +564,19 @@ export default function Edit({
                         </div>
                     </form>
 
-                    <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                    <AlertDialog
+                        open={isModalOpen}
+                        onOpenChange={setIsModalOpen}
+                    >
                         <AlertDialogContent className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
                             <AlertDialogHeader>
-                                <AlertDialogTitle>¿Generar cuotas faltantes?</AlertDialogTitle>
+                                <AlertDialogTitle>
+                                    ¿Generar cuotas faltantes?
+                                </AlertDialogTitle>
                                 <AlertDialogDescription className="text-muted-foreground">
-                                    El cadete actual no cuenta con las cuotas del año seleccionado, se recomienda crear dichas cuotas.
+                                    El cadete actual no cuenta con las cuotas
+                                    del año seleccionado, se recomienda crear
+                                    dichas cuotas.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
 

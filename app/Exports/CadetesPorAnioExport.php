@@ -50,7 +50,6 @@ class CadetesPorAnioExport implements
 
     public function query(): Builder
     {
-
         //TODO: Actualmente el anio (2026) esta hardcodeado, modificar para que sea variable
         // Reutilizamos la lógica de Eloquent sin ejecutar .get() o .paginate()
         $cadetes = Cadete::with([

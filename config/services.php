@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'indec' => [
+        'url' => env('INDEC_API_URL'),
+        'token' => env('INDEC_API_TOKEN'),
+    ],
+
 ];

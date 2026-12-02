@@ -10,7 +10,6 @@ use App\Http\Requests\Cuotas\IndexCuotaRequest;
 use App\Http\Requests\Cuotas\StoreCuotaRequest;
 use App\Http\Requests\Cuotas\UpdateCuotaRequest;
 
-
 class CuotaController extends Controller
 {
     #[Middleware('permission:listar cuotas')]

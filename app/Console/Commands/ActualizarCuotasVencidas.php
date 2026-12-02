@@ -47,12 +47,14 @@ class ActualizarCuotasVencidas extends Command
         // 3. Enviar correos
         foreach ($registros as $registro) {
 
-            if (!$registro->cadete || !$registro->cadete->email) {
+            if (!$registro->cadete || !$registro->cadete->tutor) {
                 continue;
             }
 
+            $tutor = $registro->cadete->tutor;
+
             try {
-                Mail::to($registro->cadete->email)
+                Mail::to($tutor->email)
                     ->send(new NotificacionCuotaVencida(
                         $registro->cadete,
                         $registro->cuota
@@ -63,10 +65,10 @@ class ActualizarCuotasVencidas extends Command
                     'notificada_at' => now(),
                 ]);
 
-                $this->info("Notificación enviada al cadete {$registro->cadete->apellido}.");
+                $this->info("Notificación enviada al tutor {$tutor->apellido}.");
 
             } catch (\Throwable $e) {
-                $this->error("Error al notificar al cadete {$registro->cadete->id}: {$e->getMessage()}");
+                $this->error("Error al notificar al tutor {$tutor->apellido}: {$e->getMessage()}");
             }
         }
     }

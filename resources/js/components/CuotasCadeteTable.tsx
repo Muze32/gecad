@@ -22,6 +22,7 @@ interface CuotaBase {
 interface ItemCuota {
     id: number;
     cuota_id?: number;
+    monto?: number;
     cuota: CuotaBase;
     estado: Estado;
     fecha_pago?: string | null;
@@ -101,7 +102,7 @@ export default function CuotasCadeteTable({
                                             {months[registro.cuota.mes - 1]}
                                         </TableCell>
                                         <TableCell className="px-6 py-4 font-mono text-xs text-slate-600 dark:text-slate-400">
-                                            ${registro.cuota.monto}
+                                            ${registro.monto}
                                         </TableCell>
                                         <TableCell className="px-6 py-4">
                                             <Badge variant="outline" className={`gap-1.5 font-medium shadow-none ${estilo.badge}`}>

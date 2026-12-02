@@ -70,6 +70,7 @@ interface CuotaCadete {
     cuota: Cuota;
     estado_id: number;
     estado: Estado;
+    monto: number;
     fecha_pago: string | null;
 }
 

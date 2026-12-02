@@ -41,6 +41,7 @@ interface CuotaCadete {
     estado: Estado;
     cuota_id: number;
     cuota: Cuota;
+    monto: number;
 }
 
 interface Cadete {

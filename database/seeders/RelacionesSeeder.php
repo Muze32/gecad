@@ -34,6 +34,7 @@ class RelacionesSeeder extends Seeder
                 $cuota->cadetes()->attach([
                     $cadete->id => [
                         'estado_id' => $estadoId,
+                        'monto' => $cuota->monto,
                         'fecha_pago' => $estadoId === $idPagada
                             ? now()->startOfYear()->addDays(rand(0, now()->dayOfYear - 1))
                             : null,

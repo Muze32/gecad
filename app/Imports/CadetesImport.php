@@ -50,25 +50,23 @@ class CadetesImport implements
             ? ($this->estadosPorNombre->get($estadoKey) ?? $this->estadoDefaultId)
             : $this->estadoDefaultId;
 
-        $cadete = Cadete::create([
+        $tutorId = null;
+        if (! empty($row['dni_tutor'])) {
+            $tutorId = Tutor::where('dni', $row['dni_tutor'])->value('id');
+        }
+
+        return Cadete::create([
             'dni' => $row['dni'],
             'apellido' => $row['apellido'],
             'nombre' => $row['nombre'],
             'email' => $row['email'],
-            'email_tutor' => $row['email_tutor'],
             'telefono' => $row['telefono'],
+            'direccion_real' => $row['direccion_real'],
+            'direccion_cursado' => $row['direccion_cursado'],
             'anio' => (int) $row['anio'],
             'estado_id' => $estadoId,
+            'tutor_id' => $tutorId,
         ]);
-
-        if (! empty($row['dni_tutor'])) {
-            $tutor = Tutor::where('dni', $row['dni_tutor'])->first();
-            if ($tutor) {
-                $cadete->tutores()->syncWithoutDetaching([$tutor->id]);
-            }
-        }
-
-        return $cadete;
     }
 
     /**
@@ -77,7 +75,7 @@ class CadetesImport implements
      */
     public function prepareForValidation(array $data, int $index): array
     {
-        foreach (['dni', 'apellido', 'nombre', 'email', 'email_tutor', 'telefono', 'estado', 'dni_tutor'] as $campo) {
+        foreach (['dni', 'apellido', 'nombre', 'email', 'telefono', 'direccion_real', 'direccion_cursado', 'estado', 'dni_tutor'] as $campo) {
             if (isset($data[$campo])) {
                 $data[$campo] = trim((string) $data[$campo]);
             }
@@ -96,8 +94,9 @@ class CadetesImport implements
             'apellido' => ['required', 'string', 'max:100'],
             'nombre' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:cadetes,email'],
-            'email_tutor' => ['required', 'string', 'email', 'max:150'],
             'telefono' => ['required', 'string', 'max:20', 'unique:cadetes,telefono'],
+            'direccion_real' => ['required', 'string', 'max:255'],
+            'direccion_cursado' => ['required', 'string', 'max:255'],
             'anio' => ['required', 'integer', 'in:1,2,3'],
             'estado' => ['nullable', 'string', 'max:50'],
             'dni_tutor' => ['nullable', 'string', 'max:12'],

@@ -16,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Illuminate\Database\Eloquent\Collection;
 
 class CadetesPorAnioExport implements
     FromQuery,
@@ -25,14 +26,16 @@ class CadetesPorAnioExport implements
     WithCustomStartCell
 {
     private int $contador = 0;
-    private $montoCuotas;
+    private Collection $montoCuotas;
+    private int $anioCalendario;
 
     public function __construct(
         private int $anio,
         private array $filters = [],
     ) {
+        $this->anioCalendario = (int) ($this->filters['anio_calendario'] ?? now()->year);
         $this->montoCuotas = Cuota::where('anio_cursado', $anio)
-            ->where('anio', 2026)
+            ->where('anio', $this->anioCalendario)
             ->orderBy('mes')
             ->get()
             ->keyBy('id');
@@ -50,15 +53,13 @@ class CadetesPorAnioExport implements
 
     public function query(): Builder
     {
-        //TODO: Actualmente el anio (2026) esta hardcodeado, modificar para que sea variable
-        // Reutilizamos la lógica de Eloquent sin ejecutar .get() o .paginate()
         $cadetes = Cadete::with([
             'estado',
             'cuotasCadete'
             => function ($query) {
                 $query->whereHas('cuota', function ($query) {
                     $query->where('anio_cursado', $this->anio)
-                        ->where('anio', 2026);
+                        ->where('anio', $this->anioCalendario);
                 })
                     ->orderBy(
                         Cuota::select('mes')

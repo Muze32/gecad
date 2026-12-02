@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\TutoresPlantillaExport;
+use App\Imports\TutoresImport;
 use App\Models\Tutor;
 use App\Models\Cadete;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Tutores\IndexTutorRequest;
 use App\Http\Requests\Tutores\StoreTutorRequest;
 use App\Http\Requests\Tutores\UpdateTutorRequest;
@@ -125,6 +129,44 @@ class TutorController extends Controller
         ]);
 
         return $pdf->download('ficha-' . $tutore->id . '.pdf');
+    }
+
+    #[Middleware('permission:crear tutores')]
+    public function plantilla()
+    {
+        return Excel::download(
+            new TutoresPlantillaExport(),
+            'plantilla_tutores.xlsx'
+        );
+    }
+
+    #[Middleware('permission:crear tutores')]
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'archivo' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ]);
+
+        $import = new TutoresImport();
+        Excel::import($import, $request->file('archivo'));
+
+        $failures = $import->failures();
+        $importados = $import->getImportadosCount();
+
+        if ($failures->isNotEmpty()) {
+            $errores = $failures->map(function ($failure) {
+                return "Fila {$failure->row()}: " . implode(', ', $failure->errors());
+            })->all();
+
+            return redirect()
+                ->route('tutores.index')
+                ->with('warning', "Se importaron {$importados} tutores, pero {$failures->count()} filas fallaron.")
+                ->withErrors(['archivo' => $errores]);
+        }
+
+        return redirect()
+            ->route('tutores.index')
+            ->with('success', "Se importaron {$importados} tutores correctamente.");
     }
 
     private function createTutor(array $validated): Tutor

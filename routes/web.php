@@ -30,6 +30,18 @@ Route::middleware(['auth'])->group(function () {
         'generate'
     ])->name('cadetes.generate');
 
+    Route::get('/tutores/plantilla', [TutorController::class, 'plantilla'])
+        ->name('tutores.plantilla');
+
+    Route::post('/tutores/import', [TutorController::class, 'import'])
+        ->name('tutores.import');
+
+    Route::get('/cadetes/plantilla', [CadeteController::class, 'plantilla'])
+        ->name('cadetes.plantilla');
+
+    Route::post('/cadetes/import', [CadeteController::class, 'import'])
+        ->name('cadetes.import');
+
     Route::resource('cadetes', CadeteController::class);
     Route::resource('tutores', TutorController::class);
     Route::resource('cuotas', CuotaController::class);

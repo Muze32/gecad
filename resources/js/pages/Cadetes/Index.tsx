@@ -1,15 +1,17 @@
 import { Link, router } from "@inertiajs/react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
     ChevronLeft,
     ChevronRight,
+    Download,
     FileSpreadsheet,
     Loader2,
     Plus,
     Search,
     RefreshCw,
+    Upload,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -106,10 +108,36 @@ export default function Index({ cadetes, estados, filtros }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [idSeleccionado, setIdSeleccionado] = useState<number | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isImporting, setIsImporting] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    const handleImportarArchivo = (e: ChangeEvent<HTMLInputElement>) => {
+        const archivo = e.target.files?.[0];
+        if (!archivo) return;
+
+        setIsImporting(true);
+        router.post(
+            "/cadetes/import",
+            { archivo },
+            {
+                forceFormData: true,
+                onFinish: () => {
+                    setIsImporting(false);
+                    if (fileInputRef.current) {
+                        fileInputRef.current.value = "";
+                    }
+                },
+            },
+        );
+    };
 
     const handleEliminar = (id: number) => {
         setIdSeleccionado(id);
         setIsModalOpen(true);
+    };
+
+    const handleHabilitar = (id: number) => {
+        router.put(`/cadetes/${id}/restore`, {}, { preserveScroll: true });
     };
 
     const ejecutarEliminacion = () => {
@@ -208,15 +236,55 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                             </Button>
 
                             {can("crear cadetes") && (
-                                <Button
-                                    asChild
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
-                                >
-                                    <Link href="/cadetes/create">
-                                        <Plus className="w-4 h-4 mr-2" />
-                                        Nuevo cadete
-                                    </Link>
-                                </Button>
+                                <>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept=".xlsx,.xls,.csv"
+                                        className="hidden"
+                                        onChange={handleImportarArchivo}
+                                    />
+
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="shadow-sm"
+                                        disabled={isImporting}
+                                        onClick={() =>
+                                            fileInputRef.current?.click()
+                                        }
+                                    >
+                                        {isImporting ? (
+                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                        ) : (
+                                            <Upload className="w-4 h-4 mr-2" />
+                                        )}
+                                        {isImporting
+                                            ? "Importando..."
+                                            : "Importar Excel"}
+                                    </Button>
+
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        className="shadow-sm"
+                                    >
+                                        <a href="/cadetes/plantilla">
+                                            <Download className="w-4 h-4 mr-2" />
+                                            Descargar plantilla
+                                        </a>
+                                    </Button>
+
+                                    <Button
+                                        asChild
+                                        className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                                    >
+                                        <Link href="/cadetes/create">
+                                            <Plus className="w-4 h-4 mr-2" />
+                                            Nuevo cadete
+                                        </Link>
+                                    </Button>
+                                </>
                             )}
                         </div>
                     )}
@@ -357,9 +425,13 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                         <Switch
                                             id="filtro-inactivos"
                                             checked={desactivados}
-                                            onCheckedChange={(checked) =>
-                                                setDesactivados(checked)
-                                            }
+                                            onCheckedChange={(checked) => {
+                                                setDesactivados(checked);
+                                                router.get("/cadetes", {
+                                                    ...obtenerFiltros(),
+                                                    desactivados: checked,
+                                                });
+                                            }}
                                         />
                                     </div>
                                 </div>
@@ -386,6 +458,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     direccion={filtros.direccion}
                     ordenarPor={ordenarPor}
                     handleEliminar={handleEliminar}
+                    handleHabilitar={handleHabilitar}
                 />
 
                 {/* PIE DE PÁGINA: PAGINACIÓN */}

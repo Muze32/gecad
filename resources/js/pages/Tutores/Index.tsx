@@ -1,14 +1,16 @@
 import { Link, router } from "@inertiajs/react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
     ChevronLeft,
     ChevronRight,
+    Download,
     Loader2,
     Plus,
     Search,
     RefreshCw,
+    Upload,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,6 +91,28 @@ export default function Index({ tutores, filtros }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [idSeleccionado, setIdSeleccionado] = useState<number | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isImporting, setIsImporting] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    const handleImportarArchivo = (e: ChangeEvent<HTMLInputElement>) => {
+        const archivo = e.target.files?.[0];
+        if (!archivo) return;
+
+        setIsImporting(true);
+        router.post(
+            "/tutores/import",
+            { archivo },
+            {
+                forceFormData: true,
+                onFinish: () => {
+                    setIsImporting(false);
+                    if (fileInputRef.current) {
+                        fileInputRef.current.value = "";
+                    }
+                },
+            }
+        );
+    };
 
     const handleEliminar = (id: number) => {
         setIdSeleccionado(id);
@@ -159,15 +183,51 @@ export default function Index({ tutores, filtros }: Props) {
                     </div>
 
                     {can("crear tutores") && (
-                        <Button
-                            asChild
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
-                        >
-                            <Link href="/tutores/create">
-                                <Plus className="w-4 h-4 mr-2" />
-                                Nuevo tutor
-                            </Link>
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".xlsx,.xls,.csv"
+                                className="hidden"
+                                onChange={handleImportarArchivo}
+                            />
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="shadow-sm"
+                                disabled={isImporting}
+                                onClick={() => fileInputRef.current?.click()}
+                            >
+                                {isImporting ? (
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                ) : (
+                                    <Upload className="w-4 h-4 mr-2" />
+                                )}
+                                {isImporting ? "Importando..." : "Importar Excel"}
+                            </Button>
+
+                            <Button
+                                asChild
+                                variant="outline"
+                                className="shadow-sm"
+                            >
+                                <a href="/tutores/plantilla">
+                                    <Download className="w-4 h-4 mr-2" />
+                                    Descargar plantilla
+                                </a>
+                            </Button>
+
+                            <Button
+                                asChild
+                                className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                            >
+                                <Link href="/tutores/create">
+                                    <Plus className="w-4 h-4 mr-2" />
+                                    Nuevo tutor
+                                </Link>
+                            </Button>
+                        </div>
                     )}
                 </div>
 

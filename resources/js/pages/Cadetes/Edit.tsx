@@ -30,6 +30,23 @@ import {
     AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from "@/components/ui/command";
+
+import { Check, ChevronsUpDown } from "lucide-react";
+
 interface Cuota {
     id: number;
     mes: number;
@@ -87,6 +104,7 @@ export default function Edit({
     cuotasCadeteAgrupadas,
 }: Props) {
     const [anioCursado, setAnioCursado] = useState<string>(String(cadete.anio));
+    const [openTutor, setOpenTutor] = useState(false);
     const cuotasCadete = cuotasCadeteAgrupadas[anioCursado] ?? [];
     const idPendiente = estadoCuotas.length;
 
@@ -415,30 +433,89 @@ export default function Edit({
                                         <Label className="text-slate-700 dark:text-slate-300">
                                             Tutor del cadete
                                         </Label>
-                                        <Select
-                                            value={String(data.tutor_id)}
-                                            onValueChange={(tutor_id) =>
-                                                setData(
-                                                    "tutor_id",
-                                                    Number(tutor_id),
-                                                )
-                                            }
+
+                                        <Popover
+                                            open={openTutor}
+                                            onOpenChange={setOpenTutor}
                                         >
-                                            <SelectTrigger className="h-10 w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                                <SelectValue placeholder="Seleccionar tutor" />
-                                            </SelectTrigger>
-                                            <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                                {tutores.map((tutor) => (
-                                                    <SelectItem
-                                                        key={tutor.id}
-                                                        value={String(tutor.id)}
-                                                    >
-                                                        {tutor.apellido}{" "}
-                                                        {tutor.nombre}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                            <PopoverTrigger asChild>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    aria-expanded={openTutor}
+                                                    className="h-10 w-full justify-between bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-normal"
+                                                >
+                                                    {(() => {
+                                                        const tutorSeleccionado =
+                                                            tutores.find(
+                                                                (tutor) =>
+                                                                    tutor.id ===
+                                                                    data.tutor_id,
+                                                            );
+
+                                                        return tutorSeleccionado
+                                                            ? `${tutorSeleccionado.apellido} ${tutorSeleccionado.nombre}`
+                                                            : "Seleccionar tutor";
+                                                    })()}
+
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                </Button>
+                                            </PopoverTrigger>
+
+                                            <PopoverContent
+                                                className="w-[--radix-popover-trigger-width] p-0 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                                                align="start"
+                                            >
+                                                <Command>
+                                                    <CommandInput placeholder="Buscar tutor..." />
+
+                                                    <CommandList>
+                                                        <CommandEmpty>
+                                                            No se encontraron
+                                                            tutores.
+                                                        </CommandEmpty>
+
+                                                        <CommandGroup>
+                                                            {tutores.map(
+                                                                (tutor) => (
+                                                                    <CommandItem
+                                                                        key={
+                                                                            tutor.id
+                                                                        }
+                                                                        value={`${tutor.apellido} ${tutor.nombre} ${tutor.id}`}
+                                                                        onSelect={() => {
+                                                                            setData(
+                                                                                "tutor_id",
+                                                                                tutor.id,
+                                                                            );
+                                                                            setOpenTutor(
+                                                                                false,
+                                                                            );
+                                                                        }}
+                                                                    >
+                                                                        <Check
+                                                                            className={`mr-2 h-4 w-4 ${
+                                                                                data.tutor_id ===
+                                                                                tutor.id
+                                                                                    ? "opacity-100"
+                                                                                    : "opacity-0"
+                                                                            }`}
+                                                                        />
+                                                                        {
+                                                                            tutor.apellido
+                                                                        }{" "}
+                                                                        {
+                                                                            tutor.nombre
+                                                                        }
+                                                                    </CommandItem>
+                                                                ),
+                                                            )}
+                                                        </CommandGroup>
+                                                    </CommandList>
+                                                </Command>
+                                            </PopoverContent>
+                                        </Popover>
                                     </div>
 
                                     {/* 3. Estado del cadete (Solo lectura / Calculado por cuotas) */}

@@ -12,6 +12,8 @@ use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\CadetesExport;
+use App\Exports\CadetesPlantillaExport;
+use App\Imports\CadetesImport;
 use App\Models\Tutor;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Cadetes\IndexCadeteRequest;
@@ -223,6 +225,16 @@ class CadeteController extends Controller
             ->with('success', 'Cadete eliminado correctamente');
     }
 
+    #[Middleware('permission:eliminar cadetes')]
+    public function restore(Cadete $cadete): RedirectResponse
+    {
+        $cadete->update(['desactivado' => false]);
+
+        return redirect()
+            ->route('cadetes.index')
+            ->with('success', 'Cadete habilitado correctamente');
+    }
+
     #[Middleware('permission:descargar reportes')]
     public function ficha(Cadete $cadete)
     {
@@ -238,6 +250,44 @@ class CadeteController extends Controller
         ]);
 
         return $pdf->download('ficha-' . $cadete->id . '.pdf');
+    }
+
+    #[Middleware('permission:crear cadetes')]
+    public function plantilla()
+    {
+        return Excel::download(
+            new CadetesPlantillaExport(),
+            'plantilla_cadetes.xlsx'
+        );
+    }
+
+    #[Middleware('permission:crear cadetes')]
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'archivo' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ]);
+
+        $import = new CadetesImport();
+        Excel::import($import, $request->file('archivo'));
+
+        $failures = $import->failures();
+        $importados = $import->getImportadosCount();
+
+        if ($failures->isNotEmpty()) {
+            $errores = $failures->map(function ($failure) {
+                return "Fila {$failure->row()}: " . implode(', ', $failure->errors());
+            })->all();
+
+            return redirect()
+                ->route('cadetes.index')
+                ->with('warning', "Se importaron {$importados} cadetes, pero {$failures->count()} filas fallaron.")
+                ->withErrors(['archivo' => $errores]);
+        }
+
+        return redirect()
+            ->route('cadetes.index')
+            ->with('success', "Se importaron {$importados} cadetes correctamente.");
     }
 
     #[Middleware('permission:descargar reportes')]

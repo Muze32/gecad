@@ -63,7 +63,8 @@ class CadetesPorAnioExport implements
                     ->orderBy(
                         Cuota::select('mes')
                             ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
-                    );;
+                    );
+                ;
             },
             'cuotasCadete.estado',
         ])
@@ -119,7 +120,7 @@ class CadetesPorAnioExport implements
 
             $fila[] = $deudaAcumulada === 0 ? '=0' : $deudaAcumulada;
         }
-        
+
         return $fila;
     }
 
@@ -129,6 +130,7 @@ class CadetesPorAnioExport implements
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 $ultimaFila = $sheet->getHighestRow();
+                $filaTotales = $ultimaFila + 1;
 
                 // Título
                 $sheet->setCellValue(
@@ -158,11 +160,37 @@ class CadetesPorAnioExport implements
                     for ($col = 4; $col <= 26; $col += 2) {
                         $letra = Coordinate::stringFromColumnIndex($col);
 
-                        $sheet->getStyle("{$letra}6:{$letra}{$ultimaFila}")
+                        $sheet->getStyle("{$letra}6:{$letra}{$filaTotales}")
                             ->getNumberFormat()
                             ->setFormatCode('"$" #,##0.00');
+
+                        $sheet->setCellValue(
+                            "{$letra}{$filaTotales}",
+                            "=SUM({$letra}6:{$letra}{$ultimaFila})"
+                        );
                     }
                 }
+
+                // Formato de la fila de totales
+                $sheet->setCellValue("A{$filaTotales}", 'TOTAL DEUDA');
+
+                $sheet->getStyle("A{$filaTotales}:Z{$filaTotales}")
+                    ->applyFromArray([
+                        'font' => [
+                            'bold' => true,
+                        ],
+                        'fill' => [
+                            'fillType' => Fill::FILL_SOLID,
+                            'startColor' => [
+                                'rgb' => 'D9EAF7',
+                            ],
+                        ],
+                        'borders' => [
+                            'top' => [
+                                'borderStyle' => Border::BORDER_MEDIUM,
+                            ],
+                        ],
+                    ]);
 
                 for ($fila = 6; $fila <= $ultimaFila; $fila++) {
                     $sheet->getRowDimension($fila)->setRowHeight(20);
@@ -231,18 +259,18 @@ class CadetesPorAnioExport implements
     private function styleMonths(Worksheet $sheet, int $ultimaFila): void
     {
         $grupos = [
-            ['ENERO',      'A90786'],
-            ['FEBRERO',    'A90786'],
-            ['MARZO',      'ED7D31'],
-            ['ABRIL',      'ED7D31'],
-            ['MAYO',       '70AD47'],
-            ['JUNIO',      'FFC000'],
-            ['JULIO',      'FFC000'],
-            ['AGOSTO',     '7030A0'],
+            ['ENERO', 'A90786'],
+            ['FEBRERO', 'A90786'],
+            ['MARZO', 'ED7D31'],
+            ['ABRIL', 'ED7D31'],
+            ['MAYO', '70AD47'],
+            ['JUNIO', 'FFC000'],
+            ['JULIO', 'FFC000'],
+            ['AGOSTO', '7030A0'],
             ['SEPTIEMBRE', '0E93C2'],
-            ['OCTUBRE',    'A5A5A5'],
-            ['NOVIEMBRE',  'AD0F9A'],
-            ['DICIEMBRE',  'B8B404'],
+            ['OCTUBRE', 'A5A5A5'],
+            ['NOVIEMBRE', 'AD0F9A'],
+            ['DICIEMBRE', 'B8B404'],
         ];
 
         $coloresDeuda = [

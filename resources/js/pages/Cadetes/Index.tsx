@@ -352,7 +352,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                     </Label>
                                     <div className="flex items-center justify-between gap-3 h-9 px-3 bg-background dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md">
                                         <span className="text-sm text-slate-700 dark:text-slate-300 select-none">
-                                            Solo inactivos
+                                            Solo desactivados
                                         </span>
                                         <Switch
                                             id="filtro-inactivos"

@@ -35,7 +35,7 @@ class SendMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.cadetes.update_user_content_v2',
+            view: 'emails.cadetes.user_updated',
             with: [
                 'data' => $this->data,
             ],

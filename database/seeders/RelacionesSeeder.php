@@ -6,6 +6,8 @@ use Illuminate\Database\Seeder;
 use App\Models\EstadoCuota;
 use App\Models\Cuota;
 use App\Models\Cadete;
+use App\Models\EstadoCadete;
+use RuntimeException;
 
 class RelacionesSeeder extends Seeder
 {
@@ -15,9 +17,16 @@ class RelacionesSeeder extends Seeder
         $estados = EstadoCuota::all();
 
         $idPagada = $estados->firstWhere('nombre', 'Pagada')->id;
+        $idAlDia = EstadoCadete::where('nombre', 'Al día')->value('id');
+
+        if (!$idPagada || $estados->isEmpty()) {
+            throw new RuntimeException('No se encontraron los estados de cuotas necesarios.');
+        }
 
         foreach (Cadete::all() as $cadete) {
-            $cuotas = $cuotasPorAnio->get($cadete->anio, collect());
+            $cuotas = $cuotasPorAnio
+                ->filter(fn($_, $anio) => $anio <= $cadete->anio)
+                ->flatten();
 
             foreach ($cuotas as $cuota) {
                 $estadoId = $estados->random()->id;

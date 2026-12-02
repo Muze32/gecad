@@ -1,5 +1,5 @@
 import { Head, Link, useForm, router } from "@inertiajs/react";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { ArrowLeft, Loader2, UserPlus } from "lucide-react";
 import {
     Card,
@@ -89,6 +89,12 @@ export default function Edit({
     const [anioCursado, setAnioCursado] = useState<string>(String(cadete.anio));
     const cuotasCadete = cuotasCadeteAgrupadas[anioCursado] ?? [];
     const idPendiente = estadoCuotas.length;
+
+    useEffect(() => {
+        if (cuotasCadete.length === 0) {
+            setIsModalOpen(true);
+        }
+    }, [cuotasCadete.length]);
 
     const { data, setData, put, processing, errors } = useForm({
         dni: cadete.dni,

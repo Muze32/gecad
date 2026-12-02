@@ -8,7 +8,8 @@ import {
     ShieldHalf,
     Users,
     UserCheck,
-    Receipt
+    Receipt,
+    History,
 } from "lucide-react";
 import AppLogo from "@/components/app-logo";
 import { NavFooter } from "@/components/nav-footer";
@@ -63,6 +64,18 @@ const mainNavItems: NavItem[] = [
         href: "/roles",
         icon: Shield,
         permission: "listar roles",
+    },
+    {
+        title: "Auditoría",
+        href: "/auditoria",
+        icon: History,
+        permission: "ver auditoria contable",
+    },
+    {
+        title: "Auditoría Seguridad",
+        href: "/auditoria/seguridad",
+        icon: History,
+        permission: "ver auditoria seguridad",
     },
     {
         title: "Permisos",

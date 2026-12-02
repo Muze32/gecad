@@ -17,6 +17,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('roles', RoleController::class);
     Route::resource('users', UserController::class);
     Route::resource('permissions', PermissionController::class)->except(['show', 'edit', 'create']);
+    Route::get('/auditoria', [\App\Http\Controllers\AuditoriaController::class, 'index'])
+    ->name('auditoria.index');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -53,6 +55,12 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/cadetes/{cadete}/ficha', [CadeteController::class, 'ficha'])
         ->name('cadetes.ficha');
+
+    Route::get('/auditoria', [\App\Http\Controllers\AuditoriaController::class, 'index'])
+        ->name('auditoria.index');
+
+    Route::get('/auditoria/seguridad', [\App\Http\Controllers\AuditoriaController::class, 'seguridad'])
+        ->name('auditoria.seguridad');
 });
 
 

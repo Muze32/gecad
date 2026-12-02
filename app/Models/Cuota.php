@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class Cuota extends Model
 {
     use HasFactory;
+    use LogsActivity;
 
     protected $table = 'cuotas';
 
@@ -26,4 +29,21 @@ class Cuota extends Model
             ->withPivot('estado_id', 'fecha_pago')
             ->withTimestamps();
     }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'monto',
+                'mes',
+                'anio',
+                'anio_cursado',
+                'fecha_vencimiento',
+                'desactivado',
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->useLogName('contable');
+    }
+
 }

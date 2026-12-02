@@ -311,8 +311,9 @@ class CadeteController extends Controller
         // Obtener los nombres de los estados
         $estados = EstadoCuota::pluck('nombre', 'id');
 
+        $cambios = [];
         $cuotas = collect($registrosValidados)
-            ->mapWithKeys(function ($registro) use ($cuotasActuales, $estados) {
+            ->mapWithKeys(function ($registro) use ($cuotasActuales, $estados, &$cambios) {
 
                 $cuotaActual = $cuotasActuales->get($registro['id']);
 
@@ -322,6 +323,15 @@ class CadeteController extends Controller
                 $estadoAnteriorNombre = $cuotaActual
                     ? $estados[$cuotaActual->pivot->estado_id]
                     : null;
+
+                if ($estadoAnteriorNombre !== $nuevoEstadoNombre) {
+                    $label = $cuotaActual
+                        ? "Mes {$cuotaActual->mes}/{$cuotaActual->anio}"
+                        : "Cuota #{$registro['id']}";
+                    $cambios[] = $estadoAnteriorNombre
+                        ? "{$label}: {$estadoAnteriorNombre} → {$nuevoEstadoNombre}"
+                        : "{$label}: {$nuevoEstadoNombre}";
+                }
 
                 // Determinar la fecha de pago
                 if ($nuevoEstadoNombre === 'Pagada') {
@@ -348,6 +358,19 @@ class CadeteController extends Controller
             ->all();
 
         $cadete->cuotas()->sync($cuotas);
+
+        if (! empty($cambios)) {
+            activity()
+                ->performedOn($cadete)
+                ->causedBy(auth()->user())
+                ->withProperties([
+                    'attributes' => [
+                        'cuotas' => implode(' | ', $cambios),
+                    ],
+                ])
+                ->event('updated')
+                ->log('Actualización de cuotas');
+        }
 
         $cadete->actualizarEstado();
     }

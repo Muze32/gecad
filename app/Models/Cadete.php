@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class Cadete extends Model
 {
     use HasFactory;
-
+    use LogsActivity;
     protected $table = 'cadetes';
 
     protected $fillable = [
@@ -61,5 +63,26 @@ class Cadete extends Model
         if ($estadoId !== null) {
             $this->update(['estado_id' => $estadoId]);
         }
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'dni',
+                'apellido',
+                'nombre',
+                'email',
+                'telefono',
+                'direccion_cursado',
+                'direccion_real',
+                'anio',
+                'estado_id',
+                'tutor_id',
+                'desactivado',
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->useLogName('contable');
     }
 }

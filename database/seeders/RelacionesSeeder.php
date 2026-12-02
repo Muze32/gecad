@@ -41,6 +41,8 @@ class RelacionesSeeder extends Seeder
                     ],
                 ]);
             }
+            
+            $cadete->actualizarEstado();
         }
     }
 }

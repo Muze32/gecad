@@ -19,4 +19,9 @@ class Tutor extends Model
         'direccion',
         'desactivado',
     ];
+
+    public function cadetes()
+    {
+        return $this->hasMany(Cadete::class);
+    }
 }

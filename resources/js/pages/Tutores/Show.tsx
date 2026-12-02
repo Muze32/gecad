@@ -9,6 +9,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, User, FileText } from "lucide-react";
 
+interface CadeteResumen {
+    id: number;
+    dni: string;
+    apellido: string;
+    nombre: string;
+    anio: number;
+}
+
 interface Tutor {
     id: number;
     dni: string;
@@ -17,6 +25,7 @@ interface Tutor {
     email: string;
     telefono: string;
     direccion: string;
+    cadetes?: CadeteResumen[];
 }
 
 interface Props {
@@ -34,14 +43,13 @@ export default function Show({
                 <div className="flex-1 space-y-10 max-w-5xl mx-auto">
                     <div className="flex items-center gap-4">
                         <Button
+                            type="button"
                             variant="outline"
                             size="icon"
-                            asChild
-                            className="border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200"
+                            onClick={() => window.history.back()}
+                            className="border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 cursor-pointer"
                         >
-                            <Link href="/tutores">
-                                <ArrowLeft className="h-4 w-4" />
-                            </Link>
+                            <ArrowLeft className="h-4 w-4" />
                         </Button>
                         <div>
                             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -125,6 +133,33 @@ export default function Show({
                                         {tutor.direccion}
                                     </p>
                                 </div>
+                            </div>
+
+                            {/* Cadetes asignados */}
+                            <div className="space-y-1.5 pt-2">
+                                <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Cadetes asignados:
+                                </h2>
+                                {tutor.cadetes && tutor.cadetes.length > 0 ? (
+                                    <div className="flex flex-wrap gap-2">
+                                        {tutor.cadetes.map((cadete) => (
+                                            <Link
+                                                key={cadete.id}
+                                                href={`/cadetes/${cadete.id}`}
+                                                className="inline-flex items-center gap-2 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline shadow-sm"
+                                            >
+                                                {cadete.apellido} {cadete.nombre}{" "}
+                                                <span className="text-xs text-muted-foreground no-underline">
+                                                    (DNI {cadete.dni} · {cadete.anio}° año)
+                                                </span>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-sm text-muted-foreground shadow-sm">
+                                        Sin cadetes asignados
+                                    </p>
+                                )}
                             </div>
                         </CardContent>
                     </Card>

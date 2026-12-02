@@ -30,6 +30,11 @@ Route::middleware(['auth'])->group(function () {
         'generate'
     ])->name('cadetes.generate');
 
+    Route::put('/cadetes/{cadete}/restore', [
+        CadeteController::class,
+        'restore'
+    ])->name('cadetes.restore');
+
     Route::get('/tutores/plantilla', [TutorController::class, 'plantilla'])
         ->name('tutores.plantilla');
 

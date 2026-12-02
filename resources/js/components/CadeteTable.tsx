@@ -1,6 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2, Eye } from "lucide-react";
+import { Pencil, Trash2, Eye, RotateCcw } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 import {
@@ -27,6 +27,7 @@ interface Cadete {
     dni: string;
     anio: number;
     estado: Estado;
+    desactivado?: boolean;
 }
 
 interface Props {
@@ -35,6 +36,7 @@ interface Props {
     direccion: string;
     ordenarPor: (campo: string) => void;
     handleEliminar: (id: number) => void;
+    handleHabilitar: (id: number) => void;
 }
 
 export default function CadeteTable({
@@ -43,6 +45,7 @@ export default function CadeteTable({
     direccion,
     ordenarPor,
     handleEliminar,
+    handleHabilitar,
 }: Props) {
     const { can } = useAuth();
     const cols = [
@@ -178,21 +181,36 @@ export default function CadeteTable({
                                                     </Button>
                                                 )}
 
-                                                {can("eliminar cadetes") && (
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            handleEliminar(
-                                                                cadete.id,
-                                                            )
-                                                        }
-                                                        className="h-8 px-2 cursor-pointer text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50"
-                                                    >
-                                                        <Trash2 className="w-4 h-4 mr-1.5" />
-                                                        Eliminar
-                                                    </Button>
-                                                )}
+                                                {can("eliminar cadetes") &&
+                                                    (cadete.desactivado ? (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                handleHabilitar(
+                                                                    cadete.id,
+                                                                )
+                                                            }
+                                                            className="h-8 px-2 cursor-pointer text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+                                                        >
+                                                            <RotateCcw className="w-4 h-4 mr-1.5" />
+                                                            Habilitar
+                                                        </Button>
+                                                    ) : (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                handleEliminar(
+                                                                    cadete.id,
+                                                                )
+                                                            }
+                                                            className="h-8 px-2 cursor-pointer text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50"
+                                                        >
+                                                            <Trash2 className="w-4 h-4 mr-1.5" />
+                                                            Eliminar
+                                                        </Button>
+                                                    ))}
                                             </div>
                                         </TableCell>
                                     </TableRow>

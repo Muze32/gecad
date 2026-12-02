@@ -136,6 +136,10 @@ export default function Index({ cadetes, estados, filtros }: Props) {
         setIsModalOpen(true);
     };
 
+    const handleHabilitar = (id: number) => {
+        router.put(`/cadetes/${id}/restore`, {}, { preserveScroll: true });
+    };
+
     const ejecutarEliminacion = () => {
         if (!idSeleccionado) return;
         setIsDeleting(true);
@@ -421,9 +425,13 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                                         <Switch
                                             id="filtro-inactivos"
                                             checked={desactivados}
-                                            onCheckedChange={(checked) =>
-                                                setDesactivados(checked)
-                                            }
+                                            onCheckedChange={(checked) => {
+                                                setDesactivados(checked);
+                                                router.get("/cadetes", {
+                                                    ...obtenerFiltros(),
+                                                    desactivados: checked,
+                                                });
+                                            }}
                                         />
                                     </div>
                                 </div>
@@ -450,6 +458,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     direccion={filtros.direccion}
                     ordenarPor={ordenarPor}
                     handleEliminar={handleEliminar}
+                    handleHabilitar={handleHabilitar}
                 />
 
                 {/* PIE DE PÁGINA: PAGINACIÓN */}

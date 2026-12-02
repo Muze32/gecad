@@ -225,6 +225,16 @@ class CadeteController extends Controller
             ->with('success', 'Cadete eliminado correctamente');
     }
 
+    #[Middleware('permission:eliminar cadetes')]
+    public function restore(Cadete $cadete): RedirectResponse
+    {
+        $cadete->update(['desactivado' => false]);
+
+        return redirect()
+            ->route('cadetes.index')
+            ->with('success', 'Cadete habilitado correctamente');
+    }
+
     #[Middleware('permission:descargar reportes')]
     public function ficha(Cadete $cadete)
     {

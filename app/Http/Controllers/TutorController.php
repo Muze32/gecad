@@ -79,6 +79,8 @@ class TutorController extends Controller
     #[Middleware('permission:ver tutores')]
     public function show(Tutor $tutore)
     {
+        $tutore->load('cadetes:id,tutor_id,apellido,nombre,dni,anio');
+
         return Inertia::render('Tutores/Show', [
             'tutor' => $tutore,
         ]);

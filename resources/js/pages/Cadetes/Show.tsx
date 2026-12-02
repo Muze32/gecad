@@ -30,6 +30,7 @@ interface Estado {
 }
 
 interface Tutor {
+    id: number;
     apellido: string;
     nombre: string;
 }
@@ -82,14 +83,13 @@ export default function Show({
                 <div className="flex-1 space-y-10 max-w-5xl mx-auto">
                     <div className="flex items-center gap-4">
                         <Button
+                            type="button"
                             variant="outline"
                             size="icon"
-                            asChild
-                            className="border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200"
+                            onClick={() => window.history.back()}
+                            className="border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 cursor-pointer"
                         >
-                            <Link href="/cadetes">
-                                <ArrowLeft className="h-4 w-4" />
-                            </Link>
+                            <ArrowLeft className="h-4 w-4" />
                         </Button>
                         <div>
                             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -215,8 +215,17 @@ export default function Show({
                                         Tutor del cadete:
                                     </h2>
                                     <p className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm">
-                                        {cadete.tutor.apellido}{" "}
-                                        {cadete.tutor.nombre}
+                                        {cadete.tutor ? (
+                                            <Link
+                                                href={`/tutores/${cadete.tutor.id}`}
+                                                className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+                                            >
+                                                {cadete.tutor.apellido}{" "}
+                                                {cadete.tutor.nombre}
+                                            </Link>
+                                        ) : (
+                                            "Sin tutor asignado"
+                                        )}
                                     </p>
                                 </div>
                                 <div className="space-y-1.5">

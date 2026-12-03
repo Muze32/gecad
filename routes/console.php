@@ -15,3 +15,7 @@ Schedule::command('cuotas:actualizar-vencidas')
 Schedule::command('cuotas:actualizar-ipc')
     ->monthlyOn(16, '09:00')
     ->withoutOverlapping();
+
+Schedule::command('backup:run')
+    ->dailyAt('02:00')
+    ->withoutOverlapping();

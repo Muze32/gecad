@@ -12,13 +12,15 @@ use App\Http\Controllers\DashboardController;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    //Route::inertia('dashboard', 'dashboard')->name('dashboard');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('roles', RoleController::class);
     Route::resource('users', UserController::class);
     Route::resource('permissions', PermissionController::class)->except(['show', 'edit', 'create']);
+
     Route::get('/auditoria', [\App\Http\Controllers\AuditoriaController::class, 'index'])
-    ->name('auditoria.index');
+        ->name('auditoria.index');
+
+    Route::get('/auditoria/seguridad', [\App\Http\Controllers\AuditoriaController::class, 'seguridad'])
+        ->name('auditoria.seguridad');
 });
 
 Route::middleware(['auth'])->group(function () {
@@ -26,6 +28,12 @@ Route::middleware(['auth'])->group(function () {
         CadeteController::class,
         'export'
     ])->name('cadetes.export');
+
+    Route::get('/cadetes/plantilla', [CadeteController::class, 'plantilla'])
+        ->name('cadetes.plantilla');
+
+    Route::post('/cadetes/import', [CadeteController::class, 'import'])
+        ->name('cadetes.import');
 
     Route::put('/cadetes/{cadete}/generate', [
         CadeteController::class,
@@ -37,30 +45,24 @@ Route::middleware(['auth'])->group(function () {
         'restore'
     ])->name('cadetes.restore');
 
+    Route::get('/cadetes/{cadete}/ficha', [CadeteController::class, 'ficha'])
+        ->name('cadetes.ficha');
+
     Route::get('/tutores/plantilla', [TutorController::class, 'plantilla'])
         ->name('tutores.plantilla');
 
     Route::post('/tutores/import', [TutorController::class, 'import'])
         ->name('tutores.import');
 
-    Route::get('/cadetes/plantilla', [CadeteController::class, 'plantilla'])
-        ->name('cadetes.plantilla');
+    Route::get('/tutores/{tutore}/ficha', [TutorController::class, 'ficha'])
+        ->name('tutores.ficha');
 
-    Route::post('/cadetes/import', [CadeteController::class, 'import'])
-        ->name('cadetes.import');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
     Route::resource('cadetes', CadeteController::class);
     Route::resource('tutores', TutorController::class);
     Route::resource('cuotas', CuotaController::class);
-
-    Route::get('/cadetes/{cadete}/ficha', [CadeteController::class, 'ficha'])
-        ->name('cadetes.ficha');
-
-    Route::get('/auditoria', [\App\Http\Controllers\AuditoriaController::class, 'index'])
-        ->name('auditoria.index');
-
-    Route::get('/auditoria/seguridad', [\App\Http\Controllers\AuditoriaController::class, 'seguridad'])
-        ->name('auditoria.seguridad');
 });
 
 

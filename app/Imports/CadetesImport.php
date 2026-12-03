@@ -40,7 +40,7 @@ class CadetesImport implements
         $estados = EstadoCadete::query()->get(['id', 'nombre']);
 
         $this->estadosPorNombre = $estados->mapWithKeys(
-            fn (EstadoCadete $estado) => [Str::lower(trim($estado->nombre)) => $estado->id]
+            fn(EstadoCadete $estado) => [Str::lower(trim($estado->nombre)) => $estado->id]
         );
 
         $this->estadoDefaultId = $this->estadosPorNombre->get('al día')
@@ -85,8 +85,8 @@ class CadetesImport implements
 
         $cuotas = $this->cuotasPorAnio->get((int) $cadete->anio, collect());
         if ($this->idPendiente && $cuotas->isNotEmpty()) {
-            $attachData = $cuotas->mapWithKeys(fn (Cuota $cuota) => [
-                $cuota->id => ['estado_id' => $this->idPendiente],
+            $attachData = $cuotas->mapWithKeys(fn(Cuota $cuota) => [
+                $cuota->id => ['estado_id' => $this->idPendiente, 'monto' => $cuota->monto],
             ])->all();
 
             $cadete->cuotas()->syncWithoutDetaching($attachData);

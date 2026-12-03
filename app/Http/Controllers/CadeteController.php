@@ -20,6 +20,7 @@ use App\Http\Requests\Cadetes\IndexCadeteRequest;
 use App\Http\Requests\Cadetes\ExportCadeteRequest;
 use App\Http\Requests\Cadetes\StoreCadeteRequest;
 use App\Http\Requests\Cadetes\UpdateCadeteRequest;
+use Illuminate\Support\Facades\Auth;
 
 class CadeteController extends Controller
 {
@@ -71,7 +72,7 @@ class CadeteController extends Controller
     public function create()
     {
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();
-        $cuotasAgrupadas = Cuota::where('anio', 2026)
+        $cuotasAgrupadas = Cuota::where('anio', now()->year)
             ->orderBy('anio_cursado')
             ->orderBy('mes')
             ->get()
@@ -114,7 +115,7 @@ class CadeteController extends Controller
         $idPendiente = EstadoCuota::where('nombre', 'Pendiente')->value('id');
 
         $cuotas = Cuota::query()
-            ->where('anio', 2026)
+            ->where('anio', now()->year)
             ->where('anio_cursado', $anio_cursado)
             ->orderBy('mes')
             ->get();
@@ -125,6 +126,7 @@ class CadeteController extends Controller
             $cadete->cuotas()->syncWithoutDetaching([
                 $cuota->id => [
                     'estado_id' => $idPendiente,
+                    'monto' => $cuota->monto,
                 ]
             ]);
         }
@@ -335,7 +337,6 @@ class CadeteController extends Controller
 
                 // Determinar la fecha de pago
                 if ($nuevoEstadoNombre === 'Pagada') {
-
                     if ($estadoAnteriorNombre === 'Pagada') {
                         // Si ya estaba pagada, conservar la fecha anterior
                         $fechaPago = $cuotaActual->pivot->fecha_pago;
@@ -362,7 +363,7 @@ class CadeteController extends Controller
         if (! empty($cambios)) {
             activity()
                 ->performedOn($cadete)
-                ->causedBy(auth()->user())
+                ->causedBy(Auth::user())
                 ->withProperties([
                     'attributes' => [
                         'cuotas' => implode(' | ', $cambios),
@@ -394,9 +395,10 @@ class CadeteController extends Controller
     {
         $cadete->load([
             'cuotasCadete' => function ($query) {
-                $query->whereHas('cuota', function ($query) {
-                    $query->where('anio', 2026);
-                })->orderBy(
+                $query->orderBy(
+                    Cuota::select('anio')
+                        ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
+                )->orderBy(
                     Cuota::select('mes')
                         ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
                 );

@@ -3,25 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Exports\TutoresPlantillaExport;
+use App\Http\Requests\Tutores\IndexTutorRequest;
+use App\Http\Requests\Tutores\StoreTutorRequest;
+use App\Http\Requests\Tutores\UpdateTutorRequest;
 use App\Imports\TutoresImport;
-use App\Models\Tutor;
 use App\Models\Cadete;
+use App\Models\Tutor;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Inertia\Inertia;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Http\Requests\Tutores\IndexTutorRequest;
-use App\Http\Requests\Tutores\StoreTutorRequest;
-use App\Http\Requests\Tutores\UpdateTutorRequest;
 
 class TutorController extends Controller
 {
     #[Middleware('permission:listar tutores')]
     public function index(IndexTutorRequest $request)
     {
-        //Obtiene los campos para filtrar los tutores por nombre y por cuotas
+        // Obtiene los campos para filtrar los tutores por nombre y por cuotas
         $validated = $request->validated();
 
         $tutores = Tutor::query()
@@ -65,10 +65,10 @@ class TutorController extends Controller
     #[Middleware('permission:crear tutores')]
     public function store(StoreTutorRequest $request): RedirectResponse
     {
-        //Valida la informacion
+        // Valida la informacion
         $validated = $request->validated();
 
-        //Crea el Tutor con la informacion validada
+        // Crea el Tutor con la informacion validada
         $this->createTutor($validated);
 
         return redirect()
@@ -98,12 +98,12 @@ class TutorController extends Controller
     }
 
     #[Middleware('permission:editar tutores')]
-    public function update(UpdateTutorRequest $request, Tutor $tutor): RedirectResponse
+    public function update(UpdateTutorRequest $request, Tutor $tutore): RedirectResponse
     {
         $validated = $request->validated();
 
-        //Actualiza el Tutor con los datos validados
-        $this->updateTutor($tutor, $validated);
+        // Actualiza el Tutor con los datos validados
+        $this->updateTutor($tutore, $validated);
 
         return redirect()
             ->route('tutores.index')
@@ -113,9 +113,9 @@ class TutorController extends Controller
     #[Middleware('permission:eliminar tutores')]
     public function destroy(Tutor $tutore): RedirectResponse
     {
-        //$tutore->delete();
+        // $tutore->delete();
 
-        //Eliminacion logica
+        // Eliminacion logica
         $tutore->update(['desactivado' => true]);
 
         return redirect()
@@ -130,14 +130,14 @@ class TutorController extends Controller
             'tutor' => $tutore,
         ]);
 
-        return $pdf->download('ficha-' . $tutore->id . '.pdf');
+        return $pdf->download('ficha-'.$tutore->id.'.pdf');
     }
 
     #[Middleware('permission:crear tutores')]
     public function plantilla()
     {
         return Excel::download(
-            new TutoresPlantillaExport(),
+            new TutoresPlantillaExport,
             'plantilla_tutores.xlsx'
         );
     }
@@ -149,7 +149,7 @@ class TutorController extends Controller
             'archivo' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
         ]);
 
-        $import = new TutoresImport();
+        $import = new TutoresImport;
         Excel::import($import, $request->file('archivo'));
 
         $failures = $import->failures();
@@ -157,7 +157,7 @@ class TutorController extends Controller
 
         if ($failures->isNotEmpty()) {
             $errores = $failures->map(function ($failure) {
-                return "Fila {$failure->row()}: " . implode(', ', $failure->errors());
+                return "Fila {$failure->row()}: ".implode(', ', $failure->errors());
             })->all();
 
             return redirect()
@@ -183,9 +183,9 @@ class TutorController extends Controller
         ]);
     }
 
-    private function updateTutor(Tutor $Tutor, array $validated)
+    private function updateTutor(Tutor $tutor, array $validated)
     {
-        $Tutor->update([
+        $tutor->update([
             'dni' => $validated['dni'],
             'apellido' => $validated['apellido'],
             'nombre' => $validated['nombre'],

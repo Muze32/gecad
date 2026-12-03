@@ -6,9 +6,9 @@ use App\Http\Requests\IndexDashboardRequest;
 use App\Models\Cadete;
 use App\Models\Cuota;
 use App\Models\EstadoCadete;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
-use Illuminate\Routing\Attributes\Controllers\Middleware;
 
 class DashboardController extends Controller
 {
@@ -25,7 +25,7 @@ class DashboardController extends Controller
             ->where('desactivado', false)
             ->when(
                 $anioCursado,
-                fn($query) => $query->where('anio', $anioCursado)
+                fn ($query) => $query->where('anio', $anioCursado)
             )
             ->count();
 
@@ -37,15 +37,13 @@ class DashboardController extends Controller
             ->whereNotNull('cuota_cadete.fecha_pago')
             ->when(
                 $anio,
-                fn($query) =>
-                $query->where('cuotas.anio', $anio)
+                fn ($query) => $query->whereYear('cuota_cadete.fecha_pago', $anio)
             )
             ->when(
                 $anioCursado,
-                fn($query) =>
-                $query->where('cuotas.anio_cursado', $anioCursado)
+                fn ($query) => $query->where('cuotas.anio_cursado', $anioCursado)
             )
-            ->sum('cuotas.monto');
+            ->sum('cuota_cadete.monto');
 
         // 3. Deuda pendiente
         $deudaPendiente = DB::table('cuota_cadete')
@@ -55,26 +53,24 @@ class DashboardController extends Controller
             ->whereNull('cuota_cadete.fecha_pago')
             ->when(
                 $anio,
-                fn($query) =>
-                $query->where('cuotas.anio', $anio)
+                fn ($query) => $query->where('cuotas.anio', $anio)
             )
             ->when(
                 $anioCursado,
-                fn($query) =>
-                $query->where('cuotas.anio_cursado', $anioCursado)
+                fn ($query) => $query->where('cuotas.anio_cursado', $anioCursado)
             )
-            ->sum('cuotas.monto');
+            ->sum('cuota_cadete.monto');
 
         // 4. Cantidad de cadetes por año
         $cadetesPorAnio = Cadete::query()
             ->where('desactivado', false)
-            ->when($anioCursado, fn($query) => $query->where('anio', $anioCursado))
+            ->when($anioCursado, fn ($query) => $query->where('anio', $anioCursado))
             ->select('anio', DB::raw('COUNT(*) as cantidad'))
             ->groupBy('anio')
             ->orderBy('anio')
             ->get()
-            ->map(fn($item) => [
-                'name' => $item->anio . 'º Año',
+            ->map(fn ($item) => [
+                'name' => $item->anio.'º Año',
                 'value' => $item->cantidad,
             ]);
 
@@ -83,16 +79,20 @@ class DashboardController extends Controller
             ->withCount([
                 'cadetes' => function ($query) use ($anioCursado) {
                     $query->where('desactivado', false)
-                        ->when($anioCursado, fn($query) => $query->where('anio', $anioCursado));
-                }
+                        ->when($anioCursado, fn ($query) => $query->where('anio', $anioCursado));
+                },
             ])
             ->get()
-            ->map(fn($item) => [
+            ->map(fn ($item) => [
                 'name' => $item->nombre,
                 'value' => $item->cadetes_count,
             ]);
 
         // 6. Recaudación mensual
+        $expresionMes = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%m', cuota_cadete.fecha_pago)"
+            : 'MONTH(cuota_cadete.fecha_pago)';
+
         $recaudacionMensual = DB::table('cuota_cadete')
             ->join('cuotas', 'cuota_cadete.cuota_id', '=', 'cuotas.id')
             ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
@@ -101,19 +101,17 @@ class DashboardController extends Controller
             ->whereYear('cuota_cadete.fecha_pago', now()->year)
             ->when(
                 $anio,
-                fn($query) =>
-                $query->where('cuotas.anio', $anio)
+                fn ($query) => $query->whereYear('cuota_cadete.fecha_pago', $anio)
             )
             ->when(
                 $anioCursado,
-                fn($query) =>
-                $query->where('cuotas.anio_cursado', $anioCursado)
+                fn ($query) => $query->where('cuotas.anio_cursado', $anioCursado)
             )
-            ->selectRaw('
-                MONTH(cuota_cadete.fecha_pago) as mes,
-                SUM(cuotas.monto) as total
-            ')
-            ->groupByRaw('MONTH(cuota_cadete.fecha_pago)')
+            ->selectRaw("
+                {$expresionMes} as mes,
+                SUM(cuota_cadete.monto) as total
+            ")
+            ->groupByRaw($expresionMes)
             ->orderBy('mes')
             ->get();
 

@@ -31,12 +31,14 @@ class NotificacionActualizacionIPC extends Mailable
     public function content(): Content
     {
         $cadete = $this->registro->cadete;
+        $tutor  = $cadete->tutor;
         $cuota = $this->registro->cuota;
 
         return new Content(
-            view: 'emails.cuotas.actualizada-ipc.blade.php',
+            view: 'emails.cuotas.actualizada-ipc',
             with: [
                 'data' => [
+                    'tutor_nombre'      => $tutor->apellido . ', ' . $tutor->nombre,
                     'cadete_nombre'     => $cadete->apellido . ', ' . $cadete->nombre,
                     'concepto'          => 'Cuota Mensual - ' . $cuota->mes . '/' . $cuota->anio,
                     'fecha_vencimiento' => $cuota->fecha_vencimiento->format('d/m/Y'),

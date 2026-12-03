@@ -38,6 +38,7 @@ class ActualizarCuotasVencidas extends Command
         $this->info("Se actualizaron {$cantidad} cuotas a estado Vencida.");
 
         // 2. Buscar cuotas vencidas que todavía no fueron notificadas
+        /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\CuotaCadete> $registros */
         $registros = CuotaCadete::query()
             ->with(['cadete', 'cuota'])
             ->where('estado_id', $idVencida)
@@ -56,8 +57,7 @@ class ActualizarCuotasVencidas extends Command
             try {
                 Mail::to($tutor->email)
                     ->send(new NotificacionCuotaVencida(
-                        $registro->cadete,
-                        $registro->cuota
+                        $registro,
                     ));
 
                 // 4. Registrar cuándo se notificó

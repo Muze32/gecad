@@ -4,92 +4,44 @@
 
 @section('content')
 <p style="margin-top: 0; margin-bottom: 16px; font-size: 18px; color: #0f172a; font-weight: 600;">
-    Estimado/a {{ $data['cadete_nombre'] }},
+    Estimado/a {{ $data['tutor_nombre'] ?? 'Tutor/a' }},
 </p>
 
 <p style="margin-top: 0; margin-bottom: 24px; color: #475569;">
-    Te informamos que el importe de una cuota vencida asignada a tu legajo ha sido actualizado según la variación del Índice de Precios al Consumidor (IPC).
+    Le informamos que, al encontrarse vencida la cuota correspondiente al cadete
+    <strong style="color: #0f172a;">{{ $data['cadete_nombre'] }}</strong>,
+    se ha aplicado la actualización establecida según la variación del Índice de Precios al Consumidor (IPC).
 </p>
 
-<!-- Tarjeta de Detalle -->
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; border-radius: 8px; margin-bottom: 24px; border: 1px solid #e2e8f0;">
-    <!-- Concepto y Estado -->
+<!-- Tabla de resumen -->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin-bottom: 24px; font-size: 14px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
     <tr>
-        <td style="padding: 18px 24px; border-bottom: 1px solid #e2e8f0;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                <tr>
-                    <td style="text-align: left;">
-                        <p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Concepto / Período</p>
-                        <p style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 600;">{{ $data['concepto'] }}</p>
-                    </td>
-                    <td style="text-align: right; vertical-align: middle;">
-                        <span style="display: inline-block; background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px; letter-spacing: 0.5px; text-transform: uppercase;">
-                            Vencida · Actualizada
-                        </span>
-                    </td>
-                </tr>
-            </table>
-        </td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 45%;">Cadete</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #0f172a;">{{ $data['cadete_nombre'] }}</td>
     </tr>
-
-    <!-- Vencimiento e IPC (si está disponible) -->
     <tr>
-        <td style="padding: 18px 24px; border-bottom: 1px solid #e2e8f0;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                <tr>
-                    <td style="text-align: left; vertical-align: top;">
-                        <p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Fecha de Vencimiento</p>
-                        <p style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 500;">{{ $data['fecha_vencimiento'] }}</p>
-                    </td>
-                    @if(!empty($data['porcentaje_ipc']))
-                        <td style="text-align: right; vertical-align: top;">
-                            <p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Variación IPC Aplicada</p>
-                            <p style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 600;">{{ $data['porcentaje_ipc'] }}</p>
-                        </td>
-                    @endif
-                </tr>
-            </table>
-        </td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b;">Concepto</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">{{ $data['concepto'] }}</td>
     </tr>
-
-    <!-- Importes -->
     <tr>
-        <td style="padding: 18px 24px;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                <tr>
-                    @if(!empty($data['monto_anterior']))
-                        <td width="50%" style="text-align: left; vertical-align: top;">
-                            <p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Importe Anterior</p>
-                            <p style="margin: 0; font-size: 15px; color: #64748b; font-weight: 500; text-decoration: line-through;">$ {{ $data['monto_anterior'] }}</p>
-                        </td>
-                        <td width="50%" style="text-align: right; vertical-align: top;">
-                            <p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Importe Actualizado</p>
-                            <p style="margin: 0; font-size: 17px; color: #0f172a; font-weight: 700;">$ {{ $data['monto_actualizado'] }}</p>
-                        </td>
-                    @else
-                        <td style="text-align: left; vertical-align: top;">
-                            <p style="margin: 0 0 4px 0; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Importe Actualizado</p>
-                            <p style="margin: 0; font-size: 17px; color: #0f172a; font-weight: 700;">$ {{ $data['monto_actualizado'] }}</p>
-                        </td>
-                    @endif
-                </tr>
-            </table>
-        </td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b;">Fecha de vencimiento</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">{{ $data['fecha_vencimiento'] }}</td>
+    </tr>
+    <tr>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b;">Monto original</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a;">$ {{ $data['monto_original'] }}</td>
+    </tr>
+    <tr>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #64748b;">Variación IPC aplicada</td>
+        <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #b45309; font-weight: 700;">{{ $data['porcentaje_ipc'] }}</td>
+    </tr>
+    <tr style="background-color: #eff6ff;">
+        <td style="padding: 12px 14px; font-weight: 700; color: #1e3a8a; font-size: 15px;">Nuevo monto a abonar</td>
+        <td style="padding: 12px 14px; font-weight: 700; color: #1e3a8a; font-size: 16px;">$ {{ $data['monto_actualizado'] }}</td>
     </tr>
 </table>
 
-<!-- Aviso -->
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; border-radius: 6px; margin-bottom: 24px;">
-    <tr>
-        <td style="padding: 16px 20px;">
-            <p style="margin: 0; color: #92400e; font-size: 13px; line-height: 1.5; font-weight: 500;">
-                <strong>Recordatorio:</strong> El registro permanece en estado vencido. Te solicitamos regularizar el importe actualizado a través de la administración institucional o de tu tutor responsable.
-            </p>
-        </td>
-    </tr>
-</table>
-
-<p style="margin: 0; font-size: 13px; color: #64748b;">
-    <em>Si ya efectuaste el pago antes de recibir este aviso, desestima este mensaje mientras se completa su verificación.</em>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #64748b;">
+    <em>Ante cualquier consulta o si ya regularizó su situación recientemente, por favor comuníquese con la administración.</em>
 </p>
 @endsection

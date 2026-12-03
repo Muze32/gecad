@@ -49,18 +49,19 @@ class Cadete extends Model
         return $this->belongsTo(Tutor::class);
     }
 
-    public function actualizarEstado()
+    public function actualizarEstado(): void
     {
-        $estados = $this->cuotasCadete()
-            ->with('estado')
-            ->get()
-            ->pluck('estado.nombre');
+        $tieneVencidas = $this->cuotasCadete()
+            ->whereHas('estado', fn ($query) => $query->where('nombre', 'Vencida'))
+            ->exists();
 
-        $nuevoEstado = $estados->contains('Vencida') ? 'Moroso' : 'Al día';
+        $nuevoEstado = $tieneVencidas ? 'Moroso' : 'Al día';
 
-        $estadoId = EstadoCadete::where('nombre', $nuevoEstado)->value('id');
+        $estadoId = EstadoCadete::query()
+            ->where('nombre', $nuevoEstado)
+            ->value('id');
 
-        if ($estadoId !== null) {
+        if ($estadoId !== null && $this->estado_id !== $estadoId) {
             $this->update(['estado_id' => $estadoId]);
         }
     }

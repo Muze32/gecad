@@ -3,30 +3,29 @@
 namespace App\Console\Commands;
 
 use App\Mail\NotificacionCuotaVencida;
-use App\Models\Cadete;
-use App\Models\Cuota;
+use App\Models\CuotaCadete;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
 class ProbarCorreoCuota extends Command
 {
-    protected $signature = 'correo:probar {cadete_id} {cuota_id}';
+    protected $signature = 'correo:probar-vencida {cuota_cadete_id}';
 
     protected $description = 'Envía un correo de prueba por cuota vencida';
 
     public function handle(): void
     {
-        $cadete = Cadete::find($this->argument('cadete_id'));
-        $cuota = Cuota::find($this->argument('cuota_id'));
+        $registro = CuotaCadete::with('cadete.tutor')->find($this->argument('cuota_cadete_id'));
 
-        if (!$cadete || !$cuota) {
-            $this->error('No se encontró el cadete o la cuota.');
+
+        if (!$registro || !$registro->cadete?->tutor) {
+            $this->error('No se encontró el registro de cuota o el tutor asociado.');
             return;
         }
         
-        Mail::to($cadete->email)
-            ->send(new NotificacionCuotaVencida($cadete, $cuota));
+        Mail::to($registro->cadete->tutor->email)
+            ->send(new NotificacionCuotaVencida($registro));
 
-        $this->info('Correo de prueba enviado.');
+        $this->info("Correo de prueba enviado a {$registro->cadete->tutor->email}.");
     }
 }

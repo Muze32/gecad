@@ -45,5 +45,12 @@ class Cuota extends Model
             ->dontSubmitEmptyLogs()
             ->useLogName('contable');
     }
+    
+    protected function casts(): array
+    {
+        return [
+            'fecha_vencimiento' => 'date',
+        ];
+    }
 
 }

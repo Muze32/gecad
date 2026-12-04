@@ -27,7 +27,7 @@ interface Cadete {
     dni: string;
     anio: number;
     estado: Estado;
-    desactivado?: boolean;
+    deleted_at?: string;
 }
 
 interface Props {
@@ -182,7 +182,7 @@ export default function CadeteTable({
                                                 )}
 
                                                 {can("eliminar cadetes") &&
-                                                    (cadete.desactivado ? (
+                                                    (cadete.deleted_at ? (
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"

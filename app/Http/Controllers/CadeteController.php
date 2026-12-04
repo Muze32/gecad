@@ -30,8 +30,10 @@ class CadeteController extends Controller
         //Obtiene los campos para filtrar los cadetes por nombre y por cuotas
         $validated = $request->validated();
 
-        $cadetes = Cadete::with('cuotas', 'estado')
-            ->where('desactivado', $validated['desactivados'])
+        $cadetes = Cadete::with('estado')
+            ->when($validated['desactivados'], function ($query) {
+                $query->onlyTrashed();
+            })
             ->when($validated['dni'] !== '', function ($query) use ($validated) {
                 $query->where('dni', 'like', "{$validated['dni']}%");
             })
@@ -217,10 +219,8 @@ class CadeteController extends Controller
     #[Middleware('permission:eliminar cadetes')]
     public function destroy(Cadete $cadete): RedirectResponse
     {
-        //$cadete->delete();
-
         //Eliminacion logica
-        $cadete->update(['desactivado' => true]);
+        $cadete->delete();
 
         return redirect()
             ->route('cadetes.index')
@@ -230,7 +230,7 @@ class CadeteController extends Controller
     #[Middleware('permission:eliminar cadetes')]
     public function restore(Cadete $cadete): RedirectResponse
     {
-        $cadete->update(['desactivado' => false]);
+        $cadete->restore();
 
         return redirect()
             ->route('cadetes.index')

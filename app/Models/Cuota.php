@@ -9,8 +9,7 @@ use Spatie\Activitylog\LogOptions;
 
 class Cuota extends Model
 {
-    use HasFactory;
-    use LogsActivity;
+    use HasFactory, LogsActivity;
 
     protected $table = 'cuotas';
 

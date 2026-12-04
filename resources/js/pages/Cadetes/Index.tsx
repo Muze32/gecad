@@ -137,7 +137,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
     };
 
     const handleHabilitar = (id: number) => {
-        router.put(`/cadetes/${id}/restore`, {}, { preserveScroll: true });
+        router.patch(`/cadetes/${id}/restore`, {}, { preserveScroll: true });
     };
 
     const ejecutarEliminacion = () => {

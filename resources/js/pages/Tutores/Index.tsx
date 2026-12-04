@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
     Select,
     SelectTrigger,
@@ -66,6 +67,7 @@ interface Filtros {
     dni: string;
     apellido: string;
     nombre: string;
+    desactivados: boolean;
     orden: string;
     direccion: string;
     porPagina: string;
@@ -83,6 +85,9 @@ export default function Index({ tutores, filtros }: Props) {
     const [dni, setDni] = useState(filtros.dni ?? "");
     const [apellido, setApellido] = useState(filtros.apellido ?? "");
     const [nombre, setNombre] = useState(filtros.nombre ?? "");
+    const [desactivados, setDesactivados] = useState(
+        filtros.desactivados ?? false,
+    );
     const [orden, setOrden] = useState(filtros.orden ?? "nombre");
     const [direccion, setDireccion] = useState(filtros.direccion ?? "asc");
     const [porPagina, setPorPagina] = useState(filtros.porPagina ?? 5);
@@ -110,13 +115,17 @@ export default function Index({ tutores, filtros }: Props) {
                         fileInputRef.current.value = "";
                     }
                 },
-            }
+            },
         );
     };
 
     const handleEliminar = (id: number) => {
         setIdSeleccionado(id);
         setIsModalOpen(true);
+    };
+
+    const handleHabilitar = (id: number) => {
+        router.patch(`/tutores/${id}/restore`, {}, { preserveScroll: true });
     };
 
     const ejecutarEliminacion = () => {
@@ -137,6 +146,7 @@ export default function Index({ tutores, filtros }: Props) {
             dni,
             apellido,
             nombre,
+            desactivados,
             orden,
             direccion,
             porPagina: porPagina,
@@ -162,6 +172,7 @@ export default function Index({ tutores, filtros }: Props) {
             dni,
             apellido,
             nombre,
+            desactivados,
             orden: campo,
             direccion: nuevaDireccion,
             porPagina: porPagina,
@@ -204,7 +215,9 @@ export default function Index({ tutores, filtros }: Props) {
                                 ) : (
                                     <Upload className="w-4 h-4 mr-2" />
                                 )}
-                                {isImporting ? "Importando..." : "Importar Excel"}
+                                {isImporting
+                                    ? "Importando..."
+                                    : "Importar Excel"}
                             </Button>
 
                             <Button
@@ -345,6 +358,37 @@ export default function Index({ tutores, filtros }: Props) {
                                         </SelectContent>
                                     </Select>
                                 </div>
+
+                                {/* Filtro: Mostrar inactivos con shadcn Checkbox */}
+                                <div className="w-full sm:w-auto space-y-1.5">
+                                    <Label
+                                        htmlFor="filtro-inactivos"
+                                        className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                                    >
+                                        Estado
+                                    </Label>
+                                    <div className="flex items-center justify-between gap-3 h-9 px-3 bg-background dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md">
+                                        <span className="text-sm text-slate-700 dark:text-slate-300 select-none">
+                                            Solo desactivados
+                                        </span>
+                                        <Switch
+                                            id="filtro-inactivos"
+                                            checked={desactivados}
+                                            onCheckedChange={(checked) => {
+                                                setDesactivados(checked);
+                                                router.get("/tutores", {
+                                                    dni,
+                                                    apellido,
+                                                    nombre,
+                                                    desactivados : checked,
+                                                    orden,
+                                                    direccion,
+                                                    porPagina: porPagina,
+                                                });
+                                            }}
+                                        />
+                                    </div>
+                                </div>
                             </div>
 
                             {/* Botones de Acción */}
@@ -368,6 +412,7 @@ export default function Index({ tutores, filtros }: Props) {
                     direccion={filtros.direccion}
                     ordenarPor={ordenarPor}
                     handleEliminar={handleEliminar}
+                    handleHabilitar={handleHabilitar}
                 />
 
                 {/* PIE DE PÁGINA: PAGINACIÓN */}

@@ -25,7 +25,9 @@ class TutorController extends Controller
         $validated = $request->validated();
 
         $tutores = Tutor::query()
-            ->where('desactivado', $validated['desactivados'])
+            ->when($validated['desactivados'], function ($query) {
+                $query->onlyTrashed();
+            })
             ->when($validated['dni'] !== '', function ($query) use ($validated) {
                 $query->where('dni', 'like', "{$validated['dni']}%");
             })
@@ -45,6 +47,7 @@ class TutorController extends Controller
                 'dni' => $validated['dni'],
                 'apellido' => $validated['apellido'],
                 'nombre' => $validated['nombre'],
+                'desactivados' => $validated['desactivados'],
                 'orden' => $validated['orden'],
                 'direccion' => $validated['direccion'],
                 'porPagina' => $validated['porPagina'],
@@ -113,14 +116,22 @@ class TutorController extends Controller
     #[Middleware('permission:eliminar tutores')]
     public function destroy(Tutor $tutore): RedirectResponse
     {
-        // $tutore->delete();
-
         // Eliminacion logica
-        $tutore->update(['desactivado' => true]);
+        $tutore->delete();
 
         return redirect()
             ->route('tutores.index')
             ->with('success', 'Tutor eliminado correctamente');
+    }
+
+    #[Middleware('permission:eliminar tutores')]
+    public function restore(Tutor $tutore): RedirectResponse
+    {
+        $tutore->restore();
+
+        return redirect()
+            ->route('tutores.index')
+            ->with('success', 'Tutor restaurado correctamente');
     }
 
     #[Middleware('permission:descargar reportes')]

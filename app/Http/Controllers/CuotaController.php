@@ -21,7 +21,6 @@ class CuotaController extends Controller
         $maxAnio = Cuota::max('anio');
 
         $cuotas = Cuota::query()
-            ->where('desactivado', $validated['desactivados'])
             ->when($request->filled('mes'), function ($query) use ($validated) {
                 $query->where('mes', $validated['mes']);
             })

@@ -40,10 +40,15 @@ Route::middleware(['auth'])->group(function () {
         'generate'
     ])->name('cadetes.generate');
 
-    Route::put('/cadetes/{cadete}/restore', [
+    Route::patch('/cadetes/{cadete}/restore', [
         CadeteController::class,
         'restore'
-    ])->name('cadetes.restore');
+    ])->withTrashed()->name('cadetes.restore');
+
+    Route::patch('/tutores/{tutore}/restore', [
+        TutorController::class,
+        'restore'
+    ])->withTrashed()->name('tutores.restore');
 
     Route::get('/cadetes/{cadete}/ficha', [CadeteController::class, 'ficha'])
         ->name('cadetes.ficha');

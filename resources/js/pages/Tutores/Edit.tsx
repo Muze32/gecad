@@ -12,13 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
-
-interface Cadete {
-    id: number;
-    apellido: string;
-    nombre: string;
-}
-
 interface Tutor {
     id: number;
     dni: string;

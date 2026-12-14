@@ -133,20 +133,19 @@ test('un usuario con permiso puede desactivar y reactivar un cadete', function (
         'direccion_cursado' => 'Calle 1',
         'anio' => 2,
         'estado_id' => $estado->id,
-        'desactivado' => false,
     ]);
 
     $this->actingAs($user)
         ->delete("/cadetes/{$cadete->id}")
         ->assertRedirect('/cadetes');
 
-    expect($cadete->fresh()->desactivado)->toBeTruthy();
+    $this->assertSoftDeleted($cadete);
 
     $this->actingAs($user)
-        ->put("/cadetes/{$cadete->id}/restore")
+        ->patch("/cadetes/{$cadete->id}/restore")
         ->assertRedirect('/cadetes');
 
-    expect($cadete->fresh()->desactivado)->toBeFalsy();
+    $this->assertNotSoftDeleted($cadete);
 });
 
 test('un usuario con permiso puede generar cuotas para un cadete', function () {

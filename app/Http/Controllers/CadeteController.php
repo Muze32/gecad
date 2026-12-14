@@ -123,7 +123,6 @@ class CadeteController extends Controller
             ->get();
 
 
-        //TODO: Con attach deberia de funcionar porque este metodo se llama si no hay ninguna cuota asociada a dicho anio. Meditar
         foreach ($cuotas as $cuota) {
             $cadete->cuotas()->syncWithoutDetaching([
                 $cuota->id => [
@@ -170,6 +169,7 @@ class CadeteController extends Controller
         $this->loadCadeteRelations($cadete);
 
         $cuotasCadeteAgrupadas = $cadete->cuotasCadete
+            ->sortBy(fn($registro) => $registro->cuota->mes)
             ->groupBy(fn($registro) => $registro->cuota->anio_cursado);
 
         $tutores = Tutor::query()->select('id', 'apellido', 'nombre')->get();

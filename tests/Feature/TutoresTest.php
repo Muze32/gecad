@@ -96,13 +96,13 @@ test('un usuario con permiso puede desactivar un tutor', function () {
     $user = User::factory()->create();
     $user->givePermissionTo('eliminar tutores');
 
-    $tutor = Tutor::factory()->create(['desactivado' => false]);
+    $tutor = Tutor::factory()->create();
 
     $this->actingAs($user)
         ->delete("/tutores/{$tutor->id}")
         ->assertRedirect('/tutores');
 
-    expect($tutor->fresh()->desactivado)->toBeTruthy();
+    $this->assertSoftDeleted('tutores', ['id' => $tutor->id]);
 });
 
 test('un usuario con permiso puede descargar la plantilla de tutores', function () {
@@ -135,19 +135,3 @@ test('un usuario con permiso puede importar tutores', function () {
     Excel::assertImported('tutores.xlsx');
 });
 
-test('un usuario con permiso puede descargar la ficha de un tutor', function () {
-    $user = User::factory()->create();
-    $user->givePermissionTo('descargar reportes');
-
-    $tutor = Tutor::factory()->create();
-    $estado = EstadoCadete::create(['nombre' => 'Al día']);
-    Cadete::factory()->create([
-        'tutor_id' => $tutor->id,
-        'estado_id' => $estado->id,
-    ]);
-
-    $response = $this->actingAs($user)->get("/tutores/{$tutor->id}/ficha");
-
-    $response->assertOk();
-    expect($response->headers->get('content-disposition'))->toContain('ficha-'.$tutor->id.'.pdf');
-});

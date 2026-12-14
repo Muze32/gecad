@@ -101,10 +101,7 @@ class CuotaController extends Controller
     #[Middleware('permission:eliminar cuotas')]
     public function destroy(Cuota $cuota): RedirectResponse
     {
-        //$cuota->delete();
-
-        //Eliminacion logica
-        $cuota->update(['desactivado' => true]);
+        $cuota->delete();
 
         return redirect()
             ->route('cuotas.index')

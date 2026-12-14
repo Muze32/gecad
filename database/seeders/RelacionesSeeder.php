@@ -20,9 +20,11 @@ class RelacionesSeeder extends Seeder
         }
 
         foreach (Cadete::all() as $cadete) {
-        $cuotas = Cuota::all()
-            ->sortByDesc('anio')
-            ->unique(fn($cuota) => "{$cuota->mes}-{$cuota->anio_cursado}");
+            $cuotas = Cuota::query()
+                ->where('anio_cursado', $cadete->anio)
+                ->orderByDesc('anio')
+                ->get()
+                ->unique(fn ($cuota) => "{$cuota->mes}-{$cuota->anio_cursado}");
 
             foreach ($cuotas as $cuota) {
                 $estadoId = $estados->random()->id;

@@ -89,15 +89,15 @@ test('un usuario con permiso puede actualizar una cuota', function () {
     ]);
 });
 
-test('un usuario con permiso puede desactivar una cuota', function () {
+test('un usuario con permiso puede eliminar una cuota', function () {
     $user = User::factory()->create();
     $user->givePermissionTo('eliminar cuotas');
 
-    $cuota = Cuota::factory()->create(['desactivado' => false]);
+    $cuota = Cuota::factory()->create();
 
     $this->actingAs($user)
         ->delete("/cuotas/{$cuota->id}")
         ->assertRedirect('/cuotas');
 
-    expect($cuota->fresh()->desactivado)->toBeTruthy();
+    $this->assertModelMissing($cuota);
 });

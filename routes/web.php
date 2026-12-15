@@ -11,18 +11,6 @@ use App\Http\Controllers\DashboardController;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::resource('roles', RoleController::class);
-    Route::resource('users', UserController::class);
-    Route::resource('permissions', PermissionController::class)->except(['show', 'edit', 'create']);
-
-    Route::get('/auditoria', [\App\Http\Controllers\AuditoriaController::class, 'index'])
-        ->name('auditoria.index');
-
-    Route::get('/auditoria/seguridad', [\App\Http\Controllers\AuditoriaController::class, 'seguridad'])
-        ->name('auditoria.seguridad');
-});
-
 Route::middleware(['auth'])->group(function () {
     Route::get('/cadetes/export', [
         CadeteController::class,
@@ -34,6 +22,19 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/cadetes/import', [CadeteController::class, 'import'])
         ->name('cadetes.import');
+
+    /*Idealmente las siguientes 5 rutas deberian de ser validadas con auth y verified mediante middleware
+        pero como todavia no se implemento una direccion de correo temporalmente se las agrupo con el resto de rutas  */
+        
+    Route::resource('roles', RoleController::class);
+    Route::resource('users', UserController::class);
+    Route::resource('permissions', PermissionController::class)->except(['show', 'edit', 'create']);
+
+    Route::get('/auditoria', [\App\Http\Controllers\AuditoriaController::class, 'index'])
+        ->name('auditoria.index');
+
+    Route::get('/auditoria/seguridad', [\App\Http\Controllers\AuditoriaController::class, 'seguridad'])
+        ->name('auditoria.seguridad');
 
     Route::put('/cadetes/{cadete}/generate', [
         CadeteController::class,

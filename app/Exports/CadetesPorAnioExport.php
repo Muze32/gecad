@@ -68,8 +68,11 @@ class CadetesPorAnioExport implements
                 ;
             },
             'cuotasCadete.estado',
+            'cuotasCadete.cuota',
         ])
-            ->where('desactivado', $this->filters['desactivados'])
+            ->when($this->filters['desactivados'], function ($query) {
+                $query->onlyTrashed();
+            })
             ->where('anio', $this->anio)
             ->when(($this->filters['dni'] ?? '') !== '', function ($query) {
                 $query->where('dni', 'like', "{$this->filters['dni']}%");
@@ -99,8 +102,8 @@ class CadetesPorAnioExport implements
 
         // Indexamos las cuotas por mes
         $cuotasPorMes = $cadete->cuotasCadete->keyBy(
-            fn($registro) => $this->montoCuotas
-                ->get($registro->cuota_id)?->mes
+            fn($registro) => $registro->cuota?->mes
+                ?? $this->montoCuotas->get($registro->cuota_id)?->mes
         );
 
         // Siempre generamos las 12 columnas de cada mes
@@ -110,8 +113,7 @@ class CadetesPorAnioExport implements
 
             $estado = $registro?->estado?->nombre ?? '';
 
-            $monto = $this->montoCuotas
-                ->get($registro?->cuota_id)?->monto ?? 0;
+            $monto = $registro?->monto ?? 0;
 
             $fila[] = $estado;
 

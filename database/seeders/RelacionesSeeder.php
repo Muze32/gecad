@@ -21,10 +21,10 @@ class RelacionesSeeder extends Seeder
 
         foreach (Cadete::all() as $cadete) {
             $cuotas = Cuota::query()
+                ->where('anio', now()->year)
                 ->where('anio_cursado', $cadete->anio)
-                ->orderByDesc('anio')
-                ->get()
-                ->unique(fn ($cuota) => "{$cuota->mes}-{$cuota->anio_cursado}");
+                ->orderBy('mes')
+                ->get();
 
             foreach ($cuotas as $cuota) {
                 $estadoId = $estados->random()->id;

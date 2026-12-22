@@ -14,24 +14,14 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-
-interface Estado {
-    id?: number;
-    nombre: string;
-}
-
-interface CuotaBase {
-    id: number;
-    mes: number;
-    monto: number;
-}
+import { Estado, Cuota } from "@/types";
 
 interface ItemCuota {
     id: number;
     cuota_id?: number;
     estado_id?: number;
     monto?: number;
-    cuota: CuotaBase;
+    cuota: Cuota;
     estado: Estado;
     fecha_pago?: string | null;
 }

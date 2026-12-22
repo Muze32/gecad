@@ -1,7 +1,5 @@
 import { Link } from "@inertiajs/react";
 import {
-    BookOpen,
-    FolderGit2,
     GraduationCap,
     LayoutGrid,
     Shield,
@@ -19,16 +17,19 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { dashboard } from "@/routes";
 import type { NavItem } from "@/types";
 import { useAuth } from "@/hooks/use-auth";
 
-const mainNavItems: NavItem[] = [
+const gestionNavItems: NavItem[] = [
     {
         title: "Dashboard",
         href: dashboard(),
@@ -53,6 +54,9 @@ const mainNavItems: NavItem[] = [
         icon: Receipt,
         permission: "listar cuotas",
     },
+];
+
+const administracionNavItems: NavItem[] = [
     {
         title: "Usuarios",
         href: "/users",
@@ -85,37 +89,28 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    /*
-    {
-        title: "Repository",
-        href: "https://github.com/laravel/react-starter-kit",
-        icon: FolderGit2,
-    },
-    {
-        title: "Documentation",
-        href: "https://laravel.com/docs/starter-kits#react",
-        icon: BookOpen,
-    },
-    */
-];
+const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
     const { can } = useAuth();
 
-    // Filtra los elementos de navegación en tiempo real
-    const filteredNavItems = mainNavItems.filter((item) => {
-        // Si el ítem no tiene la propiedad 'permission', se muestra a todos (ej: Dashboard).
-        // Si la tiene, evalúa si el usuario tiene el permiso asignado en Spatie.
-        return !item.permission || can(item.permission);
-    });
+    const filteredGestion = gestionNavItems.filter(
+        (item) => !item.permission || can(item.permission),
+    );
+    const filteredAdministracion = administracionNavItems.filter(
+        (item) => !item.permission || can(item.permission),
+    );
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+            <SidebarHeader className="border-b border-sidebar-border/70 pb-3">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="hover:bg-sidebar-accent/70"
+                        >
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>
@@ -124,12 +119,25 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
-                {/* Le pasamos el array filtrado en lugar del original estático */}
-                <NavMain items={filteredNavItems} />
+            <SidebarContent className="px-1 py-2">
+                {filteredGestion.length > 0 && (
+                    <NavMain groupLabel="Gestión" items={filteredGestion} />
+                )}
+
+                {filteredGestion.length > 0 &&
+                    filteredAdministracion.length > 0 && (
+                        <SidebarSeparator className="my-1" />
+                    )}
+
+                {filteredAdministracion.length > 0 && (
+                    <NavMain
+                        groupLabel="Administración"
+                        items={filteredAdministracion}
+                    />
+                )}
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="border-t border-sidebar-border/70 pt-2">
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>

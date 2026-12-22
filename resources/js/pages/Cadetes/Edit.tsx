@@ -9,7 +9,6 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
     Select,
@@ -18,9 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import CuotasCadeteTable from "@/components/CuotasCadeteTable";
 import CadetePageHeader from "@/components/CadetePageHeader";
-import CuotasCadeteHeader from "@/components/CuotasCadeteHeader";
 import TutorCombobox from "@/components/TutorCombobox";
 import ObservacionesCard from "@/components/ObservacionesCard";
 import {
@@ -34,6 +31,9 @@ import {
     AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import type { Estado, Tutor, CuotaCadete, Cadete } from "@/types";
+import { CamposTexto } from "@/components/CamposTexto";
+import type { CampoTexto } from "@/types/formularios";
+import { CuotasCadeteSection } from "@/components/CuotasCadeteSection";
 
 interface Props {
     cadete: Cadete;
@@ -83,6 +83,24 @@ export default function Edit({
             estado_id: registro.estado_id ?? estadoPendienteId,
         })),
     });
+
+    const camposCadete: CampoTexto[] = [
+        { key: "dni", label: "DNI", placeholder: "Ej: 38123456" },
+        { key: "apellido", label: "Apellido", placeholder: "Ej: Gomez" },
+        { key: "nombre", label: "Nombre", placeholder: "Ej: Juan Manuel" },
+        {
+            key: "email",
+            label: "Correo electrónico",
+            type: "email",
+            placeholder: "nombre@universidad.edu.ar",
+        },
+        {
+            key: "telefono",
+            label: "Teléfono",
+            type: "tel",
+            placeholder: "Ej: 3871234567",
+        },
+    ];
 
     const cambiarCuota = (id: number, estado_id: number): void => {
         const existe = data.cuotas.some((cuota) => cuota.id === id);
@@ -171,157 +189,12 @@ export default function Edit({
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {/* DNI */}
-                            <div className="space-y-1.5">
-                                <Label htmlFor="edit-dni">DNI</Label>
-                                <Input
-                                    id="edit-dni"
-                                    type="text"
-                                    value={data.dni}
-                                    placeholder="Ej: 38123456"
-                                    onChange={(e) =>
-                                        setData("dni", e.target.value)
-                                    }
-                                />
-                                {errors.dni && (
-                                    <p className="text-xs text-red-400">
-                                        {errors.dni}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* Apellido y nombre */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="edit-apellido">
-                                        Apellido
-                                    </Label>
-                                    <Input
-                                        id="edit-apellido"
-                                        type="text"
-                                        value={data.apellido}
-                                        placeholder="Ej: Gomez"
-                                        onChange={(e) =>
-                                            setData("apellido", e.target.value)
-                                        }
-                                    />
-                                    {errors.apellido && (
-                                        <p className="text-xs text-red-400">
-                                            {errors.apellido}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="edit-nombre">Nombre</Label>
-                                    <Input
-                                        id="edit-nombre"
-                                        type="text"
-                                        value={data.nombre}
-                                        placeholder="Ej: Juan Manuel"
-                                        onChange={(e) =>
-                                            setData("nombre", e.target.value)
-                                        }
-                                    />
-                                    {errors.nombre && (
-                                        <p className="text-xs text-red-400">
-                                            {errors.nombre}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Correo y teléfono */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="edit-email">
-                                        Correo Electrónico
-                                    </Label>
-                                    <Input
-                                        id="edit-email"
-                                        type="email"
-                                        value={data.email}
-                                        placeholder="nombre@universidad.edu.ar"
-                                        onChange={(e) =>
-                                            setData("email", e.target.value)
-                                        }
-                                    />
-                                    {errors.email && (
-                                        <p className="text-xs text-red-400">
-                                            {errors.email}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="edit-telefono">
-                                        Número de teléfono
-                                    </Label>
-                                    <Input
-                                        id="edit-telefono"
-                                        type="tel"
-                                        value={data.telefono}
-                                        placeholder="Ej: 3871234567"
-                                        onChange={(e) =>
-                                            setData("telefono", e.target.value)
-                                        }
-                                    />
-                                    {errors.telefono && (
-                                        <p className="text-xs text-red-400">
-                                            {errors.telefono}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Direcciones */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="edit-dir-real">
-                                        Dirección real
-                                    </Label>
-                                    <Input
-                                        id="edit-dir-real"
-                                        type="text"
-                                        value={data.direccion_real}
-                                        placeholder="Calle Falsa 123"
-                                        onChange={(e) =>
-                                            setData(
-                                                "direccion_real",
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    {errors.direccion_real && (
-                                        <p className="text-xs text-red-400">
-                                            {errors.direccion_real}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="edit-dir-cursado">
-                                        Dirección durante el cursado
-                                    </Label>
-                                    <Input
-                                        id="edit-dir-cursado"
-                                        type="text"
-                                        value={data.direccion_cursado}
-                                        placeholder="Calle Universitaria 456"
-                                        onChange={(e) =>
-                                            setData(
-                                                "direccion_cursado",
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    {errors.direccion_cursado && (
-                                        <p className="text-xs text-red-400">
-                                            {errors.direccion_cursado}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
+                            <CamposTexto
+                                campos={camposCadete}
+                                data={data}
+                                setData={setData}
+                                errors={errors}
+                            />
 
                             {/* Selects y Estado */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 items-center">
@@ -391,25 +264,10 @@ export default function Edit({
                         placeholder="Ej: Solicitud de prórroga en cuota de marzo, ajuste por IPC pendiente..."
                     />
 
-                    <CuotasCadeteHeader
+                    <CuotasCadeteSection
                         anioCursado={anioCursado}
                         onAnioChange={setAnioCursado}
                         maxAnio={cadete.anio}
-                        description={`Visualize y gestione las cuotas del ${anioCursado}° año del cadete.`}
-                        actions={
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="w-full sm:w-auto h-10 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200"
-                                onClick={marcarAnioComoPagado}
-                            >
-                                Marcar {anioCursado}º año como pagado
-                            </Button>
-                        }
-                    />
-
-                    <CuotasCadeteTable
                         cuotas={cuotasCadete}
                         editable={true}
                         estadosCuota={estadoCuotas}

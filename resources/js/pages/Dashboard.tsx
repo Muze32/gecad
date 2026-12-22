@@ -8,6 +8,7 @@ import {
     CheckCircle2,
     Calendar,
     RotateCcw,
+    Wallet,
 } from "lucide-react";
 import {
     Card,
@@ -59,7 +60,7 @@ interface Props {
     totalCadetes: number;
     recaudacionTotal: number;
     deudaPendiente: number;
-    cadetesPorAnio: ChartData[];
+    deudaPorAnioCursado: ChartData[];
     cadetesPorEstado: ChartData[];
     cuotasPorEstado: ChartData[];
     recaudacionMensual: RecaudacionMensual[];
@@ -70,26 +71,12 @@ interface Props {
 
 // Paleta de colores profesional adaptada a modo claro/oscuro
 const PIE_COLORS = ["#10b981", "#ef4444"];
-const MESES = [
-    "Ene",
-    "Feb",
-    "Mar",
-    "Abr",
-    "May",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dic",
-];
 
 export default function Dashboard({
     totalCadetes,
     recaudacionTotal,
     deudaPendiente,
-    cadetesPorAnio,
+    deudaPorAnioCursado,
     cadetesPorEstado,
     recaudacionMensual,
     aniosCursado,
@@ -103,7 +90,7 @@ export default function Dashboard({
             minimumFractionDigits: 2,
         }).format(valor);
     };
-    
+
     const [anio, setAnio] = useState(filtros.anio || "all");
     const [anioCursado, setAnioCursado] = useState(
         filtros.anio_cursado || "all",
@@ -280,68 +267,72 @@ export default function Dashboard({
 
                     {/* SECCIÓN DE GRÁFICOS (BARRAS + TORTA) */}
                     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-                        {/* Gráfico de Barras: Cadetes por Año */}
+                        {/* Gráfico de Barras: Deuda pendiente por año */}
                         <Card className="col-span-4 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
-                                    <GraduationCap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                                    Cadetes por Año de Cursado
+                                    <Wallet className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                                    Deuda Pendiente por Año de Cursado
                                 </CardTitle>
                                 <CardDescription>
-                                    Distribución de estudiantes por nivel
-                                    académico
+                                    Distribución de la deuda pendiente según el
+                                    año de cursado
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <div className="h-72 w-full">
-                                    <ResponsiveContainer
-                                        width="100%"
-                                        height="100%"
-                                    >
-                                        <BarChart
-                                            data={cadetesPorAnio}
-                                            margin={{
-                                                top: 10,
-                                                right: 10,
-                                                left: -20,
-                                                bottom: 0,
-                                            }}
+                                    {deudaPorAnioCursado.length > 0 ? (
+                                        <ResponsiveContainer
+                                            width="100%"
+                                            height="100%"
                                         >
-                                            <CartesianGrid
-                                                strokeDasharray="3 3"
-                                                stroke="#334155"
-                                                opacity={0.3}
-                                            />
-                                            <XAxis
-                                                dataKey="name"
-                                                stroke="#64748b"
-                                                fontSize={12}
-                                            />
-                                            <YAxis
-                                                stroke="#64748b"
-                                                fontSize={12}
-                                                allowDecimals={false}
-                                            />
-                                            <Tooltip
-                                                contentStyle={{
-                                                    backgroundColor: "#0f172a",
-                                                    borderColor: "#334155",
-                                                    borderRadius: "8px",
-                                                    color: "#f8fafc",
-                                                }}
-                                                labelStyle={{
-                                                    color: "#f8fafc",
-                                                    fontWeight: 600,
-                                                }}
-                                            />
-                                            <Bar
-                                                dataKey="value"
-                                                fill="#3b82f6"
-                                                radius={[4, 4, 0, 0]}
-                                                name="Cadetes"
-                                            />
-                                        </BarChart>
-                                    </ResponsiveContainer>
+                                            <BarChart
+                                                data={deudaPorAnioCursado}
+                                                margin={{ left: 25, right: 10 }}
+                                            >
+                                                <CartesianGrid
+                                                    strokeDasharray="3 3"
+                                                    vertical={false}
+                                                />
+
+                                                <XAxis
+                                                    dataKey="name"
+                                                    tickLine={false}
+                                                    axisLine={false}
+                                                />
+
+                                                <YAxis
+                                                    width={100}
+                                                    tickLine={false}
+                                                    axisLine={false}
+                                                    tickFormatter={(value) =>
+                                                        `$${Number(value).toLocaleString("es-AR")}`
+                                                    }
+                                                />
+
+                                                <Tooltip
+                                                    formatter={(value) => [
+                                                        formatearMoneda(
+                                                            Number(value),
+                                                        ),
+                                                        "Deuda pendiente",
+                                                    ]}
+                                                />
+
+                                                <Bar
+                                                    dataKey="value"
+                                                    name="Deuda pendiente"
+                                                    fill="#f59e0b"
+                                                    radius={[6, 6, 0, 0]}
+                                                />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    ) : (
+                                        <div className="flex h-[300px] items-center justify-center text-sm text-muted-foreground">
+                                            No hay deuda pendiente para los
+                                            filtros seleccionados.
+                                        </div>
+                                    )}
                                 </div>
                             </CardContent>
                         </Card>
@@ -417,32 +408,71 @@ export default function Dashboard({
                                     ? anio
                                     : new Date().getFullYear()}
                                 )
-                            </CardTitle>{" "}
+                            </CardTitle>
+
                             <CardDescription>
                                 Flujo de ingresos registrados por mes
                             </CardDescription>
                         </CardHeader>
+
                         <CardContent>
                             {recaudacionMensual.length === 0 ? (
                                 <p className="text-sm text-muted-foreground text-center py-8">
                                     No hay registros de recaudación para el año
-                                    actual.
+                                    seleccionado.
                                 </p>
                             ) : (
-                                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 pt-2">
-                                    {recaudacionMensual.map((item) => (
-                                        <div
-                                            key={item.mes}
-                                            className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-center"
+                                <div className="h-[300px] w-full pt-2">
+                                    <ResponsiveContainer
+                                        width="100%"
+                                        height="100%"
+                                    >
+                                        <BarChart
+                                            data={recaudacionMensual}
+                                            margin={{
+                                                top: 10,
+                                                right: 20,
+                                                left: 25,
+                                                bottom: 0,
+                                            }}
                                         >
-                                            <span className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                                {MESES[item.mes - 1]}
-                                            </span>
-                                            <span className="block text-lg font-bold text-slate-900 dark:text-white mt-1">
-                                                {formatearMoneda(item.total)}
-                                            </span>
-                                        </div>
-                                    ))}
+                                            <CartesianGrid
+                                                strokeDasharray="3 3"
+                                                vertical={false}
+                                            />
+
+                                            <XAxis
+                                                dataKey="mes"
+                                                tickLine={false}
+                                                axisLine={false}
+                                            />
+
+                                            <YAxis
+                                                width={100}
+                                                tickLine={false}
+                                                axisLine={false}
+                                                tickFormatter={(value) =>
+                                                    `$${Number(value).toLocaleString("es-AR")}`
+                                                }
+                                            />
+
+                                            <Tooltip
+                                                formatter={(value) => [
+                                                    formatearMoneda(
+                                                        Number(value),
+                                                    ),
+                                                    "Recaudación",
+                                                ]}
+                                            />
+
+                                            <Bar
+                                                dataKey="total"
+                                                name="Recaudación"
+                                                fill="#6366f1"
+                                                radius={[6, 6, 0, 0]}
+                                            />
+                                        </BarChart>
+                                    </ResponsiveContainer>
                                 </div>
                             )}
                         </CardContent>

@@ -1,6 +1,13 @@
 import { router } from "@inertiajs/react";
 import { useState, type FormEvent } from "react";
 
+export type ModoEliminacion = "soft" | "force";
+
+interface ObjetivoEliminacion {
+    id: number | string;
+    modo: ModoEliminacion;
+}
+
 interface ConfigListado<F extends Record<string, unknown>> {
     baseUrl: string;
     filtrosIniciales: F;
@@ -25,9 +32,8 @@ export function useListadoCrud<F extends Record<string, unknown>>({
     );
 
     // Estado del modal de eliminación
-    const [idSeleccionado, setIdSeleccionado] = useState<number | string | null>(
-        null,
-    );
+    const [objetivoEliminacion, setObjetivoEliminacion] =
+        useState<ObjetivoEliminacion | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
@@ -94,8 +100,11 @@ export function useListadoCrud<F extends Record<string, unknown>>({
         });
     };
 
-    const abrirModalEliminar = (id: number | string) => {
-        setIdSeleccionado(id);
+    const abrirModalEliminar = (
+        id: number | string,
+        modo: ModoEliminacion = "soft",
+    ) => {
+        setObjetivoEliminacion({ id, modo });
         setIsModalOpen(true);
     };
 
@@ -103,23 +112,28 @@ export function useListadoCrud<F extends Record<string, unknown>>({
         if (isDeleting) return;
         setIsModalOpen(open);
         if (!open) {
-            setIdSeleccionado(null);
+            setObjetivoEliminacion(null);
         }
     };
 
-    const confirmarEliminacion = (deleteUrlBuilder?: (id: number | string) => string) => {
-        if (idSeleccionado === null) return;
+    const confirmarEliminacion = (
+        deleteUrlBuilder?: (id: number | string, modo: ModoEliminacion) => string,
+    ) => {
+        if (!objetivoEliminacion) return;
 
+        const { id, modo } = objetivoEliminacion;
         const url = deleteUrlBuilder
-            ? deleteUrlBuilder(idSeleccionado)
-            : `${baseUrl}/${idSeleccionado}`;
+            ? deleteUrlBuilder(id, modo)
+            : modo === "force"
+              ? `${baseUrl}/${id}/force`
+              : `${baseUrl}/${id}`;
 
         setIsDeleting(true);
         router.delete(url, {
             preserveScroll: true,
             onSuccess: () => {
                 setIsModalOpen(false);
-                setIdSeleccionado(null);
+                setObjetivoEliminacion(null);
             },
             onFinish: () => setIsDeleting(false),
         });
@@ -138,6 +152,8 @@ export function useListadoCrud<F extends Record<string, unknown>>({
         isModalOpen,
         setIsModalOpen: handleModalOpenChange,
         isDeleting,
+        modoEliminacion: objetivoEliminacion?.modo ?? "soft",
+        esEliminacionDefinitiva: objetivoEliminacion?.modo === "force",
         abrirModalEliminar,
         confirmarEliminacion,
     };

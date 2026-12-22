@@ -43,8 +43,7 @@ class CadetesImport implements
             fn(EstadoCadete $estado) => [Str::lower(trim($estado->nombre)) => $estado->id]
         );
 
-        $this->estadoDefaultId = $this->estadosPorNombre->get('al día')
-            ?? $this->estadosPorNombre->get('al dia')
+        $this->estadoDefaultId = $this->estadosPorNombre->get('activo')
             ?? ($estados->first()?->id ?? 1);
 
         $this->idPendiente = EstadoCuota::where('nombre', 'Pendiente')->value('id');

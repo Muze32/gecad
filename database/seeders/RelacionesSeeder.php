@@ -38,9 +38,7 @@ class RelacionesSeeder extends Seeder
                             : null,
                     ],
                 ]);
-            }
-            
-            $cadete->actualizarEstado();
+            }  
         }
     }
 }

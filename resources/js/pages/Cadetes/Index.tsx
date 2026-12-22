@@ -6,6 +6,8 @@ import { Download, FileSpreadsheet, Loader2, Plus, Upload } from "lucide-react";
 import type { ColumnDef } from "@/types/data-table";
 import DataTable from "@/components/DataTable";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import TablaPaginacion from "@/components/TablaPaginacion";
 import ConfirmarEliminacionModal from "@/components/ConfirmarEliminacionModal";
 import { useListadoCrud } from "@/hooks/use-listado-crud";
@@ -19,7 +21,8 @@ interface Filtros {
     nombre: string;
     anio: string;
     estadoId: string;
-    desactivados: boolean;
+    situacionEconomica: string;
+    soloInactivos: boolean;
     orden: string;
     direccion: string;
     porPagina: string;
@@ -35,6 +38,7 @@ interface Props {
 }
 
 const MAPA_ESTILOS: Record<string, { badge: string; punto: string }> = {
+    // Situación económica
     "al día": {
         badge: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900",
         punto: "bg-emerald-500",
@@ -43,7 +47,17 @@ const MAPA_ESTILOS: Record<string, { badge: string; punto: string }> = {
         badge: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-400 dark:border-red-900",
         punto: "bg-red-500",
     },
-    inactivo: {
+
+    // Situación académica
+    activo: {
+        badge: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900",
+        punto: "bg-emerald-500",
+    },
+    graduado: {
+        badge: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-900",
+        punto: "bg-blue-500",
+    },
+    baja: {
         badge: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-900",
         punto: "bg-amber-500",
     },
@@ -95,8 +109,31 @@ const COLUMNAS: ColumnDef<Cadete>[] = [
             );
         },
     },
-];
+    {
+        key: "situacion_economica",
+        header: "Sit. Económica",
+        cell: (cadete) => {
+            const situacion = cadete.situacion_economica ?? "Al día";
+            const clave = situacion.trim().toLowerCase();
+            const estilo = MAPA_ESTILOS[clave] ?? {
+                badge: "bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+                punto: "bg-slate-400",
+            };
 
+            return (
+                <Badge
+                    variant="outline"
+                    className={`border gap-1.5 font-medium shadow-none ${estilo.badge}`}
+                >
+                    <span
+                        className={`w-1.5 h-1.5 rounded-full ${estilo.punto}`}
+                    />
+                    {situacion}
+                </Badge>
+            );
+        },
+    },
+];
 
 export default function Index({ cadetes, estados, filtros }: Props) {
     const {
@@ -122,7 +159,8 @@ export default function Index({ cadetes, estados, filtros }: Props) {
             nombre: filtros.nombre ?? "",
             anio: filtros.anio || "all",
             estadoId: filtros.estadoId || "all",
-            desactivados: Boolean(filtros.desactivados),
+            situacionEconomica: filtros.situacionEconomica || "all",
+            soloInactivos: Boolean(filtros.soloInactivos ?? false),
             porPagina: filtros.porPagina ?? "5",
         },
     });
@@ -155,6 +193,16 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     value: String(e.id),
                     label: e.nombre,
                 })),
+            ],
+        },
+        {
+            key: "situacionEconomica",
+            label: "Estado economico",
+            placeholder: "Todos los estados",
+            options: [
+                { value: "all", label: "Todos los estados" },
+                { value: "al dia", label: "Al día" },
+                { value: "moroso", label: "Moroso" },
             ],
         },
         {
@@ -205,7 +253,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
             nombre: filtros.nombre || "",
             anio: filtros.anio || "",
             estadoId: filtros.estadoId || "",
-            desactivados: String(filtros.desactivados ?? false),
+            situacionEconomica: filtros.situacionEconomica || "",
             orden: filtros.orden || "nombre",
             direccion: filtros.direccion || "asc",
         }).toString();
@@ -301,8 +349,45 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     onLimpiar={limpiarFiltros}
                     textos={filtrosTexto}
                     selects={filtrosSelect}
-                    mostrarDesactivados
-                    desactivadosKey="desactivados"
+                    extra={
+                        <div className="w-full sm:w-auto space-y-1.5">
+                            <Label
+                                htmlFor="filtro-solo-inactivos"
+                                className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                            >
+                                Bajas
+                            </Label>
+                            <div className="flex items-center justify-between gap-3 h-9 px-3 bg-background dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md">
+                                <span className="text-sm text-slate-700 dark:text-slate-300 select-none">
+                                    Solo dados de baja
+                                </span>
+                                <Switch
+                                    id="filtro-solo-inactivos"
+                                    checked={Boolean(formFiltros.soloInactivos)}
+                                    onCheckedChange={(checked) => {
+                                        setFiltro("soloInactivos", checked);
+                                        router.get("/cadetes", {
+                                            ...formFiltros,
+                                            anio:
+                                                formFiltros.anio === "all"
+                                                    ? ""
+                                                    : formFiltros.anio,
+                                            estadoId:
+                                                formFiltros.estadoId === "all"
+                                                    ? ""
+                                                    : formFiltros.estadoId,
+                                            situacionEconomica:
+                                                formFiltros.situacionEconomica ===
+                                                "all"
+                                                    ? ""
+                                                    : formFiltros.situacionEconomica,
+                                            soloInactivos: checked,
+                                        });
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    }
                 />
 
                 {/* Tabla Reutilizable de Cadetes */}
@@ -313,7 +398,8 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     orden={orden}
                     direccion={direccion}
                     ordenarPor={ordenarPor}
-                    onEliminar={abrirModalEliminar}
+                    onDesabilitar={(id) => abrirModalEliminar(id, "soft")}
+                    onEliminar={(id) => abrirModalEliminar(id, "force")}
                     onHabilitar={handleHabilitar}
                     emptyMessage="No hay cadetes registrados en este momento."
                 />

@@ -94,7 +94,7 @@ class CuotaController extends Controller
         $this->updateCuota($cuota, $validated);
 
         return redirect()
-            ->route('cuotas.index')
+            ->route('cuotas.index') 
             ->with('success', 'Cuota actualizado correctamente');
     }
 

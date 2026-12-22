@@ -13,6 +13,8 @@ class Cadete extends Model
     use HasFactory, LogsActivity, SoftDeletes;
     protected $table = 'cadetes';
 
+    protected $appends = ['situacion_economica'];
+
     protected $fillable = [
         'dni',
         'apellido',
@@ -50,22 +52,19 @@ class Cadete extends Model
         return $this->belongsTo(Tutor::class);
     }
 
-    public function actualizarEstado(): void
+    public function getSituacionEconomicaAttribute(): string
     {
+        if (array_key_exists('tiene_vencidas', $this->attributes)) {
+            return $this->attributes['tiene_vencidas'] ? 'Moroso' : 'Al día';
+        }
+
         $tieneVencidas = $this->cuotasCadete()
             ->whereHas('estado', fn ($query) => $query->where('nombre', 'Vencida'))
             ->exists();
 
-        $nuevoEstado = $tieneVencidas ? 'Moroso' : 'Al día';
-
-        $estadoId = EstadoCadete::query()
-            ->where('nombre', $nuevoEstado)
-            ->value('id');
-
-        if ($estadoId !== null && $this->estado_id !== $estadoId) {
-            $this->update(['estado_id' => $estadoId]);
-        }
+        return $tieneVencidas ? 'Moroso' : 'Al día';
     }
+
 
     public function getActivitylogOptions(): LogOptions
     {

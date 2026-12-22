@@ -25,7 +25,7 @@ Route::middleware(['auth'])->group(function () {
 
     /*Idealmente las siguientes 5 rutas deberian de ser validadas con auth y verified mediante middleware
         pero como todavia no se implemento una direccion de correo temporalmente se las agrupo con el resto de rutas  */
-        
+
     Route::resource('roles', RoleController::class);
     Route::resource('users', UserController::class);
     Route::resource('permissions', PermissionController::class)->except(['show', 'edit', 'create']);
@@ -45,6 +45,11 @@ Route::middleware(['auth'])->group(function () {
         CadeteController::class,
         'restore'
     ])->withTrashed()->name('cadetes.restore');
+
+    Route::delete('/cadetes/{cadete}/force', [
+        CadeteController::class,
+        'forceDelete'
+    ])->withTrashed()->name('cadetes.forceDelete');
 
     Route::patch('/tutores/{tutore}/restore', [
         TutorController::class,

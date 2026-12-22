@@ -31,23 +31,37 @@ class CadeteController extends Controller
         $validated = $request->validated();
 
         $cadetes = Cadete::with('estado')
-            ->when($validated['desactivados'], function ($query) {
-                $query->onlyTrashed();
-            })
-            ->when($validated['dni'] !== '', function ($query) use ($validated) {
-                $query->where('dni', 'like', "{$validated['dni']}%");
-            })
-            ->when($validated['apellido'] !== '', function ($query) use ($validated) {
-                $query->where('apellido', 'like', "%{$validated['apellido']}%");
-            })
-            ->when($validated['nombre'] !== '', function ($query) use ($validated) {
-                $query->where('nombre', 'like', "%{$validated['nombre']}%");
-            })
-            ->when($request->filled('anio'), function ($query) use ($validated) {
-                $query->where('anio', $validated['anio']);
-            })
-            ->when($request->filled('estadoId'), function ($query) use ($validated) {
-                $query->where('estado_id', $validated['estadoId']);
+            ->when($validated['soloInactivos'], fn ($query) => $query->onlyTrashed())
+            ->withExists([
+                'cuotasCadete as tiene_vencidas' => fn ($q) => $q->whereHas(
+                    'estado',
+                    fn ($e) => $e->where('nombre', 'Vencida')
+                ),
+            ])
+            ->when(filled($validated['dni']), fn ($query) =>
+                $query->where('dni', 'like', "{$validated['dni']}%")
+            )
+            ->when(filled($validated['apellido']), fn ($query) =>
+                $query->where('apellido', 'like', "%{$validated['apellido']}%")
+            )
+            ->when(filled($validated['nombre']), fn ($query) =>
+                $query->where('nombre', 'like', "%{$validated['nombre']}%")
+            )
+            ->when(filled($validated['anio']), fn ($query) =>
+                $query->where('anio', $validated['anio'])
+            )
+            ->when(filled($validated['estadoId']), fn ($query) =>
+                $query->where('estado_id', $validated['estadoId'])
+            )
+            ->when(filled($validated['situacionEconomica']), function ($query) use ($validated) {
+                $condicion = fn ($cuota) =>
+                    $cuota->whereHas('estado', fn ($e) => $e->where('nombre', 'Vencida'));
+
+                if ($validated['situacionEconomica'] === 'moroso') {
+                    $query->whereHas('cuotasCadete', $condicion);
+                } else {
+                    $query->whereDoesntHave('cuotasCadete', $condicion);
+                }
             })
             ->orderBy($validated['orden'], $validated['direccion'])
             ->paginate($validated['porPagina'])
@@ -62,7 +76,8 @@ class CadeteController extends Controller
                 'nombre' => $validated['nombre'],
                 'anio' => $validated['anio'],
                 'estadoId' => $validated['estadoId'],
-                'desactivados' => $validated['desactivados'],
+                'situacionEconomica' => $validated['situacionEconomica'],
+                'soloInactivos' => $validated['soloInactivos'],
                 'orden' => $validated['orden'],
                 'direccion' => $validated['direccion'],
                 'porPagina' => $validated['porPagina'],
@@ -217,6 +232,7 @@ class CadeteController extends Controller
             ->with('success', 'Cadete actualizado correctamente');
     }
 
+
     #[Middleware('permission:eliminar cadetes')]
     public function destroy(Cadete $cadete): RedirectResponse
     {
@@ -225,7 +241,7 @@ class CadeteController extends Controller
 
         return redirect()
             ->route('cadetes.index')
-            ->with('success', 'Cadete eliminado correctamente');
+            ->with('success', 'Cadete dado de baja correctamente');
     }
 
     #[Middleware('permission:eliminar cadetes')]
@@ -234,8 +250,28 @@ class CadeteController extends Controller
         $cadete->restore();
 
         return redirect()
-            ->route('cadetes.index')
+            ->back()
             ->with('success', 'Cadete habilitado correctamente');
+    }
+
+    #[Middleware('permission:eliminar cadetes')]
+    public function forceDelete(Cadete $cadete): RedirectResponse
+    {
+        if ($cadete->cuotasCadete()->exists()) {
+            return redirect()
+                ->back()
+                ->with(
+                    'error',
+                    'No se puede eliminar este cadete porque tiene cuotas asociadas. Para conservar su historial contable, podés darlo de baja.'
+                );
+        }
+
+        //Eliminacion fisica
+        $cadete->forceDelete();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Cadete eliminado definitivamente.');
     }
 
     #[Middleware('permission:descargar reportes')]
@@ -373,8 +409,6 @@ class CadeteController extends Controller
                 ->event('updated')
                 ->log('Actualización de cuotas');
         }
-
-        $cadete->actualizarEstado();
     }
     private function createCadete(array $validated): Cadete
     {

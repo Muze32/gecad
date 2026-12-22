@@ -47,6 +47,10 @@ class TutoresImport implements
             }
         }
 
+        if (isset($data['dni'])) {
+            $data['dni'] = str_replace('.', '', $data['dni']);
+        }
+
         return $data;
     }
 

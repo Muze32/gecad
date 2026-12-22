@@ -8,6 +8,7 @@ interface CuotaCadete {
     cuota: Cuota;
     estado_id: number;
     estado: Estado;
+    situacion_economica?: string;
     monto: number;
     fecha_pago: string | null;
 }
@@ -25,6 +26,7 @@ interface Cadete {
     observaciones: string;
     estado_id: number;
     estado: Estado;
+    situacion_economica?: string;
     tutor_id: number;
     tutor: Tutor;
     cuotas_cadete: CuotaCadete[];

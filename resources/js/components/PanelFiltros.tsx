@@ -1,5 +1,5 @@
 import { RefreshCw, Search } from "lucide-react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -9,7 +9,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import CampoFiltroTexto from "@/components/CampoFiltroTexto";
 import type { FiltroSelectConfig, FiltroTextoConfig } from "@/types/filtros";
 
@@ -20,8 +19,7 @@ interface PanelFiltrosProps<F extends Record<string, unknown>> {
     onLimpiar: () => void;
     textos?: FiltroTextoConfig<F>[];
     selects?: FiltroSelectConfig<F>[];
-    mostrarDesactivados?: boolean;
-    desactivadosKey?: Extract<keyof F, string>;
+    extra?: ReactNode;
     submitLabel?: string;
 }
 
@@ -32,10 +30,10 @@ export default function PanelFiltros<F extends Record<string, unknown>>({
     onLimpiar,
     textos = [],
     selects = [],
+    extra,
     submitLabel = "Buscar",
-    mostrarDesactivados = false,
 }: PanelFiltrosProps<F>) {
-    const tieneControlesInferiores = selects.length > 0 || values.desactivados;
+    const tieneControlesInferiores = selects.length > 0 || Boolean(extra);
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4">
@@ -59,7 +57,7 @@ export default function PanelFiltros<F extends Record<string, unknown>>({
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {textos.map((campo) => (
                             <CampoFiltroTexto
-                                key={campo.key}
+                                key={String(campo.key)}
                                 campo={campo.label}
                                 value={String(values[campo.key] ?? "")}
                                 onChange={(val) =>
@@ -78,7 +76,7 @@ export default function PanelFiltros<F extends Record<string, unknown>>({
                         <div className="flex flex-col sm:flex-row flex-wrap gap-4 w-full lg:w-auto grow">
                             {selects.map((sel) => (
                                 <div
-                                    key={sel.key}
+                                    key={String(sel.key)}
                                     className={`w-full sm:w-44 space-y-1.5 ${sel.className ?? ""}`}
                                 >
                                     <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
@@ -113,25 +111,7 @@ export default function PanelFiltros<F extends Record<string, unknown>>({
                                     </Select>
                                 </div>
                             ))}
-
-                            {mostrarDesactivados && (
-                                <div className="w-full sm:w-auto space-y-1.5">
-                                    <Label
-                                        htmlFor="filtro-inactivos"
-                                        className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
-                                    >
-                                        Estado
-                                    </Label>
-                                    <div className="flex items-center justify-between gap-3 h-9 px-3 bg-background dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md">
-                                        <span className="text-sm text-slate-700 dark:text-slate-300 select-none">
-                                            Solo desactivados
-                                        </span>
-                                        <Switch
-
-                                        />
-                                    </div>
-                                </div>
-                            )}
+                            {extra}
                         </div>
 
                         <div className="flex items-center gap-2 w-full lg:w-auto lg:mt-[22px]">

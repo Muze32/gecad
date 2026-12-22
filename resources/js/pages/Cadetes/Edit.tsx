@@ -1,6 +1,6 @@
 import { Head, Link, useForm, router } from "@inertiajs/react";
 import { useState, useEffect, type FormEvent } from "react";
-import { Loader2, UserPlus, FileText } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 import {
     Card,
     CardContent,
@@ -156,7 +156,7 @@ export default function Edit({
             <CadetePageHeader
                 title="Editar Cadete"
                 description="Modificar la información del cadete en el sistema."
-                backHref="/cadetes"
+                useHistoryBack
             >
                 <form onSubmit={submit} className="space-y-6">
                     <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">

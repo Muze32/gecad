@@ -1,4 +1,12 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import {
+    ArrowDown,
+    ArrowUp,
+    ArrowUpDown,
+    Eye,
+    Pencil,
+    RotateCcw,
+    Trash2,
+} from "lucide-react";
 import { Link } from "@inertiajs/react";
 import {
     Table,
@@ -26,6 +34,7 @@ interface DataTableProps<T extends IdentifiableRow> {
     orden?: string;
     direccion?: string;
     ordenarPor?: (campo: string) => void;
+    onDesabilitar?: (id: number | string) => void;
     onEliminar?: (id: number | string) => void;
     onHabilitar?: (id: number | string) => void;
     emptyMessage?: string;
@@ -40,6 +49,7 @@ export default function DataTable<T extends IdentifiableRow>({
     orden,
     direccion,
     ordenarPor,
+    onDesabilitar,
     onEliminar,
     onHabilitar,
     emptyMessage = "No hay registros para mostrar.",
@@ -148,53 +158,85 @@ export default function DataTable<T extends IdentifiableRow>({
                                                         size="sm"
                                                         className="h-8 px-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                                                     >
-                                                        <Link href={`${baseUrl}/${row.id}`}>
+                                                        <Link
+                                                            href={`${baseUrl}/${row.id}`}
+                                                        >
                                                             <Eye className="w-4 h-4 mr-1.5" />
                                                             Ver
                                                         </Link>
                                                     </Button>
                                                 )}
-
-                                                {puedeEditar && (
-                                                    <Button
-                                                        asChild
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-8 px-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50"
-                                                    >
-                                                        <Link href={`${baseUrl}/${row.id}/edit`}>
-                                                            <Pencil className="w-4 h-4 mr-1.5" />
-                                                            Editar
-                                                        </Link>
-                                                    </Button>
-                                                )}
-
-                                                {puedeEliminar &&
-                                                    (row.deleted_at ? (
-                                                        onHabilitar && (
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {puedeEditar &&
+                                                        !row.deleted_at && (
                                                             <Button
+                                                                asChild
                                                                 variant="ghost"
                                                                 size="sm"
-                                                                onClick={() => onHabilitar(row.id)}
-                                                                className="h-8 px-2 cursor-pointer text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+                                                                className="h-8 px-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/50"
                                                             >
-                                                                <RotateCcw className="w-4 h-4 mr-1.5" />
-                                                                Habilitar
+                                                                <Link
+                                                                    href={`${baseUrl}/${row.id}/edit`}
+                                                                >
+                                                                    <Pencil className="w-4 h-4 mr-1.5" />
+                                                                    Editar
+                                                                </Link>
                                                             </Button>
-                                                        )
-                                                    ) : (
-                                                        onEliminar && (
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() => onEliminar(row.id)}
-                                                                className="h-8 px-2 cursor-pointer text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50"
-                                                            >
-                                                                <Trash2 className="w-4 h-4 mr-1.5" />
-                                                                Eliminar
-                                                            </Button>
-                                                        )
-                                                    ))}
+                                                        )}
+
+                                                    {puedeEliminar &&
+                                                        (row.deleted_at ? (
+                                                            <>
+                                                                {onHabilitar && (
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        onClick={() =>
+                                                                            onHabilitar(
+                                                                                row.id,
+                                                                            )
+                                                                        }
+                                                                        className="h-8 px-2 cursor-pointer text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+                                                                    >
+                                                                        <RotateCcw className="w-4 h-4 mr-1.5" />
+                                                                        Habilitar
+                                                                    </Button>
+                                                                )}
+
+                                                                {onEliminar && (
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        onClick={() =>
+                                                                            onEliminar(
+                                                                                row.id,
+                                                                            )
+                                                                        }
+                                                                        className="h-8 px-2 cursor-pointer text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50"
+                                                                    >
+                                                                        <Trash2 className="w-4 h-4 mr-1.5" />
+                                                                        Eliminar
+                                                                    </Button>
+                                                                )}
+                                                            </>
+                                                        ) : (
+                                                            onDesabilitar && (
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={() =>
+                                                                        onDesabilitar(
+                                                                            row.id,
+                                                                        )
+                                                                    }
+                                                                    className="h-8 px-2 cursor-pointer text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50"
+                                                                >
+                                                                    <Trash2 className="w-4 h-4 mr-1.5" />
+                                                                    Dar de baja
+                                                                </Button>
+                                                            )
+                                                        ))}
+                                                </div>
                                             </div>
                                         </TableCell>
                                     )}

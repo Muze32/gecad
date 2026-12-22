@@ -19,31 +19,10 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import CuotasCadeteTable from "@/components/CuotasCadeteTable";
-
-interface Cuota {
-    id: number;
-    mes: number;
-    monto: number;
-}
-
-interface Estado {
-    id: number;
-    nombre: string;
-}
-
-interface Tutor {
-    id: number;
-    apellido: string;
-    nombre: string;
-}
-
-interface EstadoCadete {
-    id: number;
-    nombre: string;
-}
+import { Cuota, Estado, Tutor } from "@/types";
 
 interface Props {
-    estadoCadetes: EstadoCadete[];
+    estadoCadetes: Estado[];
     estadoCuotas: Estado[];
     cuotasAgrupadas: Record<string, Cuota[]>;
     tutores: Tutor[];

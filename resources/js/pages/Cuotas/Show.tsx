@@ -7,16 +7,8 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User, FileText } from "lucide-react";
-
-interface Cuota {
-    id: number;
-    monto: number;
-    mes: number;
-    anio: number;
-    anio_cursado: number;
-    fecha_vencimiento: string;
-}
+import { ArrowLeft, User } from "lucide-react";
+import { Cuota } from "@/types";
 
 interface Props {
     cuota: Cuota;

@@ -7,34 +7,15 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User, FileText } from "lucide-react";
-
-interface CadeteResumen {
-    id: number;
-    dni: string;
-    apellido: string;
-    nombre: string;
-    anio: number;
-}
-
-interface Tutor {
-    id: number;
-    dni: string;
-    apellido: string;
-    nombre: string;
-    email: string;
-    telefono: string;
-    direccion: string;
-    cadetes?: CadeteResumen[];
-}
+import { ArrowLeft, User } from "lucide-react";
+import { Tutor } from "@/types";
+import ObservacionesCard from "@/components/ObservacionesCard";
 
 interface Props {
     tutor: Tutor;
 }
 
-export default function Show({
-    tutor
-}: Props) {
+export default function Show({ tutor }: Props) {
     return (
         <>
             <Head title="Visualizar tutor" />
@@ -103,7 +84,7 @@ export default function Show({
                                         {tutor.apellido}
                                     </p>
                                 </div>
-                                
+
                                 <div className="space-y-1.5">
                                     <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
                                         Nombre:
@@ -148,9 +129,11 @@ export default function Show({
                                                 href={`/cadetes/${cadete.id}`}
                                                 className="inline-flex items-center gap-2 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline shadow-sm"
                                             >
-                                                {cadete.apellido} {cadete.nombre}{" "}
+                                                {cadete.apellido}{" "}
+                                                {cadete.nombre}{" "}
                                                 <span className="text-xs text-muted-foreground no-underline">
-                                                    (DNI {cadete.dni} · {cadete.anio}° año)
+                                                    (DNI {cadete.dni} ·{" "}
+                                                    {cadete.anio}° año)
                                                 </span>
                                             </Link>
                                         ))}
@@ -163,6 +146,13 @@ export default function Show({
                             </div>
                         </CardContent>
                     </Card>
+                    <ObservacionesCard
+                        id="edit-cadete-observaciones"
+                        value={tutor.observaciones}
+                        descripcion="Notas internas, acuerdos de pago o aclaraciones sobre el cadete."
+                        placeholder="Ej: Solicitud de prórroga en cuota de marzo, ajuste por IPC pendiente..."
+                        readOnly={true}
+                    />
                 </div>
             </div>
         </>

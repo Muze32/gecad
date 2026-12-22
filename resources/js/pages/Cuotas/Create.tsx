@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { type FormEvent } from "react";
-import { ArrowLeft, CreditCard } from "lucide-react"; // <--- Cambiado UserPlus por CreditCard
+import { ArrowLeft, CreditCard } from "lucide-react"; 
 import {
     Card,
     CardContent,
@@ -16,7 +16,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 
 const MESES = [
     "Enero",

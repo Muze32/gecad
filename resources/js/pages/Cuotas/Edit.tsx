@@ -16,15 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-
-interface Cuota {
-    id: number;
-    monto: number;
-    mes: number;
-    anio: number;
-    anio_cursado: number;
-    fecha_vencimiento: string;
-}
+import { Cuota } from "@/types";
 
 interface Props {
     cuota: Cuota;

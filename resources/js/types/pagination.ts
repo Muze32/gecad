@@ -4,7 +4,7 @@ export interface LinkPaginacion {
     active: boolean;
 }
 
-export interface PaginatedData<T> {
+export interface Paginacion<T> {
     data: T[];
     current_page: number;
     last_page: number;

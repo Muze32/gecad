@@ -195,6 +195,7 @@ class CadeteController extends Controller
             'direccion_cursado' => $validated['direccion_cursado'],
             'direccion_real' => $validated['direccion_real'],
             'anio' => $validated['anio'],
+            'observaciones' => $validated['observaciones'],
             'estado_id' => $validated['estado_id'],
             'tutor_id' => $validated['tutor_id'],
         ]);

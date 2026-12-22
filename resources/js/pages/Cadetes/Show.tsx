@@ -18,46 +18,8 @@ import {
     SelectContent,
     SelectItem,
 } from "@/components/ui/select";
-
-interface Cuota {
-    id: number;
-    mes: number;
-    monto: number;
-}
-
-interface Estado {
-    nombre: string;
-}
-
-interface Tutor {
-    id: number;
-    apellido: string;
-    nombre: string;
-}
-
-interface CuotaCadete {
-    id: number;
-    estado_id: number;
-    estado: Estado;
-    cuota_id: number;
-    cuota: Cuota;
-    monto: number;
-}
-
-interface Cadete {
-    id: number;
-    dni: string;
-    apellido: string;
-    nombre: string;
-    email: string;
-    anio: number;
-    telefono: string;
-    direccion_cursado: string;
-    direccion_real: string;
-    estado: Estado;
-    tutor: Tutor;
-    cuotas_cadete: CuotaCadete[];
-}
+import { CuotaCadete, Cadete } from "@/types";
+import ObservacionesCard from "@/components/ObservacionesCard";
 
 interface Props {
     cadete: Cadete;
@@ -104,7 +66,7 @@ export default function Show({
                         {can("descargar reportes") && (
                             <div className="flex grow justify-end">
                                 <Button
-                                    type="submit"
+                                    type="button"
                                     className="w-full md:w-auto bg-red-600 hover:bg-red-700 text-white shadow"
                                     asChild
                                 >
@@ -240,6 +202,15 @@ export default function Show({
                             </div>
                         </CardContent>
                     </Card>
+
+                    <ObservacionesCard
+                        id="edit-cadete-observaciones"
+                        value={cadete.observaciones}
+                        descripcion="Notas internas, acuerdos de pago o aclaraciones sobre el cadete."
+                        placeholder="Ej: Solicitud de prórroga en cuota de marzo, ajuste por IPC pendiente..."
+                        readOnly={true}
+                    />
+
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div>
                             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -281,7 +252,8 @@ export default function Show({
                             </Select>
                         </div>
                     </div>
-                    <CuotasCadeteTable cuotas={cuotasCadete} />{" "}
+
+                    <CuotasCadeteTable cuotas={cuotasCadete} />
                 </div>
             </div>
         </>

@@ -21,6 +21,7 @@ class Tutor extends Model
         'email',
         'telefono',
         'direccion',
+        'observaciones',
         'desactivado',
     ];
 
@@ -39,6 +40,7 @@ class Tutor extends Model
                 'email',
                 'telefono',
                 'direccion',
+                'observaciones',
                 'desactivado',
             ])
             ->logOnlyDirty()

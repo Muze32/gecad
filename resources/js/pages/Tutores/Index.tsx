@@ -34,34 +34,7 @@ import {
     AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import TutorTable from "@/components/TutorTable";
-
-interface Tutor {
-    id: number;
-    dni: string;
-    apellido: string;
-    nombre: string;
-    telefono: string;
-    email: string;
-}
-
-interface LinkPaginacion {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface TutoresPaginados {
-    data: Tutor[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-    prev_page_url: string | null;
-    next_page_url: string | null;
-    links: LinkPaginacion[];
-}
+import { Tutor, Paginacion } from "@/types";
 
 interface Filtros {
     dni: string;
@@ -74,7 +47,7 @@ interface Filtros {
 }
 
 interface Props {
-    tutores: TutoresPaginados;
+    tutores: Paginacion<Tutor>;
     filtros: Filtros;
     flash?: {
         success?: string;

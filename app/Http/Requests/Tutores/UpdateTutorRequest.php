@@ -39,6 +39,7 @@ class UpdateTutorRequest extends FormRequest
                 Rule::unique('tutores', 'telefono')->ignore($tutorId)
             ],
             'direccion' => ['required', 'string', 'max:255'],
+            'observaciones' => ['nullable', 'string'],
         ];
     }
 }

@@ -194,15 +194,16 @@ class TutorController extends Controller
         ]);
     }
 
-    private function updateTutor(Tutor $tutor, array $validated)
+    private function updateTutor(Tutor $tutore, array $validated)
     {
-        $tutor->update([
+        $tutore->update([
             'dni' => $validated['dni'],
             'apellido' => $validated['apellido'],
             'nombre' => $validated['nombre'],
             'email' => $validated['email'],
             'telefono' => $validated['telefono'],
             'direccion' => $validated['direccion'],
+            'observaciones' => $validated['observaciones'],
         ]);
     }
 }

@@ -46,8 +46,8 @@ class StoreCadeteRequest extends FormRequest
             'estado_id' => ['required', 'integer', 'exists:estado_cadetes,id'],
             'tutor_id' => ['required', 'integer', 'exists:tutores,id'],
             'cuotas' => 'array',
-            'cuotas.*.id' => 'required|integer|exists:cuotas,id',
-            'cuotas.*.estado_id' => 'required|integer|exists:estado_cuotas,id',
+            'cuotas.*.id' => ['required', 'integer', 'exists:cuotas,id'],
+            'cuotas.*.estado_id' => ['required', 'integer', 'exists:estado_cuotas,id'],
         ];
     }
 }

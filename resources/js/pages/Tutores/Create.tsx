@@ -11,12 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-interface Cadete {
-    id: number;
-    apellido: string;
-    nombre: string;
-}
+import { Cadete } from "@/types";
 
 interface Props {
     cadetes: Cadete[];

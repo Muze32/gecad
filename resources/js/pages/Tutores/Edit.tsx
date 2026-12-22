@@ -11,34 +11,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-
-interface Tutor {
-    id: number;
-    dni: string;
-    apellido: string;
-    nombre: string;
-    email: string;
-    telefono: string;
-    direccion: string;
-}
+import { Tutor } from "@/types";
+import ObservacionesCard from "@/components/ObservacionesCard";
 
 interface Props {
     tutor: Tutor;
 }
 
-export default function Edit({
-    tutor,
-}: Props) {
-
+export default function Edit({ tutor }: Props) {
     const { data, setData, put, processing, errors } = useForm({
-        dni: tutor.dni,
-        apellido: tutor.apellido,
-        nombre: tutor.nombre,
-        email: tutor.email,
-        telefono: tutor.telefono,
-        direccion: tutor.direccion,
+        dni: tutor.dni ?? "",
+        apellido: tutor.apellido ?? "",
+        nombre: tutor.nombre ?? "",
+        email: tutor.email ?? "",
+        telefono: tutor.telefono ?? "",
+        direccion: tutor.direccion ?? "",
+        observaciones: tutor.observaciones ?? "",
     });
-
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -68,7 +57,8 @@ export default function Edit({
                                 Editar Tutor
                             </h2>
                             <p className="text-muted-foreground">
-                                Modificar la información del tutor en el sistema.
+                                Modificar la información del tutor en el
+                                sistema.
                             </p>
                         </div>
                     </div>
@@ -81,7 +71,8 @@ export default function Edit({
                                     Datos del tutor
                                 </CardTitle>
                                 <CardDescription>
-                                    Complete los campos obligatorios para actualizar.
+                                    Complete los campos obligatorios para
+                                    actualizar.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
@@ -223,6 +214,15 @@ export default function Edit({
                                 </div>
                             </CardContent>
                         </Card>
+
+                        <ObservacionesCard
+                            id="edit-tutor-observaciones"
+                            value={data.observaciones}
+                            onChange={(val) => setData("observaciones", val)}
+                            error={errors.observaciones}
+                            descripcion="Notas internas, horarios de contacto o aclaraciones sobre el tutor."
+                            placeholder="Ej: Prefiere contacto por WhatsApp después de las 18:00, responsable de dos cadetes..."
+                        />
 
                         {/* Botones de acción */}
                         <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">

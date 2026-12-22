@@ -5,46 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Download, FileSpreadsheet, Loader2, Plus, Upload } from "lucide-react";
 import type { ColumnDef } from "@/types/data-table";
 import DataTable from "@/components/DataTable";
-import AccionesFila from "@/components/AccionesFila";
 import { Badge } from "@/components/ui/badge";
 import TablaPaginacion from "@/components/TablaPaginacion";
 import ConfirmarEliminacionModal from "@/components/ConfirmarEliminacionModal";
 import { useListadoCrud } from "@/hooks/use-listado-crud";
 import PanelFiltros from "@/components/PanelFiltros";
 import { FiltroSelectConfig, FiltroTextoConfig } from "@/types/filtros";
-
-interface Estado {
-    id: number;
-    nombre: string;
-}
-
-interface Cadete {
-    id: number;
-    apellido: string;
-    nombre: string;
-    dni: string;
-    anio: number;
-    estado: Estado;
-}
-
-interface LinkPaginacion {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface CadetesPaginados {
-    data: Cadete[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-    prev_page_url: string | null;
-    next_page_url: string | null;
-    links: LinkPaginacion[];
-}
+import { Cadete, Estado, Paginacion } from "@/types";
 
 interface Filtros {
     dni: string;
@@ -59,7 +26,7 @@ interface Filtros {
 }
 
 interface Props {
-    cadetes: CadetesPaginados;
+    cadetes: Paginacion<Cadete>;
     estados: Estado[];
     filtros: Filtros;
     flash?: {

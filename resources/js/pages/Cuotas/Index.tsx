@@ -30,34 +30,7 @@ import {
     AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import CuotaTable from "@/components/CuotaTable";
-
-interface Cuota {
-    id: number;
-    monto: number;
-    mes: number;
-    anio: number;
-    anio_cursado: number;
-    fecha_vencimiento: string;
-}
-
-interface LinkPaginacion {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface CuotasPaginadas {
-    data: Cuota[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-    prev_page_url: string | null;
-    next_page_url: string | null;
-    links: LinkPaginacion[];
-}
+import { Cuota, Paginacion } from "@/types";
 
 interface Filtros {
     mes: string;
@@ -69,7 +42,7 @@ interface Filtros {
 }
 
 interface Props {
-    cuotas: CuotasPaginadas;
+    cuotas: Paginacion<Cuota>;
     minAnio: number;
     maxAnio: number;
     filtros: Filtros;

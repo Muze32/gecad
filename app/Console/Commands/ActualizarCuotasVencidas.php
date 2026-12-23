@@ -53,7 +53,6 @@ class ActualizarCuotasVencidas extends Command
             }
 
             $tutor = $registro->cadete->tutor;
-            $registro->cadete->actualizarEstado();
             
             try {
                 Mail::to($tutor->email)

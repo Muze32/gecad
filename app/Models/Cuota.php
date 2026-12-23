@@ -46,7 +46,7 @@ class Cuota extends Model
     protected function casts(): array
     {
         return [
-            'fecha_vencimiento' => 'date',
+            'fecha_vencimiento' => 'date:Y-m-d',
         ];
     }
 

@@ -86,19 +86,30 @@ export default function Edit({
 
     const camposCadete: CampoTexto[] = [
         { key: "dni", label: "DNI", placeholder: "Ej: 38123456" },
-        { key: "apellido", label: "Apellido", placeholder: "Ej: Gomez" },
-        { key: "nombre", label: "Nombre", placeholder: "Ej: Juan Manuel" },
-        {
-            key: "email",
-            label: "Correo electrónico",
-            type: "email",
-            placeholder: "nombre@universidad.edu.ar",
-        },
         {
             key: "telefono",
             label: "Teléfono",
             type: "tel",
             placeholder: "Ej: 3871234567",
+        },
+        { key: "apellido", label: "Apellido", placeholder: "Ej: Gomez" },
+        { key: "nombre", label: "Nombre", placeholder: "Ej: Juan Manuel" },
+
+        {
+            key: "direccion_cursado",
+            label: "Dirección durante el cursado",
+            placeholder: "Ej: 3871234567",
+        },
+        {
+            key: "direccion_real",
+            label: "Dirección real",
+            placeholder: "Ej: 3871234567",
+        },
+        {
+            key: "email",
+            label: "Correo electrónico",
+            type: "email",
+            placeholder: "nombre@universidad.edu.ar",
         },
     ];
 
@@ -132,30 +143,6 @@ export default function Edit({
                 },
             },
         );
-    };
-
-    const marcarAnioComoPagado = () => {
-        const estadoPagadoId =
-            estadoCuotas.find((est) => est.nombre === "Pagada")?.id ?? -1;
-
-        const nuevasCuotas = [...data.cuotas];
-        cuotasCadete.forEach((registro) => {
-            const index = nuevasCuotas.findIndex(
-                (c) => c.id === registro.cuota.id,
-            );
-            if (index >= 0) {
-                nuevasCuotas[index] = {
-                    ...nuevasCuotas[index],
-                    estado_id: estadoPagadoId,
-                };
-            } else {
-                nuevasCuotas.push({
-                    id: registro.cuota.id,
-                    estado_id: estadoPagadoId,
-                });
-            }
-        });
-        setData("cuotas", nuevasCuotas);
     };
 
     const valoresEstado = Object.fromEntries(

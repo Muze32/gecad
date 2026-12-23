@@ -43,6 +43,7 @@ class StoreCadeteRequest extends FormRequest
             'direccion_real' => ['required', 'string', 'max:255'],
             'direccion_cursado' => ['required', 'string', 'max:255'],
             'anio' => ['required', 'integer', 'min:1', 'max:3'],
+            'observaciones' => ['nullable', 'string'],
             'estado_id' => ['required', 'integer', 'exists:estado_cadetes,id'],
             'tutor_id' => ['required', 'integer', 'exists:tutores,id'],
             'cuotas' => 'array',

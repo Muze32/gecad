@@ -135,7 +135,7 @@
                     <tr>
                         <td>{{ $registro->cuota->id ?? '-' }}</td>
                         <td>{{ $meses[$registro->cuota->mes] ?? $registro->cuota->mes }}</td>
-                        <td>${{ number_format($registro->cuota->monto ?? 0, 2) }}</td>
+                        <td>${{ number_format($registro->monto ?? 0, 2) }}</td>
                         <td>
                             <span class="badge {{ 
                                 optional($registro->estado)->nombre == 'Pagada' ? 'badge-pagada' : 

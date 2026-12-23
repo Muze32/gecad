@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('cuota_cadete', function (Blueprint $table) {
-            $table->decimal('monto', 8, 2)->default(0)->after('estado_id');
+            $table->decimal('monto', 9, 2)->default(0)->after('estado_id');
         });
     }
 

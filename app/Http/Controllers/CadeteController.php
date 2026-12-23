@@ -31,31 +31,41 @@ class CadeteController extends Controller
         $validated = $request->validated();
 
         $cadetes = Cadete::with('estado')
-            ->when($validated['soloInactivos'], fn ($query) => $query->onlyTrashed())
+            ->when($validated['soloInactivos'], fn($query) => $query->onlyTrashed())
             ->withExists([
-                'cuotasCadete as tiene_vencidas' => fn ($q) => $q->whereHas(
+                'cuotasCadete as tiene_vencidas' => fn($q) => $q->whereHas(
                     'estado',
-                    fn ($e) => $e->where('nombre', 'Vencida')
+                    fn($e) => $e->where('nombre', 'Vencida')
                 ),
             ])
-            ->when(filled($validated['dni']), fn ($query) =>
+            ->when(
+                filled($validated['dni']),
+                fn($query) =>
                 $query->where('dni', 'like', "{$validated['dni']}%")
             )
-            ->when(filled($validated['apellido']), fn ($query) =>
+            ->when(
+                filled($validated['apellido']),
+                fn($query) =>
                 $query->where('apellido', 'like', "%{$validated['apellido']}%")
             )
-            ->when(filled($validated['nombre']), fn ($query) =>
+            ->when(
+                filled($validated['nombre']),
+                fn($query) =>
                 $query->where('nombre', 'like', "%{$validated['nombre']}%")
             )
-            ->when(filled($validated['anio']), fn ($query) =>
+            ->when(
+                filled($validated['anio']),
+                fn($query) =>
                 $query->where('anio', $validated['anio'])
             )
-            ->when(filled($validated['estadoId']), fn ($query) =>
+            ->when(
+                filled($validated['estadoId']),
+                fn($query) =>
                 $query->where('estado_id', $validated['estadoId'])
             )
             ->when(filled($validated['situacionEconomica']), function ($query) use ($validated) {
-                $condicion = fn ($cuota) =>
-                    $cuota->whereHas('estado', fn ($e) => $e->where('nombre', 'Vencida'));
+                $condicion = fn($cuota) =>
+                $cuota->whereHas('estado', fn($e) => $e->where('nombre', 'Vencida'));
 
                 if ($validated['situacionEconomica'] === 'moroso') {
                     $query->whereHas('cuotasCadete', $condicion);
@@ -386,19 +396,20 @@ class CadeteController extends Controller
                     $fechaPago = null;
                 }
 
-                return [
-                    $registro['id'] => [
-                        'estado_id' => $nuevoEstadoId,
-                        'fecha_pago' => $fechaPago,
-                    ],
-                ];
+                $datos = ['estado_id' => $nuevoEstadoId, 'fecha_pago' => $fechaPago];
+
+                if (! $cuotaActual) {
+                    $datos['monto'] = Cuota::whereKey($registro['id'])->value('monto');
+                }
+
+                return [$registro['id'] => $datos];
             })
             ->all();
 
         $cadete->cuotas()->sync($cuotas);
 
         if (! empty($cambios)) {
-            activity()
+            activity('contable')
                 ->performedOn($cadete)
                 ->causedBy(Auth::user())
                 ->withProperties([
@@ -421,6 +432,7 @@ class CadeteController extends Controller
             'direccion_cursado' => $validated['direccion_cursado'],
             'direccion_real' => $validated['direccion_real'],
             'anio' => $validated['anio'],
+            'observaciones' => $validated['observaciones'],
             'estado_id' => $validated['estado_id'],
             'tutor_id' => $validated['tutor_id'],
         ]);

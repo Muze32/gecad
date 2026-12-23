@@ -21,6 +21,7 @@ import {
 import CuotasCadeteTable from "@/components/CuotasCadeteTable";
 import { Cuota, Estado, Tutor } from "@/types";
 import ObservacionesCard from "@/components/ObservacionesCard";
+import TutorCombobox from "@/components/TutorCombobox";
 
 interface Props {
     estadoCadetes: Estado[];
@@ -338,30 +339,13 @@ export default function Create({
                                         <Label className="text-slate-700 dark:text-slate-300">
                                             Tutor del cadete
                                         </Label>
-                                        <Select
-                                            value={String(data.tutor_id)}
-                                            onValueChange={(tutor_id) =>
-                                                setData(
-                                                    "tutor_id",
-                                                    Number(tutor_id),
-                                                )
+                                        <TutorCombobox
+                                            tutores={tutores}
+                                            value={data.tutor_id}
+                                            onChange={(tutorId) =>
+                                                setData("tutor_id", tutorId)
                                             }
-                                        >
-                                            <SelectTrigger className="h-10 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-                                                <SelectValue placeholder="Seleccionar tutor" />
-                                            </SelectTrigger>
-                                            <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                                                {tutores.map((tutor) => (
-                                                    <SelectItem
-                                                        key={tutor.id}
-                                                        value={String(tutor.id)}
-                                                    >
-                                                        {tutor.apellido}{" "}
-                                                        {tutor.nombre}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                        />
                                     </div>
 
                                     <div className="space-y-1.5 w-full sm:w-64">

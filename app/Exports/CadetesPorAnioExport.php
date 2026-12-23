@@ -60,31 +60,45 @@ class CadetesPorAnioExport implements
                 $query->whereHas('cuota', function ($query) {
                     $query->where('anio_cursado', $this->anio)
                         ->where('anio', $this->anioCalendario);
-                })
-                    ->orderBy(
-                        Cuota::select('mes')
-                            ->whereColumn('cuotas.id', 'cuota_cadete.cuota_id')
-                    );
-                ;
+                });
             },
             'cuotasCadete.estado',
             'cuotasCadete.cuota',
         ])
-            ->when($this->filters['desactivados'], function ($query) {
-                $query->onlyTrashed();
-            })
             ->where('anio', $this->anio)
-            ->when(($this->filters['dni'] ?? '') !== '', function ($query) {
-                $query->where('dni', 'like', "{$this->filters['dni']}%");
-            })
-            ->when(($this->filters['apellido'] ?? '') !== '', function ($query) {
-                $query->where('apellido', 'like', "%{$this->filters['apellido']}%");
-            })
-            ->when(($this->filters['nombre'] ?? '') !== '', function ($query) {
-                $query->where('nombre', 'like', "%{$this->filters['nombre']}%");
-            })
-            ->when(($this->filters['estadoId'] ?? '') !== '', function ($query) {
-                $query->where('estado_id', $this->filters['estadoId']);
+            ->when($this->filters['soloInactivos'] ?? false, fn($query) => $query->onlyTrashed())
+            ->when(
+                filled($this->filters['dni']),
+                fn($query) =>
+                $query->where('dni', 'like', "{$this->filters['dni']}%")
+            )
+            ->when(
+                filled($this->filters['apellido']),
+                fn($query) =>
+                $query->where('apellido', 'like', "%{$this->filters['apellido']}%")
+            )
+            ->when(
+                filled($this->filters['nombre']),
+                fn($query) =>
+                $query->where('nombre', 'like', "%{$this->filters['nombre']}%")
+            )
+            ->when(filled($this->filters['situacionEconomica']), function ($query) {
+                $condicion = function ($cuota) {
+                    $cuota->whereHas(
+                        'estado',
+                        fn($e) =>
+                        $e->where('nombre', 'Vencida')
+                    )->whereHas('cuota', function ($q) {
+                        $q->where('anio_cursado', $this->anio)
+                            ->where('anio', $this->anioCalendario);
+                    });
+                };
+
+                if ($this->filters['situacionEconomica'] === 'moroso') {
+                    $query->whereHas('cuotasCadete', $condicion);
+                } else {
+                    $query->whereDoesntHave('cuotasCadete', $condicion);
+                }
             })
             ->orderBy($this->filters['orden'], $this->filters['direccion']);
 
@@ -103,7 +117,6 @@ class CadetesPorAnioExport implements
         // Indexamos las cuotas por mes
         $cuotasPorMes = $cadete->cuotasCadete->keyBy(
             fn($registro) => $registro->cuota?->mes
-                ?? $this->montoCuotas->get($registro->cuota_id)?->mes
         );
 
         // Siempre generamos las 12 columnas de cada mes

@@ -219,7 +219,7 @@ export default function Index({ cuotas, minAnio, maxAnio, filtros }: Props) {
                                 {/* Por año */}
                                 <div className="w-full sm:w-44">
                                     <Label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                                        Buscar por año
+                                        Año calendario
                                     </Label>
                                     <Select value={anio} onValueChange={setAnio}>
                                         <SelectTrigger className="w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">

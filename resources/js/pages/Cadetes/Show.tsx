@@ -10,14 +10,6 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, User, FileText } from "lucide-react";
-import CuotasCadeteTable from "@/components/CuotasCadeteTable";
-import {
-    Select,
-    SelectTrigger,
-    SelectValue,
-    SelectContent,
-    SelectItem,
-} from "@/components/ui/select";
 import { CuotaCadete, Cadete } from "@/types";
 import ObservacionesCard from "@/components/ObservacionesCard";
 import type { CampoTexto } from "@/types/formularios";
@@ -57,7 +49,7 @@ export default function Show({
             placeholder: "Ej: 3871234567",
         },
         {
-            key: "direccion_cursado",
+            key: "direccion_real",
             label: "Dirección real",
             placeholder: "Ej: 3871234567",
         },
@@ -160,10 +152,18 @@ export default function Show({
                                 </div>
                                 <div className="space-y-1.5">
                                     <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Estado del cadete:
+                                        Situación académica:
                                     </h2>
                                     <p className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm">
                                         {cadete.estado.nombre}
+                                    </p>
+                                </div>
+                                <div className="space-y-1.5">
+                                    <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Situación económica:
+                                    </h2>
+                                    <p className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm">
+                                        {cadete.situacion_economica ?? "Al día"}
                                     </p>
                                 </div>
                             </div>
@@ -172,7 +172,7 @@ export default function Show({
 
                     <ObservacionesCard
                         id="edit-cadete-observaciones"
-                        value={cadete.observaciones}
+                        value={cadete.observaciones ?? ""}
                         descripcion="Notas internas, acuerdos de pago o aclaraciones sobre el cadete."
                         placeholder="Ej: Solicitud de prórroga en cuota de marzo, ajuste por IPC pendiente..."
                         readOnly={true}

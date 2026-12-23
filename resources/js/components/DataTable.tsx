@@ -92,24 +92,27 @@ export default function DataTable<T extends IdentifiableRow>({
                         <TableRow className="hover:bg-transparent">
                             {columns.map((col) => {
                                 const campoOrden = col.sortBy ?? col.key;
+                                const esOrdenable =
+                                    Boolean(ordenarPor) && col.sortable !== false;
 
                                 return (
                                     <TableHead
                                         key={col.key}
                                         onClick={
-                                            ordenarPor
-                                                ? () => ordenarPor(campoOrden)
+                                            esOrdenable
+                                                ? () => ordenarPor!(campoOrden)
                                                 : undefined
                                         }
                                         className={`px-6 py-3.5 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider select-none ${
-                                            ordenarPor
+                                            esOrdenable
                                                 ? "cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
                                                 : ""
                                         } ${col.headerClassName ?? ""}`}
                                     >
                                         <span className="inline-flex items-center gap-1.5">
                                             {col.header}
-                                            {renderSortIcon(campoOrden)}
+                                            {esOrdenable &&
+                                                renderSortIcon(campoOrden)}
                                         </span>
                                     </TableHead>
                                 );

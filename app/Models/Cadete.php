@@ -27,7 +27,6 @@ class Cadete extends Model
         'observaciones',
         'estado_id',
         'tutor_id',
-        'desactivado',
     ];
 
     public function cuotas()
@@ -81,7 +80,6 @@ class Cadete extends Model
                 'observaciones',
                 'estado_id',
                 'tutor_id',
-                'desactivado',
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()

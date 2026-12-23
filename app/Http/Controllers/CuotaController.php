@@ -101,6 +101,13 @@ class CuotaController extends Controller
     #[Middleware('permission:eliminar cuotas')]
     public function destroy(Cuota $cuota): RedirectResponse
     {
+        if ($cuota->cadetes()->exists()) {
+            return back()->with(
+                'error',
+                'No se puede eliminar una cuota asignada a cadetes.'
+            );
+        }
+
         $cuota->delete();
 
         return redirect()

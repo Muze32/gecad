@@ -15,10 +15,6 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        Schema::table('tutores', function (Blueprint $table) {
-            $table->softDeletes();
-        });
-
         Schema::table('users', function (Blueprint $table) {
             $table->softDeletes();
         });
@@ -30,10 +26,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('cadetes', function (Blueprint $table) {
-            $table->dropSoftDeletes();
-        });
-
-        Schema::table('tutores', function (Blueprint $table) {
             $table->dropSoftDeletes();
         });
 

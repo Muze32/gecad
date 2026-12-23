@@ -19,7 +19,6 @@ class Cuota extends Model
         'anio',
         'anio_cursado',
         'fecha_vencimiento',
-        'desactivado',
     ];
 
     public function cadetes()
@@ -38,7 +37,6 @@ class Cuota extends Model
                 'anio',
                 'anio_cursado',
                 'fecha_vencimiento',
-                'desactivado',
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()

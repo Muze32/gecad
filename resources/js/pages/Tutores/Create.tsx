@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import ObservacionesCard from "@/components/ObservacionesCard";
 import { Cadete } from "@/types";
 
 interface Props {
@@ -25,6 +26,7 @@ export default function Create({ cadetes }: Props) {
         email: "",
         telefono: "",
         direccion: "",
+        observaciones: "",
     });
 
     const submit = (e: FormEvent) => {
@@ -211,6 +213,15 @@ export default function Create({ cadetes }: Props) {
                                 </div>
                             </CardContent>
                         </Card>
+
+                        <ObservacionesCard
+                            id="create-tutor-observaciones"
+                            value={data.observaciones ?? ""}
+                            onChange={(val) => setData("observaciones", val)}
+                            error={errors.observaciones}
+                            descripcion="Notas internas o aclaraciones sobre el tutor."
+                            placeholder="Ej: Horario de contacto preferido, aclaraciones..."
+                        />
 
                         <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                             <Button

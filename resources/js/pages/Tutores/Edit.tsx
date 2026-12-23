@@ -216,7 +216,7 @@ export default function Edit({ tutor }: Props) {
 
                         <ObservacionesCard
                             id="edit-tutor-observaciones"
-                            value={data.observaciones}
+                            value={data.observaciones ?? ""}
                             onChange={(val) => setData("observaciones", val)}
                             error={errors.observaciones}
                             descripcion="Notas internas, horarios de contacto o aclaraciones sobre el tutor."

@@ -51,11 +51,6 @@ Route::middleware(['auth'])->group(function () {
         'forceDelete'
     ])->withTrashed()->name('cadetes.forceDelete');
 
-    Route::patch('/tutores/{tutore}/restore', [
-        TutorController::class,
-        'restore'
-    ])->withTrashed()->name('tutores.restore');
-
     Route::get('/cadetes/{cadete}/ficha', [CadeteController::class, 'ficha'])
         ->name('cadetes.ficha');
 

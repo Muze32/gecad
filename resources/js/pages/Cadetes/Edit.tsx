@@ -240,15 +240,40 @@ export default function Edit({
                                     />
                                 </div>
 
-                                {/* 3. Estado del cadete (Solo lectura / Calculado por cuotas) */}
+                                {/* 3. Situación académica */}
                                 <div className="space-y-1.5">
                                     <Label className="text-slate-700 dark:text-slate-300">
-                                        Estado (Automático)
+                                        Situación académica
+                                    </Label>
+                                    <Select
+                                        value={String(data.estado_id)}
+                                        onValueChange={(val) =>
+                                            setData("estado_id", Number(val))
+                                        }
+                                    >
+                                        <SelectTrigger className="h-10 w-full bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                            <SelectValue placeholder="Seleccionar estado" />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                            {estadoCadetes.map((estado) => (
+                                                <SelectItem
+                                                    key={estado.id}
+                                                    value={String(estado.id)}
+                                                >
+                                                    {estado.nombre}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {/* 4. Situación económica (Calculada por cuotas) */}
+                                <div className="space-y-1.5">
+                                    <Label className="text-slate-700 dark:text-slate-300">
+                                        Situación económica
                                     </Label>
                                     <div className="h-10 px-3 flex items-center rounded-md bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-sm select-none">
-                                        {estadoCadetes.find(
-                                            (e) => e.id === data.estado_id,
-                                        )?.nombre ?? "Calculado por cuotas"}
+                                        {cadete.situacion_economica ?? "Al día"}
                                     </div>
                                 </div>
                             </div>
@@ -257,7 +282,7 @@ export default function Edit({
 
                     <ObservacionesCard
                         id="edit-cadete-observaciones"
-                        value={data.observaciones}
+                        value={data.observaciones ?? ""}
                         onChange={(val) => setData("observaciones", val)}
                         error={errors.observaciones}
                         descripcion="Notas internas, acuerdos de pago o aclaraciones sobre el cadete."

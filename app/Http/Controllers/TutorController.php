@@ -116,22 +116,18 @@ class TutorController extends Controller
     #[Middleware('permission:eliminar tutores')]
     public function destroy(Tutor $tutore): RedirectResponse
     {
-        // Eliminacion logica
+        if ($tutore->cadetes()->exists()) {
+            return back()->with(
+                'error',
+                'No se puede eliminar un tutor que tiene cadetes asignados.'
+            );
+        }
+        
         $tutore->delete();
 
         return redirect()
             ->route('tutores.index')
             ->with('success', 'Tutor eliminado correctamente');
-    }
-
-    #[Middleware('permission:eliminar tutores')]
-    public function restore(Tutor $tutore): RedirectResponse
-    {
-        $tutore->restore();
-
-        return redirect()
-            ->route('tutores.index')
-            ->with('success', 'Tutor restaurado correctamente');
     }
 
     #[Middleware('permission:descargar reportes')]
@@ -141,7 +137,7 @@ class TutorController extends Controller
             'tutor' => $tutore,
         ]);
 
-        return $pdf->download('ficha-'.$tutore->id.'.pdf');
+        return $pdf->download('ficha-' . $tutore->id . '.pdf');
     }
 
     #[Middleware('permission:crear tutores')]
@@ -168,7 +164,7 @@ class TutorController extends Controller
 
         if ($failures->isNotEmpty()) {
             $errores = $failures->map(function ($failure) {
-                return "Fila {$failure->row()}: ".implode(', ', $failure->errors());
+                return "Fila {$failure->row()}: " . implode(', ', $failure->errors());
             })->all();
 
             return redirect()

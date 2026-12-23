@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import CuotasCadeteTable from "@/components/CuotasCadeteTable";
 import { Cuota, Estado, Tutor } from "@/types";
+import ObservacionesCard from "@/components/ObservacionesCard";
 
 interface Props {
     estadoCadetes: Estado[];
@@ -46,6 +47,7 @@ export default function Create({
         direccion_real: "",
         direccion_cursado: "",
         anio: 1,
+        observaciones: "",
         estado_id: estadoCadetes[0]?.id ?? 1,
         tutor_id: tutores[0]?.id ?? 1,
         cuotas: cuotas.map((cuota) => ({
@@ -361,9 +363,49 @@ export default function Create({
                                             </SelectContent>
                                         </Select>
                                     </div>
+
+                                    <div className="space-y-1.5 w-full sm:w-64">
+                                        <Label className="text-slate-700 dark:text-slate-300">
+                                            Situación académica
+                                        </Label>
+                                        <Select
+                                            value={String(data.estado_id)}
+                                            onValueChange={(val) =>
+                                                setData(
+                                                    "estado_id",
+                                                    Number(val),
+                                                )
+                                            }
+                                        >
+                                            <SelectTrigger className="h-10 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+                                                <SelectValue placeholder="Seleccionar estado" />
+                                            </SelectTrigger>
+                                            <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                                                {estadoCadetes.map((estado) => (
+                                                    <SelectItem
+                                                        key={estado.id}
+                                                        value={String(
+                                                            estado.id,
+                                                        )}
+                                                    >
+                                                        {estado.nombre}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
                             </CardContent>
                         </Card>
+
+                        <ObservacionesCard
+                            id="create-cadete-observaciones"
+                            value={data.observaciones}
+                            onChange={(val) => setData("observaciones", val)}
+                            error={errors.observaciones}
+                            descripcion="Notas internas, acuerdos de pago o aclaraciones sobre el cadete."
+                            placeholder="Ej: Solicitud de prórroga en cuota de marzo, ajuste por IPC pendiente..."
+                        />
 
                         {/* Encabezado cuotas con botón de acción rápida */}
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

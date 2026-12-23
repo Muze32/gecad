@@ -87,7 +87,7 @@ const COLUMNAS: ColumnDef<Cadete>[] = [
     },
     {
         key: "estado_id",
-        header: "Estado",
+        header: "Sit. Acádemica",
         cell: (cadete) => {
             const nombreEstado = cadete.estado?.nombre ?? "Sin estado";
             const clave = nombreEstado.trim().toLowerCase();
@@ -112,6 +112,7 @@ const COLUMNAS: ColumnDef<Cadete>[] = [
     {
         key: "situacion_economica",
         header: "Sit. Económica",
+        sortable: false,
         cell: (cadete) => {
             const situacion = cadete.situacion_economica ?? "Al día";
             const clave = situacion.trim().toLowerCase();
@@ -185,7 +186,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
         },
         {
             key: "estadoId",
-            label: "Filtrar por estado",
+            label: "Estado acádemico",
             placeholder: "Todos los estados",
             options: [
                 { value: "all", label: "Todos los estados" },
@@ -197,7 +198,7 @@ export default function Index({ cadetes, estados, filtros }: Props) {
         },
         {
             key: "situacionEconomica",
-            label: "Estado economico",
+            label: "Estado económico",
             placeholder: "Todos los estados",
             options: [
                 { value: "all", label: "Todos los estados" },
@@ -252,8 +253,8 @@ export default function Index({ cadetes, estados, filtros }: Props) {
             apellido: filtros.apellido || "",
             nombre: filtros.nombre || "",
             anio: filtros.anio || "",
-            estadoId: filtros.estadoId || "",
             situacionEconomica: filtros.situacionEconomica || "",
+            soloInactivos: String(filtros.soloInactivos ?? false),
             orden: filtros.orden || "nombre",
             direccion: filtros.direccion || "asc",
         }).toString();

@@ -20,6 +20,7 @@ class StoreTutorRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:100', 'unique:tutores,email'],
             'telefono' => ['required', 'string', 'max:20', 'unique:tutores,telefono'],
             'direccion' => ['required', 'string', 'max:255'],
+            'observaciones' => ['nullable', 'string'],
         ];
     }
 }

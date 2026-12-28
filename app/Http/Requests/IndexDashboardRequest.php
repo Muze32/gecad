@@ -19,10 +19,12 @@ class IndexDashboardRequest extends FormRequest
     {
         $anio = $this->input('anio', '');
         $anio_cursado = $this->input('anio_cursado', '');
+        $fecha = $this->input('fecha', now()->toDateString());
 
         $this->merge([
             'anio' => $anio,
             'anio_cursado' => $anio_cursado,
+            'fecha' => $fecha,
         ]);
     }
 
@@ -36,6 +38,7 @@ class IndexDashboardRequest extends FormRequest
         return [
             'anio' => ['nullable', 'integer', 'min:2000'],
             'anio_cursado' => ['nullable', 'integer', 'min:1', 'max:3'],
+            'fecha' => ['nullable', 'date'],
         ];
     }
 }

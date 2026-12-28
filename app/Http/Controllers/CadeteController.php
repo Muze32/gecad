@@ -9,6 +9,7 @@ use App\Models\Cuota;
 use App\Models\EstadoCuota;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\CadetesExport;
@@ -77,9 +78,18 @@ class CadeteController extends Controller
             ->paginate($validated['porPagina'])
             ->withQueryString();
 
+        $cadetesActivos = Cadete::query()
+            ->whereHas('estado', fn ($q) => $q->where('nombre', 'Activo'))
+            ->select('id', 'dni', 'apellido', 'nombre', 'anio')
+            ->orderBy('anio')
+            ->orderBy('apellido')
+            ->orderBy('nombre')
+            ->get();
+
         return Inertia::render('Cadetes/Index', [
             'cadetes' => $cadetes,
             'estados' => EstadoCadete::all(),
+            'cadetesActivos' => $cadetesActivos,
             'filtros' => [
                 'dni' => $validated['dni'],
                 'apellido' => $validated['apellido'],
@@ -162,8 +172,9 @@ class CadeteController extends Controller
     }
 
     #[Middleware('permission:ver cadetes')]
-    public function show(Request $request, Cadete $cadete)
+    public function show(Request $request, int $id)
     {
+        $cadete = Cadete::withTrashed()->findOrFail($id);        
         $anio_cursado = (int) $request->input('anio_cursado', $cadete->anio);
 
         if (!in_array($anio_cursado, [1, 2, 3], true)) {
@@ -220,7 +231,7 @@ class CadeteController extends Controller
             'direccion_cursado' => $validated['direccion_cursado'],
             'direccion_real' => $validated['direccion_real'],
             'anio' => $validated['anio'],
-            'observaciones' => $validated['observaciones'],
+            'observaciones' => $validated['observaciones'] ?? null,
             'estado_id' => $validated['estado_id'],
             'tutor_id' => $validated['tutor_id'],
         ]);
@@ -339,6 +350,80 @@ class CadeteController extends Controller
             ->with('success', "Se importaron {$importados} cadetes correctamente.");
     }
 
+    #[Middleware('permission:editar cadetes')]
+    public function promover(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'cadete_ids' => ['required', 'array', 'min:1'],
+            'cadete_ids.*' => ['integer', 'exists:cadetes,id'],
+        ]);
+
+        $cadeteIds = $validated['cadete_ids'];
+        $idActivo = EstadoCadete::where('nombre', 'Activo')->value('id');
+        $idGraduado = EstadoCadete::where('nombre', 'Graduado')->value('id');
+
+        if (! $idActivo || ! $idGraduado) {
+            return redirect()->back()->with(
+                'error',
+                'No se encontraron los estados académicos Activo o Graduado.'
+            );
+        }
+
+        $idPendiente = EstadoCuota::where('nombre', 'Pendiente')->value('id');
+        $cuotasPorAnio = $idPendiente
+            ? Cuota::where('anio', now()->year)
+                ->whereIn('anio_cursado', [2, 3])
+                ->get()
+                ->groupBy('anio_cursado')
+            : collect();
+
+        $graduados = 0;
+        $promovidos = 0;
+
+        DB::transaction(function () use (
+            $cadeteIds,
+            $idActivo,
+            $idGraduado,
+            $idPendiente,
+            $cuotasPorAnio,
+            &$graduados,
+            &$promovidos
+        ) {
+            $graduados = Cadete::whereIn('id', $cadeteIds)
+                ->where('estado_id', $idActivo)
+                ->where('anio', 3)
+                ->update(['estado_id' => $idGraduado]);
+
+            $cadetesAPromover = Cadete::whereIn('id', $cadeteIds)
+                ->where('estado_id', $idActivo)
+                ->whereIn('anio', [1, 2])
+                ->orderByDesc('anio')
+                ->get();
+
+            foreach ($cadetesAPromover as $cadete) {
+                $nuevoAnio = $cadete->anio + 1;
+                $cadete->update(['anio' => $nuevoAnio]);
+                $promovidos++;
+
+                $cuotasNuevas = $cuotasPorAnio->get($nuevoAnio, collect());
+                if ($idPendiente && $cuotasNuevas->isNotEmpty()) {
+                    $attachData = $cuotasNuevas->mapWithKeys(fn (Cuota $cuota) => [
+                        $cuota->id => [
+                            'estado_id' => $idPendiente,
+                            'monto' => $cuota->monto,
+                        ],
+                    ])->all();
+
+                    $cadete->cuotas()->syncWithoutDetaching($attachData);
+                }
+            }
+        });
+
+        return redirect()
+            ->back()
+            ->with('success', "Promoción realizada: {$promovidos} cadetes promovidos y {$graduados} graduados.");
+    }
+
     #[Middleware('permission:descargar reportes')]
     public function export(ExportCadeteRequest $request)
     {
@@ -432,7 +517,7 @@ class CadeteController extends Controller
             'direccion_cursado' => $validated['direccion_cursado'],
             'direccion_real' => $validated['direccion_real'],
             'anio' => $validated['anio'],
-            'observaciones' => $validated['observaciones'],
+            'observaciones' => $validated['observaciones'] ?? null,
             'estado_id' => $validated['estado_id'],
             'tutor_id' => $validated['tutor_id'],
         ]);

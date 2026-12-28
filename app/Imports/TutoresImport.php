@@ -3,6 +3,7 @@
 namespace App\Imports;
 
 use App\Models\Tutor;
+use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -13,7 +14,8 @@ class TutoresImport implements
     ToModel,
     WithHeadingRow,
     WithValidation,
-    SkipsOnFailure
+    SkipsOnFailure,
+    SkipsEmptyRows
 {
     use SkipsFailures;
 

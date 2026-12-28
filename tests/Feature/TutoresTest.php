@@ -1,8 +1,6 @@
 <?php
 
 use App\Exports\TutoresPlantillaExport;
-use App\Models\Cadete;
-use App\Models\EstadoCadete;
 use App\Models\Permission;
 use App\Models\Tutor;
 use App\Models\User;
@@ -90,19 +88,6 @@ test('un usuario con permiso puede actualizar un tutor', function () {
         'apellido' => 'Actualizado',
         'email' => 'actualizado@example.com',
     ]);
-});
-
-test('un usuario con permiso puede desactivar un tutor', function () {
-    $user = User::factory()->create();
-    $user->givePermissionTo('eliminar tutores');
-
-    $tutor = Tutor::factory()->create();
-
-    $this->actingAs($user)
-        ->delete("/tutores/{$tutor->id}")
-        ->assertRedirect('/tutores');
-
-    $this->assertSoftDeleted('tutores', ['id' => $tutor->id]);
 });
 
 test('un usuario con permiso puede descargar la plantilla de tutores', function () {

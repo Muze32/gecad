@@ -70,7 +70,7 @@ const administracionNavItems: NavItem[] = [
         permission: "listar roles",
     },
     {
-        title: "Auditoría",
+        title: "Auditoría Contable",
         href: "/auditoria",
         icon: History,
         permission: "ver auditoria contable",
@@ -102,7 +102,7 @@ export function AppSidebar() {
     );
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="inset" className="print:hidden">
             <SidebarHeader className="border-b border-sidebar-border/70 pb-3">
                 <SidebarMenu>
                     <SidebarMenuItem>

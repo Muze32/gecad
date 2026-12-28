@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Mail\NotificacionActualizacionIPC;
 use App\Models\CuotaCadete;
 use App\Models\EstadoCuota;
+use App\Models\HistorialIpc;
 use App\Services\IndecService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
@@ -16,6 +17,14 @@ class ActualizarIpc extends Command
 
     public function handle(IndecService $indec): int
     {
+        $anioActual = now()->year;
+        $mesActual = now()->month;
+
+        if (HistorialIpc::where('anio', $anioActual)->where('mes', $mesActual)->exists()) {
+            $this->warn("El IPC para {$mesActual}/{$anioActual} ya fue aplicado anteriormente.");
+            return self::SUCCESS;
+        }
+
         $ipc = $indec->obtenerIPC()['valor'] ?? null;
 
         if (!$ipc) {
@@ -59,6 +68,13 @@ class ActualizarIpc extends Command
                 $this->error("Error al notificar al tutor {$tutor->apellido}: {$e->getMessage()}");
             }
         }
+
+        HistorialIpc::create([
+            'anio' => $anioActual,
+            'mes' => $mesActual,
+            'porcentaje' => $ipc,
+            'cuotas_actualizadas' => $cuotasVencidas->count(),
+        ]);
 
         return self::SUCCESS;
     }

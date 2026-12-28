@@ -7,6 +7,7 @@ import {
     GraduationCap,
     CheckCircle2,
     Calendar,
+    Printer,
     RotateCcw,
     Wallet,
 } from "lucide-react";
@@ -54,11 +55,13 @@ interface RecaudacionMensual {
 interface Filtros {
     anio: string;
     anio_cursado: string;
+    fecha: string;
 }
 
 interface Props {
     totalCadetes: number;
     recaudacionTotal: number;
+    recaudacionDelDia: number;
     deudaPendiente: number;
     deudaPorAnioCursado: ChartData[];
     cadetesPorEstado: ChartData[];
@@ -75,6 +78,7 @@ const PIE_COLORS = ["#10b981", "#ef4444"];
 export default function Dashboard({
     totalCadetes,
     recaudacionTotal,
+    recaudacionDelDia,
     deudaPendiente,
     deudaPorAnioCursado,
     cadetesPorEstado,
@@ -95,24 +99,36 @@ export default function Dashboard({
     const [anioCursado, setAnioCursado] = useState(
         filtros.anio_cursado || "all",
     );
+    const hoy = new Date().toISOString().slice(0, 10);
+    const [fecha, setFecha] = useState(filtros.fecha || hoy);
 
     const handleAnioChange = (valor: string) => {
         setAnio(valor);
-        aplicarFiltros(valor, anioCursado);
+        aplicarFiltros(valor, anioCursado, fecha);
     };
 
     const handleAnioCursadoChange = (valor: string) => {
         setAnioCursado(valor);
-        aplicarFiltros(anio, valor);
+        aplicarFiltros(anio, valor, fecha);
     };
 
-    const aplicarFiltros = (nuevoAnio: string, nuevoAnioCursado: string) => {
+    const handleFechaChange = (valor: string) => {
+        setFecha(valor);
+        aplicarFiltros(anio, anioCursado, valor);
+    };
+
+    const aplicarFiltros = (
+        nuevoAnio: string,
+        nuevoAnioCursado: string,
+        nuevaFecha: string,
+    ) => {
         router.get(
             "/dashboard",
             {
                 anio: nuevoAnio === "all" ? "" : nuevoAnio,
                 anio_cursado:
                     nuevoAnioCursado === "all" ? "" : nuevoAnioCursado,
+                fecha: nuevaFecha,
             },
             {
                 preserveState: true,
@@ -125,14 +141,15 @@ export default function Dashboard({
     const limpiarFiltros = () => {
         setAnio("all");
         setAnioCursado("all");
-        aplicarFiltros("all", "all");
+        setFecha(hoy);
+        aplicarFiltros("all", "all", hoy);
     };
 
     return (
         <>
             <Head title="Dashboard" />
 
-            <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-6">
+            <div className="min-h-screen bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-6 print:bg-white print:p-0">
                 <div className="max-w-7xl mx-auto space-y-6">
                     {/* Encabezado */}
                     {/* Encabezado y Filtros */}
@@ -147,7 +164,7 @@ export default function Dashboard({
                             </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3 print:hidden">
                             {/* Select Año Calendario */}
                             <Select
                                 value={anio}
@@ -193,6 +210,26 @@ export default function Dashboard({
                                     ))}
                                 </SelectContent>
                             </Select>
+
+                            {/* Filtro de Fecha */}
+                            <input
+                                type="date"
+                                value={fecha}
+                                onChange={(e) =>
+                                    handleFechaChange(e.target.value)
+                                }
+                                className="h-9 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100"
+                            />
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => window.print()}
+                                className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 cursor-pointer"
+                            >
+                                <Printer className="w-4 h-4 mr-2" />
+                                Exportar PDF
+                            </Button>
 
                             {/* Botón para resetear filtros si hay alguno activo */}
                             {(anio !== "all" || anioCursado !== "all") && (

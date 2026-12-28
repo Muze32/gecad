@@ -9,6 +9,7 @@ use App\Models\EstadoCuota;
 use App\Models\Tutor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -19,7 +20,8 @@ class CadetesImport implements
     ToModel,
     WithHeadingRow,
     WithValidation,
-    SkipsOnFailure
+    SkipsOnFailure,
+    SkipsEmptyRows
 {
     use SkipsFailures;
 

@@ -17,5 +17,5 @@ Schedule::command('cuotas:actualizar-ipc')
     ->withoutOverlapping();
 
 Schedule::command('backup:run')
-    ->dailyAt('02:00')
+    ->dailyAt('09:00')
     ->withoutOverlapping();

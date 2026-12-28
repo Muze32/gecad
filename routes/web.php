@@ -23,6 +23,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cadetes/import', [CadeteController::class, 'import'])
         ->name('cadetes.import');
 
+    Route::post('/cadetes/promover', [CadeteController::class, 'promover'])
+        ->name('cadetes.promover');
+
     /*Idealmente las siguientes 5 rutas deberian de ser validadas con auth y verified mediante middleware
         pero como todavia no se implemento una direccion de correo temporalmente se las agrupo con el resto de rutas  */
 

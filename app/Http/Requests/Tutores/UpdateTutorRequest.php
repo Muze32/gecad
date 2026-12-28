@@ -38,6 +38,8 @@ class UpdateTutorRequest extends FormRequest
                 'max:20',
                 Rule::unique('tutores', 'telefono')->ignore($tutorId)
             ],
+            'cadete_ids' => ['nullable', 'array'],
+            'cadete_ids.*' => ['integer', 'exists:cadetes,id'],
             'direccion' => ['required', 'string', 'max:255'],
             'observaciones' => ['nullable', 'string'],
         ];

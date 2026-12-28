@@ -3,31 +3,41 @@ import { usePage } from '@inertiajs/react';
 
 export default function FlashMessage() {
     // 1. Obtenemos el mensaje flash compartido desde Laravel/Inertia
-    const { flash } = usePage().props as any;
+    const { flash, errors } = usePage().props as any;
 
     // 2. Estado local para controlar si se muestra o se cierra en la UI
     const [visible, setVisible] = useState(false);
 
+    const archivoErrores: string[] = Array.isArray(errors?.archivo)
+        ? errors.archivo
+        : errors?.archivo
+          ? [String(errors.archivo)]
+          : [];
+
     // 3. Cada vez que cambie el mensaje flash del backend, volvemos a mostrar el aviso
     useEffect(() => {
-        if (flash?.success || flash?.error) {
+        if (flash?.success || flash?.error || flash?.warning) {
             setVisible(true);
         }
     }, [flash]);
 
     // Si no es visible o no hay mensajes, no renderizamos nada
-    if (!visible || (!flash?.success && !flash?.error)) return null;
+    if (!visible || (!flash?.success && !flash?.error && !flash?.warning))
+        return null;
 
     const isSuccess = !!flash.success;
-    const message = flash.success || flash.error;
-    
+    const isWarning = !isSuccess && !!flash.warning;
+    const message = flash.success || flash.warning || flash.error;
+
     return (
         <div className="fixed top-4 right-4 z-50 max-w-md w-full
 animate-fade-in-up">
             <div className={`p-4 rounded-xl shadow-lg border flex items-start gap-3
 transition-all duration-300 ${isSuccess
                     ? 'bg-green-50 border-green-200 text-green-800'
-                    : 'bg-red-50 border-red-200 text-red-800'
+                    : isWarning
+                      ? 'bg-amber-50 border-amber-200 text-amber-800'
+                      : 'bg-red-50 border-red-200 text-red-800'
                 }`}>
 
                 {/* Icono Dinámico (Éxito o Error) */}
@@ -50,12 +60,22 @@ transition-all duration-300 ${isSuccess
                 {/* Contenido del Mensaje */}
                 <div className="flex-1">
                     <p className="text-sm font-medium">
-                        {isSuccess ? '¡Operación exitosa!' : 'Hubo un problema'}
+                        {isSuccess
+                            ? '¡Operación exitosa!'
+                            : isWarning
+                              ? 'Importación con observaciones'
+                              : 'Hubo un problema'}
                     </p>
-                    <p className={`text-xs mt-0.5 ${isSuccess ? 'text-green-600' :
-                        'text-red-600'}`}>
+                    <p className={`text-xs mt-0.5 ${isSuccess ? 'text-green-600' : isWarning ? 'text-amber-700' : 'text-red-600'}`}>
                         {message}
                     </p>
+                    {archivoErrores.length > 0 && (
+                        <ul className="mt-2 max-h-32 overflow-y-auto list-disc list-inside text-xs space-y-0.5">
+                            {archivoErrores.map((err, idx) => (
+                                <li key={idx}>{err}</li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
 
                 {/* Botón de Cerrar (X) */}

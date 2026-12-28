@@ -96,8 +96,10 @@ test('un usuario con permiso puede eliminar una cuota', function () {
     $cuota = Cuota::factory()->create();
 
     $this->actingAs($user)
-        ->delete("/cuotas/{$cuota->id}")
-        ->assertRedirect('/cuotas');
+        ->from(route('cuotas.index'))
+        ->delete(route('cuotas.destroy', $cuota))
+        ->assertRedirect(route('cuotas.index'))
+        ->assertSessionHas('success');
 
     $this->assertModelMissing($cuota);
 });

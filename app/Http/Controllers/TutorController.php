@@ -92,7 +92,13 @@ class TutorController extends Controller
     #[Middleware('permission:editar tutores')]
     public function edit(Tutor $tutore)
     {
-        $cadetes = Cadete::query()->select('id', 'apellido', 'nombre')->get();
+        $tutore->load('cadetes:id,tutor_id');
+
+        $cadetes = Cadete::query()
+            ->select('id', 'dni', 'apellido', 'nombre', 'anio')
+            ->orderBy('apellido')
+            ->orderBy('nombre')
+            ->get();
 
         return Inertia::render('Tutores/Edit', [
             'tutor' => $tutore,
@@ -107,6 +113,19 @@ class TutorController extends Controller
 
         // Actualiza el Tutor con los datos validados
         $this->updateTutor($tutore, $validated);
+
+        if (array_key_exists('cadete_ids', $validated)) {
+            $cadeteIds = $validated['cadete_ids'] ?? [];
+
+            Cadete::where('tutor_id', $tutore->id)
+                ->whereNotIn('id', $cadeteIds)
+                ->update(['tutor_id' => null]);
+
+            if (! empty($cadeteIds)) {
+                Cadete::whereIn('id', $cadeteIds)
+                    ->update(['tutor_id' => $tutore->id]);
+            }
+        }
 
         return redirect()
             ->route('tutores.index')
@@ -187,6 +206,7 @@ class TutorController extends Controller
             'email' => $validated['email'],
             'telefono' => $validated['telefono'],
             'direccion' => $validated['direccion'],
+            'observaciones' => $validated['observaciones'] ?? null,
         ]);
     }
 
@@ -199,7 +219,7 @@ class TutorController extends Controller
             'email' => $validated['email'],
             'telefono' => $validated['telefono'],
             'direccion' => $validated['direccion'],
-            'observaciones' => $validated['observaciones'],
+            'observaciones' => $validated['observaciones'] ?? null,
         ]);
     }
 }

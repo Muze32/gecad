@@ -18,6 +18,7 @@ class DashboardController extends Controller
 
         $anio = $validated['anio'] ?? null;
         $anioCursado = $validated['anio_cursado'] ?? null;
+        $fecha = $validated['fecha'] ?? now()->toDateString();
 
         // 1. Cantidad total de cadetes
         $totalCadetes = Cadete::query()
@@ -33,6 +34,7 @@ class DashboardController extends Controller
             ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
             ->whereNull('cadetes.deleted_at')
             ->whereNotNull('cuota_cadete.fecha_pago')
+            ->whereDate('cuota_cadete.fecha_pago', '<=', $fecha)
             ->when(
                 $anio,
                 fn($query) => $query->whereYear('cuota_cadete.fecha_pago', $anio)
@@ -48,7 +50,11 @@ class DashboardController extends Controller
             ->join('cuotas', 'cuota_cadete.cuota_id', '=', 'cuotas.id')
             ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
             ->whereNull('cadetes.deleted_at')
-            ->whereNull('cuota_cadete.fecha_pago')
+            ->whereDate('cuotas.fecha_vencimiento', '<=', $fecha)
+            ->where(function ($query) use ($fecha) {
+                $query->whereNull('cuota_cadete.fecha_pago')
+                    ->orWhereDate('cuota_cadete.fecha_pago', '>', $fecha);
+            })
             ->when(
                 $anio,
                 fn($query) => $query->where('cuotas.anio', $anio)
@@ -64,7 +70,11 @@ class DashboardController extends Controller
             ->join('cuotas', 'cuota_cadete.cuota_id', '=', 'cuotas.id')
             ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
             ->whereNull('cadetes.deleted_at')
-            ->whereNull('cuota_cadete.fecha_pago')
+            ->whereDate('cuotas.fecha_vencimiento', '<=', $fecha)
+            ->where(function ($query) use ($fecha) {
+                $query->whereNull('cuota_cadete.fecha_pago')
+                    ->orWhereDate('cuota_cadete.fecha_pago', '>', $fecha);
+            })
             ->when(
                 $anio,
                 fn($query) => $query->where('cuotas.anio', $anio)
@@ -132,6 +142,7 @@ class DashboardController extends Controller
             ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
             ->whereNull('cadetes.deleted_at')
             ->whereNotNull('cuota_cadete.fecha_pago')
+            ->whereDate('cuota_cadete.fecha_pago', '<=', $fecha)
             ->whereYear('cuota_cadete.fecha_pago', $anio ?? now()->year)
             ->when(
                 $anioCursado,
@@ -178,9 +189,21 @@ class DashboardController extends Controller
             ->orderByDesc('anio')
             ->pluck('anio');
 
+        $recaudacionDelDia = DB::table('cuota_cadete')
+            ->join('cuotas', 'cuota_cadete.cuota_id', '=', 'cuotas.id')
+            ->join('cadetes', 'cuota_cadete.cadete_id', '=', 'cadetes.id')
+            ->whereNull('cadetes.deleted_at')
+            ->whereDate('cuota_cadete.fecha_pago', $fecha)
+            ->when(
+                $anioCursado,
+                fn($query) => $query->where('cuotas.anio_cursado', $anioCursado)
+            )
+            ->sum('cuota_cadete.monto');
+
         return Inertia::render('Dashboard', [
             'totalCadetes' => $totalCadetes,
             'recaudacionTotal' => $recaudacionTotal,
+            'recaudacionDelDia' => $recaudacionDelDia,
             'deudaPendiente' => $deudaPendiente,
             'deudaPorAnioCursado' => $deudaPorAnioCursado,
             'cadetesPorEstado' => $cadetesPorEstado,
@@ -190,6 +213,7 @@ class DashboardController extends Controller
             'filtros' => [
                 'anio' => $anio,
                 'anio_cursado' => $anioCursado,
+                'fecha' => $fecha,
             ],
         ]);
     }

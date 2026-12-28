@@ -38,6 +38,10 @@ export default function Create({
 }: Props) {
     const [anioCursado, setAnioCursado] = useState<string>("1");
     const cuotas = cuotasAgrupadas[anioCursado] ?? [];
+    const estadoPendienteId =
+        estadoCuotas.find((est) => est.nombre === "Pendiente")?.id ??
+        estadoCuotas[0]?.id ??
+        1;
 
     const { data, setData, post, processing, errors } = useForm({
         dni: "",
@@ -53,16 +57,16 @@ export default function Create({
         tutor_id: tutores[0]?.id ?? 1,
         cuotas: cuotas.map((cuota) => ({
             id: cuota.id,
-            estado_id: -1,
+            estado_id: estadoPendienteId,
         })),
     });
 
     const getEstado = (id: number): Estado => {
         const cuota = data.cuotas.find((cuota) => cuota.id === id);
-        const estadoId = cuota?.estado_id ?? -1;
+        const estadoId = cuota?.estado_id ?? estadoPendienteId;
         const estado = estadoCuotas.find((estado) => estado.id === estadoId);
 
-        return { id: estadoId, nombre: estado?.nombre ?? "No asignada" };
+        return { id: estadoId, nombre: estado?.nombre ?? "Pendiente" };
     };
 
     const cambiarCuota = (id: number, estado_id: number): void => {
@@ -314,9 +318,21 @@ export default function Create({
                                         </Label>
                                         <Select
                                             value={String(data.anio)}
-                                            onValueChange={(anio) =>
-                                                setData("anio", Number(anio))
-                                            }
+                                            onValueChange={(anio) => {
+                                                setAnioCursado(anio);
+                                                const nuevasCuotas = (
+                                                    cuotasAgrupadas[anio] ?? []
+                                                ).map((cuota) => ({
+                                                    id: cuota.id,
+                                                    estado_id:
+                                                        estadoPendienteId,
+                                                }));
+                                                setData((prev) => ({
+                                                    ...prev,
+                                                    anio: Number(anio),
+                                                    cuotas: nuevasCuotas,
+                                                }));
+                                            }}
                                         >
                                             <SelectTrigger className="h-10 bg-background dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100">
                                                 <SelectValue placeholder="Seleccionar año" />

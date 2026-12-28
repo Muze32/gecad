@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from "@inertiajs/react";
-import { type FormEvent } from "react";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowLeft, Search, UserPlus, Users } from "lucide-react";
 import {
     Card,
     CardContent,
@@ -14,11 +14,22 @@ import { Input } from "@/components/ui/input";
 import { Tutor } from "@/types";
 import ObservacionesCard from "@/components/ObservacionesCard";
 
-interface Props {
-    tutor: Tutor;
+interface CadeteOpcion {
+    id: number;
+    dni: string;
+    apellido: string;
+    nombre: string;
+    anio: number;
 }
 
-export default function Edit({ tutor }: Props) {
+interface Props {
+    tutor: Tutor & { cadetes?: { id: number }[] };
+    cadetes: CadeteOpcion[];
+}
+
+export default function Edit({ tutor, cadetes }: Props) {
+    const [busquedaCadete, setBusquedaCadete] = useState("");
+
     const { data, setData, put, processing, errors } = useForm({
         dni: tutor.dni ?? "",
         apellido: tutor.apellido ?? "",
@@ -27,7 +38,32 @@ export default function Edit({ tutor }: Props) {
         telefono: tutor.telefono ?? "",
         direccion: tutor.direccion ?? "",
         observaciones: tutor.observaciones ?? "",
+        cadete_ids: (tutor.cadetes ?? []).map((c) => c.id),
     });
+
+    const cadetesFiltrados = cadetes
+        .filter((cadete) => {
+            const termino = busquedaCadete.trim().toLowerCase();
+            if (!termino) return true;
+            return `${cadete.apellido} ${cadete.nombre} ${cadete.dni}`
+                .toLowerCase()
+                .includes(termino);
+        })
+        .sort((a, b) => {
+            const aSel = data.cadete_ids.includes(a.id) ? 0 : 1;
+            const bSel = data.cadete_ids.includes(b.id) ? 0 : 1;
+            return aSel - bSel;
+        });
+
+    const toggleCadete = (id: number) => {
+        const existe = data.cadete_ids.includes(id);
+        setData(
+            "cadete_ids",
+            existe
+                ? data.cadete_ids.filter((item) => item !== id)
+                : [...data.cadete_ids, id],
+        );
+    };
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -222,6 +258,75 @@ export default function Edit({ tutor }: Props) {
                             descripcion="Notas internas, horarios de contacto o aclaraciones sobre el tutor."
                             placeholder="Ej: Prefiere contacto por WhatsApp después de las 18:00, responsable de dos cadetes..."
                         />
+
+                        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 shadow-sm">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
+                                    <Users className="h-5 w-5 text-muted-foreground" />
+                                    Cadetes asignados ({data.cadete_ids.length})
+                                </CardTitle>
+                                <CardDescription>
+                                    Seleccione los cadetes que están a cargo de este tutor.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="relative">
+                                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                    <Input
+                                        type="text"
+                                        placeholder="Buscar por apellido, nombre o DNI..."
+                                        value={busquedaCadete}
+                                        onChange={(e) =>
+                                            setBusquedaCadete(e.target.value)
+                                        }
+                                        className="pl-9"
+                                    />
+                                </div>
+
+                                <div className="max-h-64 overflow-y-auto rounded-md border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+                                    {cadetesFiltrados.length === 0 ? (
+                                        <p className="p-4 text-sm text-center text-muted-foreground">
+                                            No se encontraron cadetes.
+                                        </p>
+                                    ) : (
+                                        cadetesFiltrados.map((cadete) => {
+                                            const checked =
+                                                data.cadete_ids.includes(
+                                                    cadete.id,
+                                                );
+
+                                            return (
+                                                <label
+                                                    key={cadete.id}
+                                                    className="flex items-center justify-between px-3 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
+                                                >
+                                                    <div className="flex items-center gap-3">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={checked}
+                                                            onChange={() =>
+                                                                toggleCadete(
+                                                                    cadete.id,
+                                                                )
+                                                            }
+                                                            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                                                        />
+                                                        <span className="font-medium text-slate-900 dark:text-slate-100">
+                                                            {cadete.apellido},{" "}
+                                                            {cadete.nombre}
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        DNI {cadete.dni} ·{" "}
+                                                        {cadete.anio}° año
+                                                    </span>
+                                                </label>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </CardContent>
+                        </Card>
 
                         {/* Botones de acción */}
                         <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">

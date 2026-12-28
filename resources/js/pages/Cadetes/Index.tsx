@@ -2,12 +2,31 @@ import { Link, router } from "@inertiajs/react";
 import { useRef, useState, type ChangeEvent } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Download, FileSpreadsheet, Loader2, Plus, Upload } from "lucide-react";
+import {
+    Download,
+    FileSpreadsheet,
+    GraduationCap,
+    Loader2,
+    Plus,
+    Search,
+    Upload,
+} from "lucide-react";
 import type { ColumnDef } from "@/types/data-table";
 import DataTable from "@/components/DataTable";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import TablaPaginacion from "@/components/TablaPaginacion";
 import ConfirmarEliminacionModal from "@/components/ConfirmarEliminacionModal";
 import { useListadoCrud } from "@/hooks/use-listado-crud";
@@ -28,9 +47,18 @@ interface Filtros {
     porPagina: string;
 }
 
+interface CadetePromocion {
+    id: number;
+    dni: string;
+    apellido: string;
+    nombre: string;
+    anio: number;
+}
+
 interface Props {
     cadetes: Paginacion<Cadete>;
     estados: Estado[];
+    cadetesActivos?: CadetePromocion[];
     filtros: Filtros;
     flash?: {
         success?: string;
@@ -81,8 +109,7 @@ const COLUMNAS: ColumnDef<Cadete>[] = [
     {
         key: "anio",
         header: "Año",
-        cellClassName:
-            "font-mono text-xs text-slate-600 dark:text-slate-400",
+        cellClassName: "font-mono text-xs text-slate-600 dark:text-slate-400",
         cell: (cadete) => `${cadete.anio}° Año`,
     },
     {
@@ -136,7 +163,12 @@ const COLUMNAS: ColumnDef<Cadete>[] = [
     },
 ];
 
-export default function Index({ cadetes, estados, filtros }: Props) {
+export default function Index({
+    cadetes,
+    estados,
+    cadetesActivos = [],
+    filtros,
+}: Props) {
     const {
         filtros: formFiltros,
         setFiltro,
@@ -218,10 +250,52 @@ export default function Index({ cadetes, estados, filtros }: Props) {
         },
     ];
 
-
     const { can } = useAuth();
     const [isImporting, setIsImporting] = useState(false);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+    const [isPromoverOpen, setIsPromoverOpen] = useState(false);
+    const [isPromoting, setIsPromoting] = useState(false);
+    const [busquedaPromocion, setBusquedaPromocion] = useState("");
+    const [cadetesSeleccionados, setCadetesSeleccionados] = useState<number[]>(
+        () => cadetesActivos.map((c) => c.id),
+    );
+
+    const abrirModalPromocion = () => {
+        setCadetesSeleccionados(cadetesActivos.map((c) => c.id));
+        setBusquedaPromocion("");
+        setIsPromoverOpen(true);
+    };
+
+    const toggleCadetePromocion = (id: number) => {
+        setCadetesSeleccionados((prev) =>
+            prev.includes(id)
+                ? prev.filter((item) => item !== id)
+                : [...prev, id],
+        );
+    };
+
+    const confirmarPromocion = () => {
+        if (cadetesSeleccionados.length === 0) return;
+        setIsPromoting(true);
+        router.post(
+            "/cadetes/promover",
+            { cadete_ids: cadetesSeleccionados },
+            {
+                preserveScroll: true,
+                onSuccess: () => setIsPromoverOpen(false),
+                onFinish: () => setIsPromoting(false),
+            },
+        );
+    };
+
+    const cadetesActivosFiltrados = cadetesActivos.filter((c) => {
+        const termino = busquedaPromocion.trim().toLowerCase();
+        if (!termino) return true;
+        return `${c.apellido} ${c.nombre} ${c.dni}`
+            .toLowerCase()
+            .includes(termino);
+    });
 
     const handleImportarArchivo = (e: ChangeEvent<HTMLInputElement>) => {
         const archivo = e.target.files?.[0];
@@ -276,71 +350,84 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                         </p>
                     </div>
 
-                    {can("descargar reportes") && (
-                        <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2">
+                        {can("crear cadetes") && (
+                            <>
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    className="shadow-sm"
+                                >
+                                    <a href="/cadetes/plantilla">
+                                        <Download className="w-4 h-4 mr-2" />
+                                        Descargar plantilla
+                                    </a>
+                                </Button>
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept=".xlsx,.xls,.csv"
+                                    className="hidden"
+                                    onChange={handleImportarArchivo}
+                                />
+
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="shadow-sm"
+                                    disabled={isImporting}
+                                    onClick={() =>
+                                        fileInputRef.current?.click()
+                                    }
+                                >
+                                    {isImporting ? (
+                                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    ) : (
+                                        <Upload className="w-4 h-4 mr-2" />
+                                    )}
+                                    {isImporting
+                                        ? "Importando..."
+                                        : "Importar Excel"}
+                                </Button>
+                            </>
+                        )}
+
+                        {can("descargar reportes") && (
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={handleExportExcel}
-                                className="bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-800 dark:hover:text-emerald-300 shadow-xs"
+                                className="shadow-sm cursor-pointer"
                             >
                                 <FileSpreadsheet className="w-4 h-4 mr-2" />
                                 Exportar
                             </Button>
+                        )}
 
-                            {can("crear cadetes") && (
-                                <>
-                                    <input
-                                        ref={fileInputRef}
-                                        type="file"
-                                        accept=".xlsx,.xls,.csv"
-                                        className="hidden"
-                                        onChange={handleImportarArchivo}
-                                    />
+                        {can("editar cadetes") && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={abrirModalPromocion}
+                                className="shadow-sm cursor-pointer"
+                            >
+                                <GraduationCap className="w-4 h-4 mr-2" />
+                                Promover año
+                            </Button>
+                        )}
 
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="shadow-sm"
-                                        disabled={isImporting}
-                                        onClick={() =>
-                                            fileInputRef.current?.click()
-                                        }
-                                    >
-                                        {isImporting ? (
-                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                        ) : (
-                                            <Upload className="w-4 h-4 mr-2" />
-                                        )}
-                                        {isImporting
-                                            ? "Importando..."
-                                            : "Importar Excel"}
-                                    </Button>
-
-                                    <Button
-                                        asChild
-                                        variant="outline"
-                                        className="shadow-sm"
-                                    >
-                                        <a href="/cadetes/plantilla">
-                                            <Download className="w-4 h-4 mr-2" />
-                                            Descargar plantilla
-                                        </a>
-                                    </Button>
-
-                                    <Button
-                                        asChild
-                                        className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
-                                    >
-                                        <Link href="/cadetes/create">
-                                            <Plus className="w-4 h-4 mr-2" />
-                                            Nuevo cadete
-                                        </Link>
-                                    </Button>
-                                </>
-                            )}
-                        </div>
-                    )}
+                        {can("crear cadetes") && (
+                            <Button
+                                asChild
+                                className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                            >
+                                <Link href="/cadetes/create">
+                                    <Plus className="w-4 h-4 mr-2" />
+                                    Nuevo cadete
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <PanelFiltros
@@ -414,6 +501,112 @@ export default function Index({ cadetes, estados, filtros }: Props) {
                     isDeleting={isDeleting}
                     entityName="cadete"
                 />
+
+                {/* MODAL DE PROMOCIÓN DE AÑO LECTIVO */}
+                <AlertDialog
+                    open={isPromoverOpen}
+                    onOpenChange={setIsPromoverOpen}
+                >
+                    <AlertDialogContent className="max-w-lg">
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>
+                                Promover año lectivo
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Los cadetes de 1° y 2° año seleccionados pasarán
+                                al año siguiente, y los de 3° año pasarán a
+                                estado Graduado. Desmarca a quienes no pasaron
+                                de año. (Las cuotas del año actual deben estar
+                                previamente cargadas para asignarse
+                                automáticamente).
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+
+                        <div className="space-y-3 my-2">
+                            <div className="relative">
+                                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                <Input
+                                    type="text"
+                                    placeholder="Buscar por apellido, nombre o DNI..."
+                                    value={busquedaPromocion}
+                                    onChange={(e) =>
+                                        setBusquedaPromocion(e.target.value)
+                                    }
+                                    className="pl-9"
+                                />
+                            </div>
+
+                            <div className="max-h-64 overflow-y-auto rounded-md border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+                                {cadetesActivosFiltrados.length === 0 ? (
+                                    <p className="p-4 text-sm text-center text-muted-foreground">
+                                        No hay cadetes activos para promover.
+                                    </p>
+                                ) : (
+                                    cadetesActivosFiltrados.map((cadete) => {
+                                        const checked =
+                                            cadetesSeleccionados.includes(
+                                                cadete.id,
+                                            );
+                                        return (
+                                            <label
+                                                key={cadete.id}
+                                                className="flex items-center justify-between px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        onChange={() =>
+                                                            toggleCadetePromocion(
+                                                                cadete.id,
+                                                            )
+                                                        }
+                                                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                                                    />
+                                                    <span className="font-medium">
+                                                        {cadete.apellido},{" "}
+                                                        {cadete.nombre}
+                                                    </span>
+                                                </div>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {cadete.anio}° →{" "}
+                                                    {cadete.anio === 3
+                                                        ? "Graduado"
+                                                        : `${cadete.anio + 1}°`}
+                                                </span>
+                                            </label>
+                                        );
+                                    })
+                                )}
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Seleccionados: {cadetesSeleccionados.length} de{" "}
+                                {cadetesActivos.length}
+                            </p>
+                        </div>
+
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={isPromoting}>
+                                Cancelar
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    confirmarPromocion();
+                                }}
+                                disabled={
+                                    isPromoting ||
+                                    cadetesSeleccionados.length === 0
+                                }
+                                className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                            >
+                                {isPromoting
+                                    ? "Promoviendo..."
+                                    : "Confirmar promoción"}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </div>
     );

@@ -94,7 +94,7 @@ class CuotaController extends Controller
         $this->updateCuota($cuota, $validated);
 
         return redirect()
-            ->route('cuotas.index') 
+            ->route('cuotas.index')
             ->with('success', 'Cuota actualizado correctamente');
     }
 
@@ -110,9 +110,7 @@ class CuotaController extends Controller
 
         $cuota->delete();
 
-        return redirect()
-            ->route('cuotas.index')
-            ->with('success', 'Cuota eliminado correctamente');
+        return back()->with('success', 'Cuota eliminado correctamente');
     }
 
     private function createCuota(array $validated): void

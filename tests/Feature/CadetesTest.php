@@ -136,14 +136,18 @@ test('un usuario con permiso puede desactivar y reactivar un cadete', function (
     ]);
 
     $this->actingAs($user)
-        ->delete("/cadetes/{$cadete->id}")
-        ->assertRedirect('/cadetes');
+        ->from(route('cadetes.index'))
+        ->delete(route('cadetes.destroy', $cadete))
+        ->assertRedirect(route('cadetes.index'))
+        ->assertSessionHas('success');
 
     $this->assertSoftDeleted($cadete);
 
     $this->actingAs($user)
-        ->patch("/cadetes/{$cadete->id}/restore")
-        ->assertRedirect('/cadetes');
+        ->from(route('cadetes.index'))
+        ->patch(route('cadetes.restore', $cadete))
+        ->assertRedirect(route('cadetes.index'))
+        ->assertSessionHas('success');
 
     $this->assertNotSoftDeleted($cadete);
 });
